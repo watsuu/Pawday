@@ -1,88 +1,75 @@
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import { Card, Photo, Section } from '../../components/Display'
-import { Icon } from '../../components/Icon'
-import { useApp } from '../../store/AppData'
-import { PLACES } from '../../store/seed'
+import farmImg from '../../assets/a/popular-farm.jpg'
+import cloudIcon from '../../assets/a/weather-cloud.svg'
+import { NO_TAB } from './ui'
 
+/** 三張照片在 Figma 為同一張圖的不同裁切(166.67% 放大) */
 const POPULAR = [
-  { quote: '「草地超大,麻糬玩瘋了!」', place: '月興里農場', id: 'farm' },
-  { quote: '「河堤散步好舒服,傍晚最美」', place: '大稻埕碼頭', id: 'dadaocheng' },
-  { quote: '「店員會主動準備水碗」', place: '汪汪森林寵物餐廳', id: 'wangwang' },
+  { quote: '「草地超大，麻糬玩瘋了！」', place: '月興里農場・左右滑看更多 ›', id: 'farm', crop: undefined },
+  { quote: '「河堤散步好舒服，傍晚最美」', place: '大稻埕碼頭', id: 'dadaocheng', crop: '50% 50%' },
+  { quote: '「店員會主動準備水碗」', place: '汪汪森林寵物餐廳', id: 'wangwang', crop: '100% 50%' },
 ]
 
 const HOURS = [
-  { t: '現在', temp: 22, icon: '☀️' },
-  { t: '10:00', temp: 24, icon: '☀️' },
-  { t: '12:00', temp: 26, icon: '⛅' },
-  { t: '14:00', temp: 27, icon: '⛅' },
-  { t: '16:00', temp: 24, icon: '🌦️' },
+  { temp: '20℃', t: '上午10時' },
+  { temp: '20℃', t: '上午11時' },
+  { temp: '21℃', t: '下午12時' },
+  { temp: '20℃', t: '下午1時' },
 ]
 
 /** A01 主頁總覽 (450:4623) */
 export default function A01Home() {
   const nav = useNavigate()
-  const { data } = useApp()
-  const upcoming = data.trips.find((t) => t.status === 'upcoming')
   return (
     <Screen
-      title="Pawday"
+      title="主頁"
       back={false}
-      tab="plan"
-      headerRight={<button className="icon-button" aria-label="我的行程" onClick={() => nav('/a/15')}><Icon name="calendar" /></button>}
+      tab={NO_TAB}
       footer={
         <>
-          <Button icon="route" onClick={() => nav('/a/03')}>開始規劃行程</Button>
-          <Button variant="outline" icon="map" onClick={() => nav('/a/04')}>探索附近景點</Button>
+          <Button icon="plus" onClick={() => nav('/a/03')}>開始安排行程</Button>
+          <Button variant="outline" icon="photo" onClick={() => nav('/a/16')}>上一次回憶瀏覽</Button>
         </>
       }
     >
-      <p className="text-title-xl">{data.pet.name || '毛孩'}今天想去散步 🐾</p>
-
-      <Section title="最近大家都去哪裡">
-        <div className="carousel">
+      <section className="stack">
+        <h2 className="a-h">最近大家都去哪裡</h2>
+        <div className="a-hscroll">
           {POPULAR.map((p) => (
-            <Card key={p.id} style={{ width: 260, padding: 0, overflow: 'hidden' }} onClick={() => nav(`/a/05/${p.id}`)}>
-              <Photo height={150} radius={0} label="熱門景點照片" />
-              <div className="stack" style={{ padding: '0 15px 15px', gap: 4 }}>
-                <span className="text-title-sm">{p.quote}</span>
-                <span className="text-body text-secondary">{p.place}・左右滑看更多 ›</span>
-              </div>
-            </Card>
+            <button key={p.id} type="button" className="a-popular" onClick={() => nav(`/a/05/${p.id}`)}
+              style={{ backgroundImage: `url(${farmImg})`, ...(p.crop ? { backgroundSize: '166.67% 166.67%', backgroundPosition: p.crop } : null) }}>
+              <span className="a-popular__caption">
+                <span className="a-popular__quote">{p.quote}</span>
+                <span className="a-popular__place">{p.place}</span>
+              </span>
+            </button>
           ))}
         </div>
-      </Section>
+      </section>
 
-      <Section title="天氣資訊">
-        <Card>
-          <div className="row row--between">
-            <div className="row"><Icon name="weather" size={32} className="text-accent" /><span className="text-title-lg">22°C</span></div>
-            <span className="text-body text-secondary">台北市大安區・降雨 20%</span>
+      <section className="stack">
+        <h2 className="a-h">天氣資訊</h2>
+        <div className="a-weather">
+          <div className="a-weather__now">
+            <span className="a-h">現在天氣</span>
+            <span className="a-weather__temp">
+              <span className="text-title-xl">19℃</span>
+              <img src={cloudIcon} alt="多雲" width={17.5} height={14.5} />
+            </span>
           </div>
-          <p className="text-body">早上適合出門散步,16:00 後可能有短暫陣雨,記得帶毛巾。</p>
-          <div className="row row--between" style={{ marginTop: 4 }}>
+          <div className="a-weather__hours">
             {HOURS.map((h) => (
-              <div key={h.t} className="stack center" style={{ gap: 2 }}>
-                <span className="text-label text-secondary">{h.t}</span>
-                <span aria-hidden>{h.icon}</span>
-                <span className="text-label">{h.temp}°</span>
+              <div key={h.t} className="a-weather__hour">
+                <span>{h.temp}</span>
+                <img src={cloudIcon} alt="多雲" width={17.5} height={14.5} />
+                <span>{h.t}</span>
               </div>
             ))}
           </div>
-        </Card>
-      </Section>
-
-      {upcoming && (
-        <Section title="即將出發">
-          <Card onClick={() => nav('/a/15')}>
-            <span className="text-title-sm">{upcoming.title}</span>
-            <span className="text-body text-secondary">
-              {upcoming.date.slice(5).replace('-', '/')} {upcoming.departTime} 出發・{upcoming.stops.length} 個停靠點・終點 {PLACES.find((p) => p.name === upcoming.end)?.name ?? upcoming.end}
-            </span>
-          </Card>
-        </Section>
-      )}
+        </div>
+      </section>
     </Screen>
   )
 }

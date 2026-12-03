@@ -1,33 +1,35 @@
 import type { ReactNode } from 'react'
-import { Card, InfoRows, Photo, Section, Tag } from '../../components/Display'
-import { StarRating } from '../../components/Pickers'
 import type { Place } from '../../store/types'
+import { PLACE_COPY, starText } from '../a/ui'
+import daanImg from '../../assets/a/place-daan.jpg'
 
-/** A05 目的地資訊 / B08 醫院資訊 共用版型 */
+/** 景點照片(Figma 只有大安森林公園有實際照片) */
+const PHOTOS: Record<string, { src: string; credit: string }> = {
+  daan: { src: daanImg, credit: '照片：Wikimedia Commons' },
+}
+
+/** A05 目的地資訊版型 (223:1851):名稱/地址/設備 → 動作 → 照片 → 停車/攜帶 → 評價 */
 export function PlaceInfo({ place, actions, rows }: { place: Place; actions?: ReactNode; rows: [string, string][] }) {
+  const copy = PLACE_COPY[place.id]
+  const photo = PHOTOS[place.id]
   return (
     <>
-      <Photo height={180} label="景點照片" />
-      <div className="stack">
-        <div className="row row--between" style={{ alignItems: 'flex-start' }}>
-          <div className="stack" style={{ gap: 2 }}>
-            <h2 className="text-title-xl">{place.name}</h2>
-            <span className="text-body text-secondary">{place.address}・{place.distance}</span>
-          </div>
-        </div>
-        {actions && <div className="row">{actions}</div>}
+      <div className="stack" style={{ gap: 4 }}>
+        <h2 style={{ font: '700 22px/normal var(--font-family)' }}>{place.name}</h2>
+        <span className="text-body">{place.address}</span>
+        <span className="text-body text-secondary">{copy?.facilities ?? place.facilities.join('・')}</span>
       </div>
-      <Section title="空間設備資訊">
-        <div className="tags">{place.facilities.map((f) => <Tag key={f} accent>{f}</Tag>)}</div>
-        <InfoRows rows={rows} />
-      </Section>
-      <Section title={<span className="row">其他飼主評價 <span className="text-accent">★ {place.rating}</span></span>}>
-        <Card>
-          <StarRating value={Math.round(place.rating)} size={16} />
-          <p className="text-body">「{place.review}」</p>
-          <span className="text-label text-secondary">麻糬媽・3 天前</span>
-        </Card>
-      </Section>
+      {actions && <div className="a-chips" style={{ gap: 12 }}>{actions}</div>}
+      <div className="a-place-photo" role="img" aria-label={`${place.name}照片`} style={photo ? { backgroundImage: `url(${photo.src})` } : undefined}>
+        {photo && <span className="a-place-photo__credit">{photo.credit}</span>}
+      </div>
+      <div className="a-info-box">
+        {rows.map(([k, v]) => <div key={k}><b>{k}</b><span>{v}</span></div>)}
+      </div>
+      <div className="a-review">
+        <span className="a-review__stars">{starText(place.rating)} {place.rating.toFixed(1)}</span>
+        <p className="text-body">「{copy?.review ?? place.review}」</p>
+      </div>
     </>
   )
 }
