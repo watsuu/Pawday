@@ -1,0 +1,232 @@
+/* ③ 友善交通平台叫車(C01–C12)頁面樣式 — 數值取自 Figma 52:1545 */
+
+/* ---- 共用排版 ---- */
+.c-flow { display: flex; flex-direction: column; }
+.c-gap-8 { gap: var(--spacing-8); }
+.c-gap-12 { gap: var(--spacing-12); }
+.c-gap-16 { gap: 16px; }
+.c-gap-24 { gap: 24px; }
+.c-bleed { margin: 0 calc(-1 * var(--spacing-16)); }
+/* Figma 小型標題 = Medium 16/24(typography.css 的 .text-title-sm 為 Bold) */
+.c-subtitle { font: 500 16px/24px var(--font-family); }
+.c-hint { font: 400 12px/normal var(--font-family); color: var(--text-secondary); text-align: center; }
+
+/* ---- C01 乘車目的 ---- */
+.c01 { padding-top: 97px; gap: 56px; }
+.c01__title { font: 700 18px/24px var(--font-family); text-align: center; }
+
+/* ---- 地圖(可拖曳)325:2011 ---- */
+.c-map {
+  position: relative; overflow: hidden; background: #333340; border-radius: var(--radius-md);
+  touch-action: none; cursor: grab; user-select: none; flex-shrink: 0;
+}
+.c-map--bleed { border-radius: 0; }
+.c-map:active { cursor: grabbing; }
+.c-map__layer { position: absolute; left: 0; top: 0; width: 560px; height: 560px; }
+.c-map__img { position: absolute; left: -58.33%; top: -66.67%; width: 166.67%; height: 166.67%; max-width: none; pointer-events: none; }
+.c-map__pin { position: absolute; width: 32px; height: 32px; pointer-events: none; transition: left 0.6s, top 0.6s; }
+.c-map__pin img { width: 32px; height: 32px; }
+.c-bubble { /* 地圖資訊 */
+  position: absolute; white-space: nowrap; pointer-events: none;
+  background: var(--white); color: var(--text-primary);
+  padding: 6px 12px; border-radius: 14px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  font: 400 12px/normal var(--font-family);
+}
+.c-bubble--strong { background: var(--primary); font-weight: 700; }
+.c-map__pin .c-bubble { left: 34px; top: 4px; }
+.c-map > .c-bubble--hint { left: 12px; top: 12px; }
+.c-map > .c-bubble--badge { left: 12px; bottom: 14px; }
+
+/* ---- C03 寵物乘車條件 ---- */
+.c-size-row { display: flex; align-items: center; justify-content: space-between; }
+.c-size { display: flex; gap: var(--spacing-12); }
+.c-size .btn--sm { padding: 8px 13px; border-color: var(--primary-text); min-height: 34px; }
+.c-size .btn--sm.btn--primary { border-color: var(--primary); }
+.c-count {
+  width: 77px; height: 40px; padding: 0 12px 0 16px; margin-right: 3px;
+  border: 1.5px solid var(--divider); border-radius: var(--radius-xs); background: transparent;
+  font: 400 14px/24px var(--font-family); appearance: none; cursor: pointer;
+}
+.c-count:focus { outline: 0; border-color: var(--primary); }
+.c-toggle-row { /* 搜尋 — 開關變體:分隔線色底 48 高 */
+  width: 100%; height: var(--size-field); display: flex; align-items: center; justify-content: space-between;
+  padding: 0 15px 0 16px; border: 0; border-radius: var(--radius-xs); background: var(--divider);
+  font: 400 14px/24px var(--font-family); color: var(--text-primary); text-align: left;
+}
+.c-toggle-row img { width: 32px; height: 32px; }
+.c-rules { display: flex; justify-content: space-between; }
+.c-rule { /* 乘車規範 238:2304 */
+  width: 77.5px; height: 56px; border-radius: var(--radius-sm); border: 1px solid transparent;
+  background: var(--feedback-bg); font: 500 14px/18px var(--font-family); color: var(--text-primary);
+}
+.c-rule[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); }
+
+/* ---- C04 車種卡 307:2774 ---- */
+.c-car {
+  position: relative; width: 100%; height: 80px; padding: 0 12px; border: 0; border-radius: var(--radius-sm);
+  background: var(--primary-subtle); color: var(--text-primary);
+  display: flex; align-items: center; justify-content: space-between; text-align: left;
+}
+.c-car:active:not(:disabled) { background: color-mix(in srgb, var(--primary) 45%, var(--primary-subtle)); }
+.c-car:disabled { opacity: 0.45; cursor: not-allowed; }
+.c-car__body { display: flex; flex-direction: column; gap: 2px; }
+.c-car__sub { font: 400 12px/20px var(--font-family); }
+
+/* ---- C05 日曆 516:10589 / 時間選擇器 325:1957 ---- */
+.c-cal .calendar.card {
+  border-radius: var(--radius-md); padding: 12px 18px 8px; gap: 4px; border-color: var(--divider);
+}
+.c-cal .calendar__head { display: grid; grid-template-columns: 1fr 28px 28px; gap: 4px; }
+.c-cal .calendar__head > .text-title-sm { order: -1; font-size: 15px; line-height: normal; }
+.c-cal .calendar__head .icon-button { width: 28px; height: 24px; border-radius: var(--radius-xs); background: var(--feedback-bg); }
+.c-cal .calendar__grid { gap: 0; }
+.c-cal .calendar__dow { height: 20px; font: 400 12px/normal var(--font-family); color: #9ea3ad; }
+.c-cal .calendar__day {
+  height: 34px; width: 32px; justify-self: center; border-radius: 16px; font: 400 14px/normal var(--font-family);
+}
+.c-cal .calendar__day:disabled { color: #9ea3ad; }
+.c-cal .calendar__day--today { color: var(--text-primary); font-weight: 400; }
+.c-cal .calendar__day--selected { height: 32px; align-self: center; background: var(--primary); font-weight: 700; }
+.c-wheel {
+  position: relative; isolation: isolate; overflow: hidden; height: 132px;
+  background: var(--white); border: 1px solid var(--divider); border-radius: var(--radius-md);
+}
+.c-wheel .wheel { height: 100%; gap: 14px; }
+.c-wheel .wheel__frame::before { left: 11px; right: 11px; height: 40px; }
+.c-wheel .wheel__col { height: 130px; width: 80px; padding: 43px 0; mask-image: none; }
+.c-wheel .wheel__item { color: var(--text-primary); font: 400 18px/normal var(--font-family); }
+.c-wheel .wheel > .text-title-md { font-size: 20px; }
+.c-wheel__hint { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); font: 400 11px/normal var(--font-family); color: #9ea3ad; pointer-events: none; }
+.c-outline-select .field__control--filled { background: transparent; border-color: var(--divider); }
+.c-outline-select .field__control--filled[aria-expanded="true"] { border-color: var(--primary); background: transparent; }
+.c-outline-select .select__value--placeholder { color: var(--text-primary); }
+
+/* ---- C06 訂單摘要 / 付款方式 484:2693 / 費用明細 ---- */
+.c-summary {
+  background: var(--white); border: 1px solid var(--divider); border-radius: var(--radius-md);
+  padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;
+}
+.c-summary__title { font: 700 14px/normal var(--font-family); }
+.c-kv { display: flex; justify-content: space-between; gap: 12px; font: 400 13px/normal var(--font-family); }
+.c-kv > :first-child { color: var(--text-secondary); flex-shrink: 0; }
+.c-kv > :last-child { font-weight: 500; text-align: right; }
+.c-pay { display: flex; flex-direction: column; gap: 8px; }
+.c-pay__item {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: var(--white); border: 1px solid var(--divider); border-radius: 10px;
+  font: 400 14px/normal var(--font-family); color: var(--text-primary); text-align: left;
+}
+.c-pay__item[aria-checked="true"] { background: var(--primary-subtle); border-color: var(--primary); }
+.c-pay__item img { width: 18px; height: 18px; }
+.c-fees {
+  background: var(--feedback-bg); border-radius: var(--radius-md); padding: 12px 16px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.c-fees hr { height: 1px; border: 0; margin: 0; background: var(--divider); }
+.c-kv--total { font-weight: 700; color: var(--text-primary); align-items: baseline; }
+.c-kv--total > * { color: var(--text-primary) !important; font-weight: 700 !important; }
+.c-kv--total > :last-child { font-size: 16px; }
+
+/* ---- C07 List item 307:2872 ---- */
+.c-list-item {
+  width: 100%; height: 56px; padding: 0 12px; border: 1px solid var(--primary); border-radius: var(--radius-sm);
+  background: var(--white); color: var(--text-primary);
+  display: flex; align-items: center; justify-content: space-between; text-align: left;
+}
+.c-list-item:active { background: var(--primary); }
+.c-rest { display: flex; align-items: center; gap: 12px; }
+
+/* ---- C08 / C10 司機資訊卡 512:2528 / 495:2739 ---- */
+.c-driver {
+  background: var(--primary-subtle); border-radius: var(--radius-md); padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.c-pill { /* 深色資訊膠囊 */
+  align-self: flex-start; background: var(--text-primary); color: var(--primary);
+  padding: 4px 10px; border-radius: 12px; font: 500 12px/normal var(--font-family); white-space: nowrap;
+}
+.c-pill--sm { padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+.c-pill--step { padding: 3px 10px; border-radius: 10px; font-size: 11px; }
+.c-driver__head { display: flex; align-items: center; gap: 14px; }
+.c-driver__head img { width: 68px; height: 68px; }
+.c-driver__name { font: 700 18px/normal var(--font-family); }
+.c-driver__stat { font: 400 12px/normal var(--font-family); }
+.c-driver hr { height: 1px; border: 0; margin: 0; background: #edcc73; }
+.c-driver__car { display: flex; align-items: center; gap: 12px; }
+.c-driver__car img { width: 96px; height: 60px; }
+.c-plate-label { font: 400 11px/normal var(--font-family); color: var(--text-secondary); }
+.c-plate { font: 700 20px/normal var(--font-family); }
+.c-row { display: flex; gap: 12px; font: 400 13px/normal var(--font-family); }
+.c-row > :first-child { width: 56px; flex-shrink: 0; font-weight: 500; color: var(--text-secondary); }
+.c-row > :last-child { flex: 1; min-width: 0; }
+.c-checks {
+  border: 1px solid var(--primary); border-radius: var(--radius-sm); padding: 14px 13px 13px;
+  display: flex; flex-direction: column; gap: 1px;
+}
+.c-check { /* 勾選清單項目 484:2625 */
+  display: flex; align-items: center; gap: 10px; padding: 6px 0; border: 0; background: none;
+  font: 400 14px/normal var(--font-family); color: var(--text-primary); text-align: left;
+}
+.c-check__box {
+  width: 20px; height: 20px; border: 1.5px solid var(--text-primary); border-radius: 5px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font: 700 13px/1 var(--font-family);
+}
+.c-check[aria-checked="true"] .c-check__box { background: var(--primary); }
+.c-reminder { /* 提醒欄 174:1187 */
+  height: 64px; border-radius: var(--radius-sm); background: var(--divider);
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font: 500 14px/18px var(--font-family);
+}
+
+/* ---- C09 ---- */
+.c-eta {
+  height: 40px; border-radius: 4px; background: var(--divider);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ---- C10 星等 484:2578 ---- */
+.c-stars { display: flex; gap: 6px; justify-content: center; }
+.c-stars button {
+  width: 40px; height: 40px; border: 0; padding: 0; background: none;
+  font: 400 30px/1 var(--font-family); color: #d1d5db;
+}
+.c-stars button[aria-checked="true"] { color: var(--primary); }
+.c-rate-label { font: 500 14px/normal var(--font-family); }
+
+/* ---- C11 安撫小卡 ---- */
+.c-cards {
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin: 0 calc(-1 * var(--spacing-16)); padding: 0 var(--spacing-16);
+}
+.c-cards::-webkit-scrollbar { display: none; }
+.c-calm {
+  width: 320px; height: 470px; flex-shrink: 0; scroll-snap-align: start; scroll-margin-left: 16px;
+  background: var(--primary-subtle); border-radius: var(--radius-lg); padding: 20px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
+}
+.c-calm__title { font: 700 20px/normal var(--font-family); }
+.c-calm__body { font: 400 14px/normal var(--font-family); }
+.c-illust { position: relative; width: 280px; height: 210px; flex-shrink: 0; border-radius: var(--radius-md); background: #fffaed; overflow: hidden; }
+.c-illust--plain { background: none; }
+.c-illust > * { position: absolute; }
+.c-illust img { max-width: none; }
+.c-illust__glyph { font-family: var(--font-family); font-weight: 700; line-height: normal; }
+.c-dots { display: flex; gap: 6px; justify-content: center; }
+.c-dots span { width: 8px; height: 8px; border-radius: 4px; background: var(--divider); transition: width 0.2s; }
+.c-dots span.is-on { width: 18px; background: var(--primary); }
+
+/* ---- C12 ---- */
+.c-badge {
+  align-self: flex-start; background: var(--primary-subtle); border-radius: 12px; padding: 4px 10px;
+  font: 400 12px/normal var(--font-family);
+}
+.c-order {
+  background: var(--white); border: 1px solid var(--divider); border-radius: var(--radius-md);
+  padding: 16px; display: flex; flex-direction: column; gap: 2px;
+}
+.c-order .c-row { line-height: normal; }
+.c-order .c-row > :last-child { font-size: 14px; }
+.c-info { background: var(--feedback-bg); border-radius: var(--radius-md); padding: 16px; font: 400 13px/normal var(--font-family); }
+
+/* C02 / C10:Figma 輸入框提示文字為主要文字色 */
+.c-strong-ph input::placeholder { color: var(--text-primary); }
