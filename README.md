@@ -22,6 +22,10 @@ npm run build
 | `src/store/` | localStorage 資料層(`pawday:data:v1`)與示範資料 |
 | `src/pages/{a,b,c}/` | ① 行程規劃、② 行程中、③ 叫車 三條流程 |
 
+## 遠端測試資料收集
+
+受測者編號、事件記錄(→ Google Sheet)與 Clarity 綁定的說明與設定步驟見 [`research/README.md`](research/README.md)。
+
 ## Figma 對應狀態
 
 已依 Figma 檔(wireframe (Copy))精修:

@@ -3,6 +3,7 @@ import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { Card } from '../../components/Display'
 import { emptyRide, useApp } from '../../store/AppData'
+import { log } from '../../research/logger'
 import './c.css'
 
 const HOME = '家(大安區和平東路二段)'
@@ -14,6 +15,7 @@ export default function C01Purpose() {
   const active = data.rides.find((r) => r.status === 'waiting' || r.status === 'riding')
 
   const start = (purpose: string, patch: { from?: string; to: string }) => {
+    log('ride_purpose', { purpose })
     update((d) => ({
       ...d,
       rideDraft: { ...emptyRide(), ...(d.rideDraft ?? {}), purpose, ...patch, scheduledAt: undefined, status: 'draft' },
@@ -33,7 +35,7 @@ export default function C01Purpose() {
         <h2 className="c01__title">乘車目的快速選單</h2>
         <div className="c-flow c-gap-12">
           <Button variant="outline" onClick={() => start('返家', { from: '目前位置', to: HOME })}>返家</Button>
-          <Button variant="outline" onClick={() => nav('/b/05')}>突發狀況</Button>
+          <Button variant="outline" onClick={() => { log('ride_purpose', { purpose: '突發狀況' }); nav('/b/05') }}>突發狀況</Button>
           <Button variant="outline" onClick={() => start('下一個目的地', { from: HOME, to: data.rideDraft?.to || '大安森林公園(新生南路側門)' })}>下一個目的地</Button>
           <Button variant="outline" onClick={() => start('其他', { to: '' })}>其他</Button>
         </div>

@@ -3,6 +3,7 @@ import { Screen } from '../../components/Layout'
 import { Icon } from '../../components/Icon'
 import { useApp } from '../../store/AppData'
 import { CAR_TYPES } from '../../store/seed'
+import { log } from '../../research/logger'
 import './c.css'
 
 /** C04 車種比價與選擇 (52:1693) / 預約版 (484:3764) — 車種卡片 → C06(預約版 → C06 確認預約與付款) */
@@ -18,7 +19,7 @@ export default function C04CarTypes() {
       <div className="c-flow c-gap-12">
         {CAR_TYPES.map((c) => (
           <button key={c.id} type="button" className="c-car" disabled={!ok(c.id)} aria-pressed={r?.carType === c.name}
-            onClick={() => { setRideDraft({ carType: c.name, price: c.price }); nav(reserve ? '/c/06?mode=reserve' : '/c/06') }}>
+            onClick={() => { log('car_selected', { car: c.name, price: c.price, reserve }); setRideDraft({ carType: c.name, price: c.price }); nav(reserve ? '/c/06?mode=reserve' : '/c/06') }}>
             <span className="c-car__body">
               <span className="text-label">{c.name.replace('(', '（').replace(')', '）')}・NT$ {c.price}</span>
               <span className="c-car__sub">

@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import cloud from '../../assets/b/b06-cloud.svg'
+import { log } from '../../research/logger'
 import './b.css'
 
 const FORECAST = [
@@ -34,9 +35,9 @@ export default function B06NextPlan() {
             ))}
           </ul>
           <div className="b06-actions">
-            <Button icon="navigation" onClick={() => nav('/a/12')}>繼續導航</Button>
-            <Button variant="outline" icon="home" onClick={() => nav('/a/08')}>返程路線</Button>
-            <Button variant="outline" icon="route" onClick={() => nav('/a/03')}>新行程推薦</Button>
+            <Button icon="navigation" onClick={() => { log('next_plan_option', { option: '繼續導航' }); nav('/a/12') }}>繼續導航</Button>
+            <Button variant="outline" icon="home" onClick={() => { log('next_plan_option', { option: '返程路線' }); nav('/a/08') }}>返程路線</Button>
+            <Button variant="outline" icon="route" onClick={() => { log('next_plan_option', { option: '新行程推薦' }); nav('/a/03') }}>新行程推薦</Button>
           </div>
         </section>
       </div>

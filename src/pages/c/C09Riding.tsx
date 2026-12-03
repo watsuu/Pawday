@@ -4,6 +4,7 @@ import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { useApp } from '../../store/AppData'
 import { CMap } from './parts'
+import { log } from '../../research/logger'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -24,8 +25,8 @@ export default function C09Riding() {
   return (
     <Screen title="上車後" close footer={
       <div className="c-flow c-gap-8">
-        <Button icon="help" onClick={() => nav('/b/02')}>我需要協助</Button>
-        <Button onClick={() => nav('/c/10')}>已抵達目的地</Button>
+        <Button icon="help" onClick={() => { log('ride_help'); nav('/b/02') }}>我需要協助</Button>
+        <Button onClick={() => { log('ride_arrived'); nav('/c/10') }}>已抵達目的地</Button>
       </div>
     }>
       <div className="c-flow c-gap-8">

@@ -6,6 +6,7 @@ import { Dialog } from '../../components/Overlay'
 import { formatDate } from '../../components/Pickers'
 import { useApp } from '../../store/AppData'
 import { fw } from './parts'
+import { log } from '../../research/logger'
 
 /** C12 查看訂單(新增)(484:3701) — ① 回到主頁 → A01 ② 取消預約 → 上一頁 */
 export default function C12Order() {
@@ -15,11 +16,12 @@ export default function C12Order() {
   const ride = data.rides.find((r) => r.id === id) ?? [...data.rides].reverse().find((r) => r.status === 'scheduled')
   const [confirm, setConfirm] = useState(false)
   if (!ride) {
-    return <Screen title="我的訂單" footer={<Button onClick={() => nav('/')}>回到主頁</Button>}><p className="text-body text-secondary">沒有預約中的訂單</p></Screen>
+    return <Screen title="我的訂單" footer={<Button onClick={() => { log('order_home'); nav('/') }}>回到主頁</Button>}><p className="text-body text-secondary">沒有預約中的訂單</p></Screen>
   }
   const cancelled = ride.status === 'cancelled'
 
   const cancel = () => {
+    log('reservation_cancelled')
     update((d) => ({ ...d, rides: d.rides.map((r) => (r.id === ride.id ? { ...r, status: 'cancelled' } : r)) }))
     showToast('已取消預約')
     setConfirm(false)
@@ -41,7 +43,7 @@ export default function C12Order() {
     <Screen title="我的訂單" footer={
       <>
         {!cancelled && <Button variant="outline" onClick={() => setConfirm(true)}>取消預約</Button>}
-        <Button onClick={() => nav('/')}>回到主頁</Button>
+        <Button onClick={() => { log('order_home'); nav('/') }}>回到主頁</Button>
       </>
     }>
       <div className="c-flow" style={{ paddingTop: 5 }}>

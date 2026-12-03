@@ -5,6 +5,7 @@ import { Button } from '../../components/Buttons'
 import { SwitchRow } from '../../components/Fields'
 import { useApp } from '../../store/AppData'
 import { AChip, AMap, ATextArea, spreadStops, type APin } from './ui'
+import { log } from '../../research/logger'
 
 const CHANNELS = ['LINE', 'IG', 'FB', '複製連結'] as const
 const START = { x: 48, y: 108 }
@@ -17,7 +18,10 @@ export default function A10Share() {
   const [note, setNote] = useState(trip.shareNote ?? '')
   const [to, setTo] = useState<string[]>([])
   const [pub, setPub] = useState(true)
-  const toggle = (c: string) => setTo((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]))
+  const toggle = (c: string) => {
+    log('share_channel_selected', { channel: c, on: !to.includes(c) })
+    setTo((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]))
+  }
 
   const pins: APin[] = [
     { ...START, text: '起', tone: 'dark' },
@@ -26,6 +30,7 @@ export default function A10Share() {
   ]
 
   const done = () => {
+    log('trip_shared', { channel: to, public: pub, noteLength: note.length })
     updateTrip(trip.id, { shareNote: note })
     showToast(to.length ? `已分享至 ${to.join('、')}` : '已完成分享')
     nav('/')
@@ -44,7 +49,7 @@ export default function A10Share() {
           {CHANNELS.map((c) => <AChip key={c} selected={to.includes(c)} onClick={() => toggle(c)}>{c}</AChip>)}
         </div>
       </section>
-      <SwitchRow label="公開到「其他飼主分享的行程」" checked={pub} onChange={setPub} />
+      <SwitchRow label="公開到「其他飼主分享的行程」" checked={pub} onChange={(on) => { log('share_public_toggled', { on }); setPub(on) }} />
       <ATextArea value={note} placeholder="造訪心得：" label="造訪心得" onChange={setNote} />
     </Screen>
   )

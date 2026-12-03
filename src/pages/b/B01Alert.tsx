@@ -6,6 +6,7 @@ import { Icon } from '../../components/Icon'
 import { BOverlay } from './BOverlay'
 import iconBg from '../../assets/b/b01-icon-bg.svg'
 import restMap from '../../assets/b/b01-rest-map.png'
+import { log } from '../../research/logger'
 import './b.css'
 
 const REST_PINS = [
@@ -24,7 +25,7 @@ export default function B01Alert() {
   const input = useRef<HTMLInputElement>(null)
 
   const startTyping = () => { setTyping(true); requestAnimationFrame(() => input.current?.focus()) }
-  const submit = () => { setTyping(false); input.current?.blur(); setRestOpen(true) }
+  const submit = () => { log('shelter_search', { length: query.length }); log('rest_overlay_opened'); setTyping(false); input.current?.blur(); setRestOpen(true) }
   const state = typing ? 'typing' : query ? 'filled' : 'default'
 
   return (
@@ -55,9 +56,9 @@ export default function B01Alert() {
                 onChange={(e) => setQuery(e.target.value)}
               />
             </form>
-            <Button variant="outline" icon="help" onClick={() => nav('/b/02')}>我需要協助</Button>
-            <Button variant="outline" icon="route" onClick={() => nav('/a/08')}>查看替代路線</Button>
-            <Button icon="navigation" onClick={() => nav('/a/12')}>沒事，繼續導航</Button>
+            <Button variant="outline" icon="help" onClick={() => { log('alert_option', { option: '我需要協助' }); nav('/b/02') }}>我需要協助</Button>
+            <Button variant="outline" icon="route" onClick={() => { log('alert_option', { option: '查看替代路線' }); nav('/a/08') }}>查看替代路線</Button>
+            <Button icon="navigation" onClick={() => { log('alert_option', { option: '沒事，繼續導航' }); nav('/a/12') }}>沒事，繼續導航</Button>
           </div>
         </section>
       </div>

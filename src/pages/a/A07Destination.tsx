@@ -6,6 +6,7 @@ import { Icon } from '../../components/Icon'
 import { useApp } from '../../store/AppData'
 import { PLACES } from '../../store/seed'
 import { AMap, PLACE_COPY } from './ui'
+import { log } from '../../research/logger'
 
 /** A07 目的地輸入 (223:1919) */
 export default function A07Destination() {
@@ -20,7 +21,7 @@ export default function A07Destination() {
 
   return (
     <Screen title="目的地輸入" tab="plan" footer={
-      <Button variant="outline" icon="route" onClick={() => { updateTrip(activeTrip.id, { end: sel.name }); nav('/a/08') }}>立即規劃路線</Button>
+      <Button variant="outline" icon="route" onClick={() => { log('route_plan_started', { destination: sel.name }); updateTrip(activeTrip.id, { end: sel.name }); nav('/a/08') }}>立即規劃路線</Button>
     }>
       <div style={{ position: 'relative' }}>
         <input className="a-dd__control a-dd__control--outline text-body" style={{ width: '100%' }} value={q} aria-label="目的地"
@@ -29,7 +30,7 @@ export default function A07Destination() {
         {results.length > 0 && (
           <div className="a-results">
             {results.map((p) => (
-              <button key={p.id} type="button" className="a-dd__option" onClick={() => { setSelId(p.id); setQ(p.name); setFocus(false) }}>
+              <button key={p.id} type="button" className="a-dd__option" onClick={() => { log('destination_set', { destination: p.name }); setSelId(p.id); setQ(p.name); setFocus(false) }}>
                 <Icon name="pin" size={18} />{p.name}<span className="text-secondary" style={{ marginLeft: 'auto' }}>{p.distance}</span>
               </button>
             ))}

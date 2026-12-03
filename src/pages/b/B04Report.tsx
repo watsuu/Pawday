@@ -7,6 +7,7 @@ import { uid, useApp } from '../../store/AppData'
 import photo1 from '../../assets/b/b04-photo-1.png'
 import photo2 from '../../assets/b/b04-photo-2.jpg'
 import photo3 from '../../assets/b/b04-photo-3.png'
+import { log } from '../../research/logger'
 import './b.css'
 
 const SAMPLE_PHOTOS = [photo1, photo2, photo3]
@@ -46,7 +47,7 @@ function TripPicker({ value, options, onChange }: { value: string; options: stri
         <div className="b04-trip__menu" role="listbox" aria-label="選擇行程">
           {[...options, CUSTOM].map((o) => (
             <button key={o} type="button" role="option" aria-selected={o === value} className="b-option"
-              onClick={() => { setOpen(false); if (o === CUSTOM) { onChange(''); setCustom(true) } else onChange(o) }}>
+              onClick={() => { log('report_trip_selected', { custom: o === CUSTOM }); setOpen(false); if (o === CUSTOM) { onChange(''); setCustom(true) } else onChange(o) }}>
               {o}
             </button>
           ))}
@@ -105,6 +106,7 @@ export default function B04Report() {
 
   const save = () => {
     const filled = checks.filter((c) => c.label.trim() || c.checked).map((c) => ({ label: c.label.trim(), checked: c.checked, note: '' }))
+    log('report_submitted', { checks: filled.length, textLength: text.length, photos: photos.length })
     update((d) => ({ ...d, reports: [{ id: uid(), tripTitle: trip || '未選擇行程', createdAt: new Date().toISOString(), checks: filled, text, photos }, ...d.reports] }))
     showToast('已儲存狀況紀錄,就醫時可出示給醫生')
     nav('/b/06')
@@ -120,7 +122,7 @@ export default function B04Report() {
           {checks.map((c, i) => (
             <div key={i} className="b04-check">
               <button type="button" role="checkbox" aria-checked={c.checked} aria-label={`勾選檢查項目 ${i + 1}`}
-                className="b04-check__box" onClick={() => setCheck(i, { checked: !c.checked })}>
+                className="b04-check__box" onClick={() => { log('report_check_toggled', { index: i, on: !c.checked }); setCheck(i, { checked: !c.checked }) }}>
                 {c.checked && <Icon name="check" size={12} />}
               </button>
               <input className="b-input" value={c.label} placeholder="點此輸入檢查項目" aria-label={`檢查項目 ${i + 1}`}
@@ -137,7 +139,7 @@ export default function B04Report() {
 
         <section className="b-panel b-panel--gray b-panel--gap8">
           <h2 className="b-card-title b-panel__label">照片上傳區</h2>
-          <PhotoSlots photos={photos} onChange={setPhotos} />
+          <PhotoSlots photos={photos} onChange={(p) => { log('report_photo_added', { count: p.length }); setPhotos(p) }} />
         </section>
       </div>
     </Screen>

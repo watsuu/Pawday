@@ -6,6 +6,7 @@ import { Icon } from '../../components/Icon'
 import { TODAY } from '../../components/Pickers'
 import { uid, useApp } from '../../store/AppData'
 import { AChip, AStars, ATextArea, fmtDate, useFilePicker } from './ui'
+import { log } from '../../research/logger'
 
 const FEEDBACK = ['景點友善', '路線順暢', '寵物開心']
 
@@ -21,6 +22,7 @@ export default function A13Memory() {
   const toggle = (t: string) => setTags((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t]))
 
   const save = () => {
+    log('memory_saved', { photos: photos.length, stars: rating, chips: tags.length, textLength: text.length })
     update((d) => ({
       ...d,
       memories: [{

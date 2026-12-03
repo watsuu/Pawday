@@ -4,6 +4,7 @@ import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { PLACES } from '../../store/seed'
 import './a.css'
+import { log } from '../../research/logger'
 
 /** Figma 景點分類 495:2602 → seed 景點類別 */
 const CATEGORIES: [string, string | null][] = [
@@ -19,11 +20,15 @@ const CATEGORIES: [string, string | null][] = [
 export default function A04Explore() {
   const nav = useNavigate()
   const [sel, setSel] = useState<string[]>([])
-  const toggle = (c: string) => setSel((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]))
+  const toggle = (c: string) => {
+    log('category_selected', { category: c, on: !sel.includes(c) })
+    setSel((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]))
+  }
 
   const confirm = () => {
     const cats = CATEGORIES.filter(([c]) => sel.includes(c)).map(([, k]) => k)
     const place = PLACES.find((p) => cats.includes(p.category)) ?? PLACES[0]
+    log('categories_confirmed', { categories: sel })
     nav(`/a/05/${place.id}`)
   }
 

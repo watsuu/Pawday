@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { useApp } from '../../store/AppData'
+import { log } from '../../research/logger'
 import './b.css'
 
 const NAME = '安心動物醫院'
@@ -26,7 +27,7 @@ export default function B08Hospital() {
           <p className="text-body">24 小時急診・犬貓專科・院內有停車位</p>
         </div>
         <div className="b08-actions">
-          <Button size="sm" variant="outline" icon="phone" className="b08-call" onClick={() => nav('/b/07', { state: { name: '動物醫院（1.2 km）' } })}>撥打電話</Button>
+          <Button size="sm" variant="outline" icon="phone" className="b08-call" onClick={() => { log('call_started', { target: NAME }); nav('/b/07', { state: { name: '動物醫院（1.2 km）' } }) }}>撥打電話</Button>
         </div>
         <div className="b08-illust" role="img" aria-label="醫院（示意插圖）">
           <span className="b08-illust__grass" />
@@ -48,6 +49,7 @@ export default function B08Hospital() {
           <p className="b08-review__text">「半夜急診也很快處理，醫師很有耐心解釋狀況。」</p>
         </div>
         <Button variant="outline" icon="route" className="b08-ride" onClick={() => {
+          log('ride_to_hospital', { from: 'B08' })
           setRideDraft({ purpose: '就醫', to: `${NAME}（和平東路二段 100 號）`, from: '目前位置' })
           nav('/c/03')
         }}>一鍵叫車前往此醫院</Button>
