@@ -44,7 +44,7 @@ export function PageHeader({ title, back = true, onBack, right, close }: {
   )
 }
 
-export type TabKey = 'plan' | 'ride' | 'help' | 'settings'
+export type TabKey = 'plan' | 'ride' | 'help' | 'settings' | 'none'
 
 /** 順序與連結照 Figma tab 元件:設定 → A02、協助 → B02、規劃 → A07、叫車 → C01 */
 const TABS: { key: TabKey; label: string; to: string; icon: IconName }[] = [

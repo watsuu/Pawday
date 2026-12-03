@@ -1,41 +1,51 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
-import { Button, ChipMulti } from '../../components/Buttons'
-import { Card, Section } from '../../components/Display'
-import { TextArea, TextField } from '../../components/Fields'
-import { MapView } from '../../components/MapView'
+import { Button } from '../../components/Buttons'
+import { SwitchRow } from '../../components/Fields'
 import { useApp } from '../../store/AppData'
+import { AChip, AMap, ATextArea, spreadStops, type APin } from './ui'
 
-const CHANNELS = ['LINE', 'Instagram', 'Facebook', 'Pawday 社群'] as const
-type Channel = (typeof CHANNELS)[number]
+const CHANNELS = ['LINE', 'IG', 'FB', '複製連結'] as const
+const START = { x: 48, y: 108 }
+const END = { x: 258, y: 28 }
 
 /** A10 分享行程 (223:2006) */
 export default function A10Share() {
   const nav = useNavigate()
   const { activeTrip: trip, updateTrip, showToast } = useApp()
-  const [title, setTitle] = useState(trip.title)
   const [note, setNote] = useState(trip.shareNote ?? '')
-  const [to, setTo] = useState<Channel[]>(['Pawday 社群'])
+  const [to, setTo] = useState<string[]>([])
+  const [pub, setPub] = useState(true)
+  const toggle = (c: string) => setTo((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]))
+
+  const pins: APin[] = [
+    { ...START, text: '起', tone: 'dark' },
+    ...spreadStops(trip.stops.length, START, END).map((p, i) => ({ ...p, text: String(i + 1), tone: 'primary' as const })),
+    { ...END, text: '終', tone: 'dark' },
+  ]
+
+  const done = () => {
+    updateTrip(trip.id, { shareNote: note })
+    showToast(to.length ? `已分享至 ${to.join('、')}` : '已完成分享')
+    nav('/')
+  }
 
   return (
-    <Screen title="分享行程" footer={
-      <Button disabled={!to.length} onClick={() => { updateTrip(trip.id, { title, shareNote: note }); showToast(`已分享至 ${to.join('、')}`); nav(-1) }}>完成分享</Button>
-    }>
-      <Card style={{ padding: 0, overflow: 'hidden' }}>
-        <MapView height={150} route hint="" pins={[
-          { x: 30, y: 75, text: '起', kind: 'me' },
-          ...trip.stops.slice(0, 2).map((_, i) => ({ x: 42 + i * 8, y: 58 - i * 10, text: String(i + 1) })),
-          { x: 62, y: 28, text: '終', kind: 'dest' as const },
-        ]} />
-        <div className="stack" style={{ padding: '0 15px 15px' }}>
-          <span className="text-title-sm">{title || '行程標題'}</span>
-          <span className="text-body text-secondary">{[trip.start, ...trip.stops, trip.end].join(' → ')}</span>
+    <Screen title="分享行程" footer={<Button variant="outline" icon="share" onClick={done}>完成分享</Button>}>
+      <div className="a-summary" style={{ gap: 8 }}>
+        <AMap height={150} radius={10} hint="" pinSize={24} route pins={pins} />
+        <span className="a-h" style={{ fontWeight: 700 }}>{trip.title}</span>
+        <span className="text-body text-secondary">{trip.stops.length} 個停靠點・2 小時・2.3 公里</span>
+      </div>
+      <section className="stack">
+        <h2 className="a-h">分享至</h2>
+        <div className="row" style={{ gap: 12 }}>
+          {CHANNELS.map((c) => <AChip key={c} selected={to.includes(c)} onClick={() => toggle(c)}>{c}</AChip>)}
         </div>
-      </Card>
-      <TextField label="行程標題" value={title} onChange={setTitle} />
-      <Section title="分享至"><ChipMulti options={CHANNELS} values={to} onChange={setTo} /></Section>
-      <TextArea label="造訪心得" value={note} placeholder="分享這趟行程的亮點、注意事項…" onChange={setNote} />
+      </section>
+      <SwitchRow label="公開到「其他飼主分享的行程」" checked={pub} onChange={setPub} />
+      <ATextArea value={note} placeholder="造訪心得：" label="造訪心得" onChange={setNote} />
     </Screen>
   )
 }

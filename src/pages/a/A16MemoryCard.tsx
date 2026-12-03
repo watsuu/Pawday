@@ -1,11 +1,9 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import { Card, Photo, Section, Tag } from '../../components/Display'
-import { StarRating } from '../../components/Pickers'
 import { useApp } from '../../store/AppData'
-
-const WEEK = ['日', '一', '二', '三', '四', '五', '六']
+import daanImg from '../../assets/a/place-daan.jpg'
+import { ATag, starText, weekdayOf } from './ui'
 
 /** A16 回憶紀錄卡片(新增)(520:6780) */
 export default function A16MemoryCard() {
@@ -13,46 +11,47 @@ export default function A16MemoryCard() {
   const { id } = useParams()
   const { data } = useApp()
   const m = data.memories.find((x) => x.id === id) ?? data.memories[0]
-  if (!m) return null
-  const d = new Date(`${m.date}T00:00`)
-  const others = data.memories.filter((x) => x.id !== m.id)
+  const others = data.memories.filter((x) => x.id !== m?.id).slice(0, 2)
 
   return (
-    <Screen title="回憶紀錄" footer={
-      <div className="row" style={{ gap: 12 }}>
-        <Button variant="outline" icon="share" onClick={() => nav('/a/10')}>分享行程</Button>
-        <Button onClick={() => nav('/')}>回到主頁</Button>
-      </div>
+    <Screen title="回憶紀錄" footerRow footer={
+      <>
+        <Button variant="outline" icon="share" onClick={() => nav('/a/10')}>分享回憶</Button>
+        <Button icon="photo" onClick={() => nav('/a/13')}>編輯回憶</Button>
+      </>
     }>
-      <Card style={{ padding: 0, overflow: 'hidden' }}>
-        {m.photos.length > 0
-          ? <div className="carousel" style={{ margin: 0, padding: 0, gap: 0 }}>{m.photos.map((p, i) => <Photo key={i} src={p} height={220} width="100%" radius={0} />)}</div>
-          : <Photo height={200} radius={0} label="回憶照片" />}
-        <div className="stack" style={{ padding: 15 }}>
-          <span className="text-label text-secondary">{m.date.replaceAll('-', '/')}({WEEK[d.getDay()]})・上午 07:30</span>
-          <h2 className="text-title-lg">{m.tripTitle}</h2>
-          <div className="row row--between">
-            <span className="text-body">心情:{m.mood}</span>
-            <span className="row"><StarRating value={m.rating} size={16} /><span className="text-label">{m.rating.toFixed(1)}</span></span>
+      {!m ? <p className="text-body text-secondary center">還沒有回憶紀錄</p> : (
+        <div className="a-card a-memory">
+          <div className="a-memory__photo" role="img" aria-label="回憶照片" style={{ backgroundImage: `url(${m.photos[0] ?? daanImg})` }} />
+          <div className="a-memory__body">
+            <span className="text-body text-secondary">{m.date.replaceAll('-', '/')}（{weekdayOf(m.date)}）・上午 07:30</span>
+            <h2 className="text-title-lg" style={{ fontWeight: 700 }}>{m.tripTitle}</h2>
+            <div className="a-tags">
+              <ATag accent>心情：{m.mood}</ATag>
+              <ATag accent>{starText(m.rating)} {m.rating.toFixed(1)}</ATag>
+              <ATag>同行：{m.companion}</ATag>
+            </div>
+            {m.text && <p className="text-body">{m.text}</p>}
+            {m.tags.length > 0 && <div className="a-tags">{m.tags.map((t) => <ATag key={t}>{t}</ATag>)}</div>}
+            <span className="text-body text-secondary">{m.summary}</span>
           </div>
-          <span className="text-body text-secondary">同行:{m.companion}</span>
-          {m.text && <p className="text-body">{m.text}</p>}
-          {m.tags.length > 0 && <div className="tags">{m.tags.map((t) => <Tag key={t} accent>{t}</Tag>)}</div>}
-          <span className="text-label text-secondary">{m.summary}</span>
         </div>
-      </Card>
+      )}
       {others.length > 0 && (
-        <Section title="其他回憶">
-          <div className="carousel">
+        <section className="stack">
+          <h2 className="a-h" style={{ fontWeight: 700 }}>其他回憶</h2>
+          <div className="row" style={{ gap: 12 }}>
             {others.map((o) => (
-              <Card key={o.id} style={{ width: 160 }} onClick={() => nav(`/a/16/${o.id}`)}>
-                <Photo src={o.photos[0]} height={90} label="" />
-                <span className="text-label text-secondary">{o.date.slice(5).replace('-', '/')}</span>
-                <span className="text-label">{o.tripTitle}</span>
-              </Card>
+              <button key={o.id} type="button" className="a-mini" onClick={() => nav(`/a/16/${o.id}`)}>
+                <span className="a-mini__thumb" style={o.photos[0] ? { backgroundImage: `url(${o.photos[0]})` } : undefined} />
+                <span className="stack" style={{ gap: 0, minWidth: 0 }}>
+                  <span className="text-caption text-secondary">{Number(o.date.slice(5, 7))}/{Number(o.date.slice(8))}</span>
+                  <span className="text-body" style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.tripTitle}</span>
+                </span>
+              </button>
             ))}
           </div>
-        </Section>
+        </section>
       )}
     </Screen>
   )
