@@ -5,13 +5,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { Button } from '../../components/Buttons'
 import { Icon, type IconName } from '../../components/Icon'
-import type { TabKey } from '../../components/Layout'
 import { TODAY, toISO } from '../../components/Pickers'
 import mapImg from '../../assets/a/map-taipei.png'
 import './a.css'
 
 /** Figma 的 A01/A02/A03/A05 畫面帶 tab 但沒有選中項:傳入不存在的 key 讓 TabBar 不標示選中 */
-export const NO_TAB: TabKey = 'none'
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六']
 /** 「11 月 29 日（日）」(Figma 用全形括號) */

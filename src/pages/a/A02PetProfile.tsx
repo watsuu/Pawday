@@ -6,7 +6,7 @@ import { TextField } from '../../components/Fields'
 import { Icon } from '../../components/Icon'
 import { useApp } from '../../store/AppData'
 import type { Pet, PetSize, Species } from '../../store/types'
-import { AChip, ADropdown, NO_TAB, useFilePicker } from './ui'
+import { AChip, ADropdown, useFilePicker } from './ui'
 
 const SPECIES: Species[] = ['狗', '貓', '兔', '其他']
 const BREEDS: Record<string, string[]> = {
@@ -35,7 +35,7 @@ export default function A02PetProfile() {
   }
 
   return (
-    <Screen title="寵物資料設定" tab={NO_TAB} footer={<Button variant="outline" icon="edit" onClick={save}>儲存</Button>}>
+    <Screen title="寵物資料設定" tab="settings" footer={<Button variant="outline" icon="edit" onClick={save}>儲存</Button>}>
       <div className="stack" style={{ gap: 17 }}>
       <div className="stack" style={{ gap: 12 }}>
         <button type="button" className="a-pet-photo" onClick={photo.open}

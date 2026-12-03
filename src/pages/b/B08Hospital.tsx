@@ -18,7 +18,7 @@ export default function B08Hospital() {
   const nav = useNavigate()
   const { setRideDraft } = useApp()
   return (
-    <Screen title="醫院資訊" tab="none">
+    <Screen title="醫院資訊" tab="help">
       <div className="b-body b08-body">
         <div className="b08-head">
           <h2 className="text-title-xl">{NAME}</h2>
