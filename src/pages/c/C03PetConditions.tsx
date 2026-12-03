@@ -1,44 +1,54 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
-import { Button, ChipSelect } from '../../components/Buttons'
-import { Card, Notice, Section } from '../../components/Display'
-import { Stepper, SwitchRow } from '../../components/Fields'
-import { Icon } from '../../components/Icon'
+import { Button, Chip } from '../../components/Buttons'
 import { emptyRide, useApp } from '../../store/AppData'
 import type { PetSize } from '../../store/types'
+import { ToggleRow } from './parts'
 
 const SIZES: PetSize[] = ['小型', '中型', '大型']
-const RULES = ['寵物需全程裝籠或繫牽繩', '上車前請先讓寵物如廁', '如有弄髒車內需支付清潔費', '請勿讓寵物把頭伸出窗外']
+const RULES = ['不拒載', '大型犬可', '免裝籠', '寵物坐墊'] as const
+const COUNTS = [1, 2, 3, 4]
 
-/** C03 寵物乘車條件(新增)(52:1617) */
+/** C03 寵物乘車條件(新增)(52:1617) — ① 立即呼叫 → C04 ② 預約出遊接送時間 → C05 */
 export default function C03PetConditions() {
   const nav = useNavigate()
   const { data, setRideDraft } = useApp()
   const r = data.rideDraft ?? { ...emptyRide(), petSize: data.pet.size }
-  const reserve = !!r.scheduledAt
+  const [cushion, setCushion] = useState(false)
+  const [urgent, setUrgent] = useState(r.purpose === '突發狀況')
+  const [rules, setRules] = useState<string[]>([])
+  const toggleRule = (x: string) => setRules(rules.includes(x) ? rules.filter((v) => v !== x) : [...rules, x])
 
   return (
-    <Screen title="寵物乘車條件" footer={
+    <Screen title="寵物乘車條件" close footer={
       <>
-        <Button onClick={() => nav(reserve ? '/c/04?mode=reserve' : '/c/04')}>下一步:選擇車種</Button>
-        {!reserve && <Button variant="outline" icon="calendar" onClick={() => { setRideDraft({ scheduledAt: '2026-11-29 13:00' }); nav('/c/05') }}>改為預約接送</Button>}
+        <Button onClick={() => { setRideDraft({ scheduledAt: undefined }); nav('/c/04') }}>立即呼叫寵物友善專車</Button>
+        <Button variant="outline" icon="calendar" onClick={() => { setRideDraft({ scheduledAt: r.scheduledAt ?? '2026-11-29 13:00' }); nav('/c/05') }}>預約出遊接送時間</Button>
       </>
     }>
-      <Section title={<span className="row">寵物條件快速設定 <span className="tag tag--new">NEW</span></span>}>
-        <span className="text-label text-secondary">體型</span>
-        <ChipSelect options={SIZES} value={r.petSize} onChange={(petSize) => setRideDraft({ petSize })} columns={3} />
-        <Stepper label="寵物數量" value={r.petCount} min={1} max={4} unit=" 隻" onChange={(petCount) => setRideDraft({ petCount })} />
-        <SwitchRow icon="paw" label="有外出籠" desc="司機會預留後座空間" checked={r.hasCarrier} onChange={(hasCarrier) => setRideDraft({ hasCarrier })} />
-        <SwitchRow icon="user" label="需要協助上下車" desc="行動不便或大型犬" checked={r.needHelp} onChange={(needHelp) => setRideDraft({ needHelp })} />
-      </Section>
-      <Section title="乘車規範">
-        <Card muted>
-          <ul className="stack">
-            {RULES.map((x) => <li key={x} className="row text-body"><Icon name="check" size={18} className="text-accent" />{x}</li>)}
-          </ul>
-        </Card>
-      </Section>
-      <Notice>{data.pet.name || '毛孩'}的資料({data.pet.breed || data.pet.species}・{r.petSize})會一併提供給司機。</Notice>
+      <div className="c-flow" style={{ paddingTop: 15 }}>
+        <h2 className="c-subtitle">寵物條件快速設定</h2>
+        <div className="c-size-row" style={{ marginTop: 12 }}>
+          <div className="c-size" role="radiogroup" aria-label="體型">
+            {SIZES.map((s) => <Chip key={s} selected={r.petSize === s} onClick={() => setRideDraft({ petSize: s })}>{s}</Chip>)}
+          </div>
+          <select className="c-count" aria-label="寵物數量" value={r.petCount} onChange={(e) => setRideDraft({ petCount: Number(e.target.value) })}>
+            {COUNTS.map((n) => <option key={n} value={n}>{n}隻</option>)}
+          </select>
+        </div>
+        <div className="c-flow c-gap-12" style={{ marginTop: 29 }}>
+          <ToggleRow label="免裝籠選項" checked={!r.hasCarrier} onChange={(v) => setRideDraft({ hasCarrier: !v })} />
+          <ToggleRow label="需要寵物坐墊/防護" checked={cushion} onChange={setCushion} />
+          <ToggleRow label="緊急就醫優先派車" checked={urgent} onChange={setUrgent} />
+        </div>
+        <h2 className="c-subtitle" style={{ marginTop: 41 }}>乘車規範</h2>
+        <div className="c-rules" style={{ marginTop: 10 }}>
+          {RULES.map((x) => (
+            <button key={x} type="button" className="c-rule" aria-pressed={rules.includes(x)} onClick={() => toggleRule(x)}>{x}</button>
+          ))}
+        </div>
+      </div>
     </Screen>
   )
 }

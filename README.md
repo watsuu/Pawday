@@ -22,10 +22,18 @@ npm run build
 | `src/store/` | localStorage 資料層(`pawday:data:v1`)與示範資料 |
 | `src/pages/{a,b,c}/` | ① 行程規劃、② 行程中、③ 叫車 三條流程 |
 
-## 待 Figma 校正
+## Figma 對應狀態
 
-Figma MCP 呼叫額度用完,目前版本依 Figma 圖層結構與文字圖層建立。額度恢復後需補:
+已依 Figma 檔(wireframe (Copy))精修:
 
-1. 用 `get_variable_defs` 取得 Variables 真實名稱與值,更新 `tokens.css` 中標 `(TBD)` 的項目(主色系名稱、`Gray/Background`、`Status/Warning`、藍色、圓角)。
-2. 從「Icon 總覽」匯出 SVG,替換 `src/components/Icon.tsx` 中暫用的 lucide 圖示。
-3. 逐畫面以 `get_design_context` 比對間距與元件內文(B01–B06、C04 卡片等文案為暫定)。
+- **Tokens**:`src/styles/tokens.css` 的顏色對應 Figma Variables(註解附中文原名);Figma 沒有間距 Variables,間距照各畫面數值。文字樣式見 `typography.css`。
+- **元件與 icon**:按鈕、上標、tab、互動框照元件頁;icon 為 Figma 匯出的 SVG(`src/assets/icons/`)。
+- **畫面**:A01–A16、B01–B08、C01–C12 的版面、文案、導覽依各畫面與註解校正;圖片素材已下載到 `src/assets/{a,b,c}/`。
+- 手機/平板(< 1024px)不顯示模擬狀態列與手勢條,電腦版保留。
+
+### 尚未收斂(建議後續處理)
+
+- 部分 Figma 樣式共用元件尚無法表達,目前以各流程的頁面層元件實作(`pages/a/ui.tsx`、`pages/b/BOverlay.tsx`、`pages/c/parts.tsx`):小尺寸 chip、icon 式開關、日曆、星等、清單型 overlay、照片上傳、真實地圖底圖。之後可整併回 `src/components/`。
+- Figma 中未設 Variable 的灰階(如 `#9ea3ad`、`#d1d5db`、`#f3f4f6`)目前寫在各流程 CSS。
+- `小型標題` 在 Figma 有 Medium 與 Bold 兩種用法,`.text-title-sm` 目前為 Bold。
+- C04 車種卡片在 Figma 為佔位文字,依資料填入。

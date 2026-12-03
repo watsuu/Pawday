@@ -1,43 +1,45 @@
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import { Card, ListItem, Section } from '../../components/Display'
+import { ProblemMeta } from './ProblemMeta'
+import { ALL_PROBLEMS } from './problems'
+import './b.css'
 
 const STEPS = [
-  { title: '先移到陰涼安全處', meta: '讓毛孩休息,鬆開胸背帶,遠離車流與人群。' },
-  { title: '觀察呼吸與精神', meta: '注意是否喘得厲害、牙齦發白或叫不太醒。' },
-  { title: '少量補水,不要強餵', meta: '每次少量給水;嘔吐時先暫停進食。' },
+  { title: '步驟一：立即移至陰涼處', text: '立刻停止活動，將寵物移至通風、陰涼的地方，避免繼續曝曬。' },
+  { title: '步驟二：協助降溫與補水', text: '使用常溫或微涼的水濕潤身體，並在寵物清醒且能正常吞嚥時少量多次提供飲水，避免使用冰水。' },
+  { title: '步驟三：儘速送醫檢查', text: '若出現呼吸急促、虛弱、嘔吐或意識異常，應立即聯絡動物醫院並送醫，不要因症狀暫時改善而延誤就診。' },
 ]
 
-/** B03 問題指引 (52:1240) */
+/** B03 問題指引 (52:1240) — ① 了解 → B06 ② 記錄寵物狀況 → B04 ③ 仍需協助 → B05 */
 export default function B03Guide() {
   const nav = useNavigate()
+  const problem = (useLocation().state as { problem?: string } | null)?.problem ?? '中暑'
+  const related = ALL_PROBLEMS.filter((p) => p.short !== problem && p.short !== '中暑').slice(0, 2)
+
   return (
     <Screen title="問題指引" tab="help" footer={
-      <>
-        <Button onClick={() => nav('/b/04')}>記錄狀況</Button>
-        <div className="row" style={{ gap: 12 }}>
-          <Button variant="outline" icon="hospital" onClick={() => nav('/b/08')}>找動物醫院</Button>
-          <Button variant="warning" icon="phone" onClick={() => nav('/b/05')}>緊急求救</Button>
-        </div>
-      </>
-    }>
-      <p className="text-body text-secondary">毛孩看起來不舒服?先照以下步驟處理,情況未改善請立即就醫。</p>
-      <div className="stack stack--12">
-        {STEPS.map((s, i) => (
-          <Card key={s.title} style={{ flexDirection: 'row', gap: 12 }}>
-            <span className="map__pin-dot" style={{ background: 'var(--primary)', color: 'var(--gray-text)', flexShrink: 0 }}>{i + 1}</span>
-            <div className="stack" style={{ gap: 2 }}>
-              <span className="text-title-sm">{s.title}</span>
-              <span className="text-body text-secondary">{s.meta}</span>
-            </div>
-          </Card>
-        ))}
+      <div className="b03-footer">
+        <Button variant="outline" icon="edit" onClick={() => nav('/b/04')}>記錄寵物狀況</Button>
+        <Button variant="outline" icon="alert" onClick={() => nav('/b/05')}>仍需協助</Button>
       </div>
-      <Section title="出現以下情況請立即就醫">
-        <ListItem icon="alert" title="持續嘔吐、無法站立" meta="可能是中暑或誤食" onClick={() => nav('/b/08')} />
-        <ListItem icon="alert" title="呼吸急促超過 10 分鐘" meta="立即聯絡最近的動物醫院" onClick={() => nav('/b/08')} />
-      </Section>
+    }>
+      <div className="b-body b03-body">
+        <h2 className="b-subtitle">發生{problem}時該怎麼辦？</h2>
+        <ol className="b-panels b-panels--tight b03-steps">
+          {STEPS.map((s) => (
+            <li key={s.title} className="b-panel b-panel--gap12 b03-step">
+              <h3 className="b-card-title">{s.title}</h3>
+              <p className="b-card-text">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <section className="b-panel b-panel--gray b03-related">
+          <h3 className="b-card-title">你可能想找：</h3>
+          {related.map((p) => <ProblemMeta key={p.text} problem={p} />)}
+        </section>
+        <Button className="b03-ok" onClick={() => nav('/b/06')}>了解</Button>
+      </div>
     </Screen>
   )
 }

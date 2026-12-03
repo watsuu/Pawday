@@ -2,50 +2,49 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import { Card } from '../../components/Display'
-import { SearchField } from '../../components/Fields'
 import { Icon } from '../../components/Icon'
-import { MapView } from '../../components/MapView'
 import { useApp } from '../../store/AppData'
 import { PLACES } from '../../store/seed'
+import { AMap, PLACE_COPY } from './ui'
 
 /** A07 目的地輸入 (223:1919) */
 export default function A07Destination() {
   const nav = useNavigate()
   const { activeTrip, updateTrip } = useApp()
-  const [q, setQ] = useState('')
   const [selId, setSelId] = useState('daan')
   const sel = PLACES.find((p) => p.id === selId)!
-  const results = q ? PLACES.filter((p) => p.name.includes(q) || p.category.includes(q)) : []
+  const [q, setQ] = useState(sel.name)
+  const [focus, setFocus] = useState(false)
+  const results = focus && q !== sel.name ? PLACES.filter((p) => !q || p.name.includes(q) || p.category.includes(q)) : []
+  const copy = PLACE_COPY[sel.id]
 
   return (
-    <Screen title="目的地" tab="plan" footer={
-      <Button icon="route" onClick={() => { updateTrip(activeTrip.id, { end: sel.name }); nav('/a/08') }}>立即規劃路線</Button>
+    <Screen title="目的地輸入" tab="plan" footer={
+      <Button variant="outline" icon="route" onClick={() => { updateTrip(activeTrip.id, { end: sel.name }); nav('/a/08') }}>立即規劃路線</Button>
     }>
-      <div className="select" style={{ position: 'relative' }}>
-        <SearchField value={q} onChange={setQ} placeholder="搜尋目的地、景點" />
+      <div style={{ position: 'relative' }}>
+        <input className="a-dd__control a-dd__control--outline text-body" style={{ width: '100%' }} value={q} aria-label="目的地"
+          placeholder="輸入目的地" onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)}
+          onChange={(e) => setQ(e.target.value)} />
         {results.length > 0 && (
-          <div className="select__menu">
+          <div className="a-results">
             {results.map((p) => (
-              <button key={p.id} type="button" className="select__option text-body" onClick={() => { setSelId(p.id); setQ('') }}>
+              <button key={p.id} type="button" className="a-dd__option" onClick={() => { setSelId(p.id); setQ(p.name); setFocus(false) }}>
                 <Icon name="pin" size={18} />{p.name}<span className="text-secondary" style={{ marginLeft: 'auto' }}>{p.distance}</span>
               </button>
             ))}
           </div>
         )}
       </div>
-      <MapView height={300} pins={[
-        { x: 40, y: 72, label: '我', kind: 'me', text: '●' },
-        ...PLACES.slice(0, 7).map((p) => ({ x: p.x, y: p.y, kind: p.id === selId ? 'dest' as const : 'stop' as const, text: p.id === selId ? '★' : '', label: p.id === selId ? p.name : undefined })),
+      <AMap height={316} layer={560} pins={[
+        { x: 157, y: 157, text: '★', tone: 'primary', label: sel.name },
+        { x: 97, y: 227, text: '我', tone: 'dark', label: '目前位置' },
       ]} />
-      <Card onClick={() => nav(`/a/05/${sel.id}`)}>
-        <div className="row row--between">
-          <span className="text-title-sm">★ {sel.name}</span>
-          <Icon name="chevron-right" size={20} className="text-secondary" />
-        </div>
-        <span className="text-body text-secondary">{sel.category}・{sel.distance}・評價 {sel.rating}</span>
-        <span className="text-body">{sel.facilities.join('・')}</span>
-      </Card>
+      <button type="button" className="a-place-card" onClick={() => nav(`/a/05/${sel.id}`)}>
+        <span className="a-h" style={{ fontWeight: 700 }}>{sel.name}</span>
+        <span className="text-body">距離 {copy?.distance ?? sel.distance}・開放中</span>
+        <span className="text-body text-secondary">{copy?.short ?? sel.facilities.slice(0, 3).join('・')}</span>
+      </button>
     </Screen>
   )
 }

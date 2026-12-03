@@ -1,26 +1,27 @@
 /*
- * Design tokens — 對應 Figma「wireframe」檔的標準色 (node 73:2038)、字 (71:688)、規範 (73:2071)。
- * 變數名由 Figma Variable / 樣式名稱轉換:`Gray/Text Secondary` → `--gray-text-secondary`。
- *
- * ⚠ 待 Figma 校正:Figma MCP 額度用完,尚未能用 get_variable_defs 讀取 Variables。
- *   標記 (TBD) 的名稱或數值是暫定值,額度恢復後依 Variables 更新本檔即可,元件只引用這些變數。
+ * Design tokens — Figma Variables(檔案 wireframe (Copy),get_variable_defs 讀取)。
+ * 變數名為 Figma 中文 Variable 名的英文對照,註解保留原名:
+ *   主要文字 → --text-primary、主色黃（按鍵、底色）→ --primary …
+ * Figma 只定義顏色與文字樣式 Variables;間距、尺寸、圓角取自「規範」(73:2071) 與「元件」(65:686) 的實際數值。
  */
 :root {
-  /* ---- Color ---- */
-  --primary: #f7ce54; /* 主色 (TBD 名稱) */
-  --primary-subtle: #fdf3d4; /* 輔助背景色:Figma 標為 #F7CE54,推測為帶透明度 (TBD) */
-  --primary-pressed: #e9b92c; /* 按下(深黃)(TBD) */
-  --primary-text: #f0b810; /* 文字用黃 (TBD 名稱) */
-  --blue: #3b6fd8; /* 大/小按鈕「藍」變體 (TBD) */
-  --blue-pressed: #2c58b3; /* 按下(深藍)(TBD) */
+  /* ---- Color(Figma Variables)---- */
+  --primary: #f7ce54; /* 主色黃（按鍵、底色） */
+  --primary-subtle: #fae29a; /* 輔助背景色 */
+  --primary-text: #f0b810; /* 文字用(也用於大按鈕「按下(深黃)」) */
+  --primary-pressed: #f0b810; /* 大按鈕 按下(深黃)= 文字用 */
+  --text-primary: #1f2a37; /* 主要文字 */
+  --text-secondary: #6b7280; /* 輔助文字 */
+  --divider: #e5e7eb; /* 分隔線、框線、通知框、選框 */
+  --feedback-bg: #f1f2f4; /* 動作回饋背景框 */
   --background: #fcfdfd; /* 背景 */
-  --feedback-background: #f1f2f4; /* 動作回饋背景框 */
-  --gray-text: #1f2a37; /* Gray/Text 主要文字 */
-  --gray-text-secondary: #6b7280; /* Gray/Text Secondary 輔助文字 */
-  --gray-divider: #e5e7eb; /* Gray/Divider 分隔線、框線、通知框、選框 */
-  --gray-background: #f3f4f6; /* Gray/Background (TBD 數值) */
-  --status-warning: #e3524a; /* Status/Warning (TBD 數值) */
-  --white: #ffffff;
+  --white: #ffffff; /* 白色 */
+  --accent-red: #ff383c; /* Accents/Red */
+  --dark: #1f2a37; /* 按鈕「實色(藍)」變體實際用 主要文字 色 */
+  --dark-pressed: #374151; /* 按鈕 按下(深藍) */
+
+  /* ---- 原型外框(非 Figma)---- */
+  --canvas: #f1f2f4; /* 電腦版手機外框以外的背景,沿用 動作回饋背景框 */
   --scrim: rgb(31 42 55 / 0.45);
   --map-base: #eef1ec;
   --map-road: #ffffff;
@@ -38,20 +39,30 @@
   --device-width: 390px;
 
   /* ---- Size(元件 65:686)---- */
-  --size-header: 92px; /* 頁面上標 390×92 */
-  --size-status-bar: 44px;
-  --size-tab: 88px; /* tab 390×88 */
+  --size-status-bar: 53px; /* 模擬狀態列(僅電腦版顯示) */
+  --size-home-indicator: 18px; /* tab 下方手勢指示條區(僅電腦版顯示) */
+  --size-header: calc(var(--size-status-bar) + 39px); /* 頁面上標 390×92 = 狀態列 53 + 標題列 39 */
+  --size-tab: calc(70px + var(--size-home-indicator)); /* tab 390×88:選中底 top 8 + 高 55 */
   --size-button-lg: 56px; /* 大按鈕 358×56 */
-  --size-button-sm: 34px; /* 小按鈕 54×34 */
+  --size-button-sm: 34px; /* 小按鈕(無 icon)高 34,有 icon 42 */
   --size-field: 48px; /* 搜尋/輸入框 358×48 */
   --size-icon: 24px;
 
-  /* ---- Radius(TBD)---- */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-full: 999px;
+  /* ---- Radius(元件 65:686)---- */
+  --radius-xs: 6px; /* 搜尋/輸入框/下拉/開關/通知 */
+  --radius-sm: 8px; /* 大按鈕、Icon 格 */
+  --radius-md: 12px; /* 卡片 */
+  --radius-lg: 16px; /* 抽屜/對話框 */
+  --radius-full: 50px; /* 小按鈕、tab 選中底、圓形搜尋鈕 */
 
   /* ---- Typography(字 71:688)---- */
   --font-family: "Noto Sans TC", system-ui, -apple-system, "PingFang TC", sans-serif;
+}
+
+/* 手機、平板:不畫模擬狀態列與手勢指示條(由裝置本身提供),只保留安全區間距 */
+@media (max-width: 1023px) {
+  :root {
+    --size-status-bar: max(env(safe-area-inset-top, 0px), 8px);
+    --size-home-indicator: env(safe-area-inset-bottom, 0px);
+  }
 }

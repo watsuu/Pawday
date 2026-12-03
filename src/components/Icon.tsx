@@ -1,33 +1,42 @@
 /**
- * Icon — 對應 Figma「Icon 總覽」(52:4) 的 key(Icon/back、Icon/pin…)。
- * ⚠ 暫用 lucide-react 相近圖示:Figma MCP 額度用完,尚無法匯出原始 SVG。
- *   額度恢復後把 Figma 匯出的 SVG 放進 src/assets/icons 並替換此對照表即可,呼叫端不用改。
+ * Icon — Figma「Icon 總覽」(52:4) 匯出的 SVG,位於 src/assets/icons/<key>.svg,
+ * 線條色已改為 currentColor,顏色跟隨文字色。
+ * 星等、核取方塊、單選、開關在 Figma 是狀態元件,於 Pickers / Fields 以 CSS 繪製。
+ * 少數 Figma 未提供的圖示(模擬通話與狀態列)仍用 lucide。
  */
-import {
-  AlertTriangle, ArrowLeft, Bell, CalendarDays, Car, Check, SquareCheck, ListChecks, ChevronDown,
-  ChevronRight, Clock, X, Pencil, Heart, LifeBuoy, House, Link, Map, Navigation, PawPrint, CreditCard,
-  Phone, Image, MapPin, Plus, CircleDot, Route, Search, Settings, Share2, Star, Upload, User, CloudSun,
-  Hospital, Minus, Mic, MicOff, Volume2, Grid3x3, PhoneOff, Wifi, BatteryFull, Signal,
-  type LucideIcon,
-} from 'lucide-react'
+import { Grid3x3, Mic, MicOff, Minus, PhoneOff, Signal, Star, Volume2, Wifi, BatteryFull, type LucideIcon } from 'lucide-react'
 
-const icons = {
-  alert: AlertTriangle, back: ArrowLeft, bell: Bell, calendar: CalendarDays, car: Car, check: Check,
-  checkbox: SquareCheck, checklist: ListChecks, 'chevron-down': ChevronDown, 'chevron-right': ChevronRight,
-  clock: Clock, close: X, edit: Pencil, heart: Heart, help: LifeBuoy, home: House, link: Link, map: Map,
-  navigation: Navigation, paw: PawPrint, payment: CreditCard, phone: Phone, photo: Image, pin: MapPin,
-  plus: Plus, radio: CircleDot, route: Route, search: Search, settings: Settings, share: Share2, star: Star,
-  upload: Upload, user: User, weather: CloudSun, hospital: Hospital,
-  // 以下非 Figma icon 集,僅用於模擬通話/狀態列
+const raw = import.meta.glob('../assets/icons/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const figma: Record<string, string> = Object.fromEntries(
+  Object.entries(raw).map(([path, svg]) => [path.split('/').pop()!.replace('.svg', ''), svg]),
+)
+
+const extra = {
   minus: Minus, mic: Mic, 'mic-off': MicOff, speaker: Volume2, keypad: Grid3x3, 'phone-off': PhoneOff,
-  wifi: Wifi, battery: BatteryFull, signal: Signal,
+  wifi: Wifi, battery: BatteryFull, signal: Signal, star: Star,
 } satisfies Record<string, LucideIcon>
 
-export type IconName = keyof typeof icons
+export type FigmaIconName =
+  | 'back' | 'chevron-down' | 'chevron-right' | 'close' | 'home' | 'settings' | 'help' | 'map' | 'car'
+  | 'navigation' | 'route' | 'pin' | 'search' | 'share' | 'link' | 'heart' | 'photo' | 'upload' | 'plus'
+  | 'check' | 'phone' | 'alert' | 'hospital' | 'bell' | 'clock' | 'calendar' | 'weather' | 'paw'
+  | 'checklist' | 'edit' | 'payment' | 'user'
+export type IconName = FigmaIconName | keyof typeof extra
 
 export function Icon({ name, size = 24, filled = false, className }: {
   name: IconName; size?: number; filled?: boolean; className?: string
 }) {
-  const C = icons[name]
-  return <C size={size} strokeWidth={1.75} fill={filled ? 'currentColor' : 'none'} className={className} aria-hidden />
+  if (name in extra) {
+    const C = extra[name as keyof typeof extra]
+    return <C size={size} strokeWidth={1.75} fill={filled ? 'currentColor' : 'none'} className={className} aria-hidden />
+  }
+  const svg = figma[name]
+  return (
+    <span
+      className={`icon ${className ?? ''}`}
+      style={{ width: size, height: size }}
+      aria-hidden
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  )
 }

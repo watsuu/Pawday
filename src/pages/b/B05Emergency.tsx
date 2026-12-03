@@ -2,45 +2,52 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import { Card } from '../../components/Display'
-import { Icon, type IconName } from '../../components/Icon'
-import { Dialog } from '../../components/Overlay'
+import { Icon } from '../../components/Icon'
+import { useApp } from '../../store/AppData'
+import { CallOverlay } from './BOverlay'
+import thumb1 from '../../assets/b/b05-hospital-1.png'
+import thumb2 from '../../assets/b/b05-hospital-2.png'
+import thumb3 from '../../assets/b/b05-hospital-3.png'
+import './b.css'
 
-const CONTACTS: { icon: IconName; name: string; meta: string }[] = [
-  { icon: 'hospital', name: '動物醫院', meta: '1.2 km・24 小時急診' },
-  { icon: 'user', name: '家人(緊急聯絡人)', meta: '0912-345-678' },
-  { icon: 'alert', name: '動物保護專線', meta: '1959' },
+const HOSPITALS = [
+  { name: '動物醫院', distance: '1.2 km', thumb: thumb1 },
+  { name: '動物醫院', distance: '2.5 km', thumb: thumb2 },
+  { name: '動物醫院', distance: '3.1 km', thumb: thumb3 },
 ]
 
-/** B05 緊急求救(新增)(52:1419) */
+/** B05 緊急求救(新增)(52:1419) — 點醫院卡片 → B08;電話 → Overlay 撥打電話 → B07;一鍵叫車 → C03 */
 export default function B05Emergency() {
   const nav = useNavigate()
-  const [call, setCall] = useState<string | null>(null)
+  const { setRideDraft } = useApp()
+  const [callOpen, setCallOpen] = useState(false)
+
   return (
-    <Screen title="緊急求救" tab="help" footer={<Button variant="warning" icon="phone" onClick={() => setCall(CONTACTS[0].name)}>一鍵撥打最近的動物醫院</Button>}>
-      <div className="stack">
-        <h2 className="text-title-xl">需要立即協助嗎?</h2>
-        <p className="text-body text-secondary">選擇要聯絡的對象,我們會同時傳送你目前的位置。</p>
+    <Screen title="緊急求救" tab="help">
+      <div className="b-body b05-body">
+        <h2 className="b-subtitle">附近動物醫院</h2>
+        <ul className="b-panels b05-list">
+          {HOSPITALS.map((h) => (
+            <li key={h.distance} className="b05-card" onClick={() => nav('/b/08')}>
+              <img className="b05-card__thumb" src={h.thumb} alt="" />
+              <div className="b05-card__info">
+                <a href="#/b/08" className="b-card-title b05-card__link" onClick={(e) => e.stopPropagation()}>{h.name}</a>
+                <span className="b-card-text">{h.distance}・營業中</span>
+                <span className="b05-card__rating">★4.8</span>
+              </div>
+              <button type="button" className="b05-call" aria-label={`撥打電話給${h.name}（${h.distance}）`}
+                onClick={(e) => { e.stopPropagation(); setCallOpen(true) }}>
+                <Icon name="phone" size={22} />電話
+              </button>
+            </li>
+          ))}
+        </ul>
+        <Button className="b05-ride" icon="car" onClick={() => {
+          setRideDraft({ purpose: '就醫', to: '動物醫院（1.2 km）', from: '目前位置' })
+          nav('/c/03')
+        }}>一鍵叫車前往附近醫院</Button>
       </div>
-      <div className="stack stack--12">
-        {CONTACTS.map((c) => (
-          <Card key={c.name} onClick={() => setCall(c.name)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <span className="list-item__icon"><Icon name={c.icon} /></span>
-            <span className="grow stack" style={{ gap: 0 }}>
-              <span className="text-title-sm">{c.name}</span>
-              <span className="text-body text-secondary">{c.meta}</span>
-            </span>
-            <Icon name="phone" className="text-accent" />
-          </Card>
-        ))}
-      </div>
-      <button type="button" className="link-button text-label" onClick={() => nav('/b/08')}>查看醫院資訊 ›</button>
-      <Dialog open={!!call} onClose={() => setCall(null)} title="撥打電話給">
-        <p className="text-title-md">{call}</p>
-        <p className="text-body text-secondary">將同時傳送你的位置與{' '}寵物資料</p>
-        <Button icon="phone" onClick={() => nav('/b/07', { state: { name: call } })}>撥打</Button>
-        <Button variant="ghost" onClick={() => setCall(null)}>取消</Button>
-      </Dialog>
+      <CallOverlay open={callOpen} onClose={() => setCallOpen(false)} onCall={(name) => { setCallOpen(false); nav('/b/07', { state: { name } }) }} />
     </Screen>
   )
 }

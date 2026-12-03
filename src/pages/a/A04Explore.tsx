@@ -2,37 +2,46 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import { Card, ListItem, Section } from '../../components/Display'
-import { Icon, type IconName } from '../../components/Icon'
-import { CATEGORIES, PLACES } from '../../store/seed'
+import { PLACES } from '../../store/seed'
+import './a.css'
 
-const CAT_ICON: Record<string, IconName> = {
-  公園綠地: 'map', 寵物餐廳: 'heart', 河濱步道: 'route', 農場體驗: 'paw', 寵物用品: 'payment', 動物醫院: 'hospital',
-}
+/** Figma 景點分類 495:2602 → seed 景點類別 */
+const CATEGORIES: [string, string | null][] = [
+  ['動物醫院', '動物醫院'],
+  ['公園綠地', '公園綠地'],
+  ['寵物友善餐廳', '寵物餐廳'],
+  ['寵物用品店', '寵物用品'],
+  ['戶外步道', '河濱步道'],
+  ['室內展館', null],
+]
 
-/** A04 探索景點選單 (223:1832) */
+/** A04 探索景點選單 (223:1832) — 分類可多選,確認 → A05 */
 export default function A04Explore() {
   const nav = useNavigate()
-  const [cat, setCat] = useState<string>(CATEGORIES[0])
+  const [sel, setSel] = useState<string[]>([])
+  const toggle = (c: string) => setSel((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]))
+
+  const confirm = () => {
+    const cats = CATEGORIES.filter(([c]) => sel.includes(c)).map(([, k]) => k)
+    const place = PLACES.find((p) => cats.includes(p.category)) ?? PLACES[0]
+    nav(`/a/05/${place.id}`)
+  }
+
   return (
-    <Screen title="探索景點" footer={<Button variant="outline" icon="map" onClick={() => nav('/a/07')}>在地圖上查看</Button>}>
-      <Section title="景點分類">
-        <div className="chip-group--grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-          {CATEGORIES.map((c) => (
-            <Card key={c} selected={cat === c} onClick={() => setCat(c)} style={{ alignItems: 'center', padding: 12 }}>
-              <Icon name={CAT_ICON[c]} size={28} />
-              <span className="text-label">{c}</span>
-            </Card>
-          ))}
+    <Screen title="探索景點選單" footer={<Button onClick={confirm}>確認</Button>}>
+      <section className="stack" style={{ gap: 25 }}>
+        <h2 className="text-title-sm">景點分類</h2>
+        <div className="stack" style={{ gap: 12 }}>
+          {CATEGORIES.map(([c]) => {
+            const on = sel.includes(c)
+            return (
+              <button key={c} type="button" className="a-cat" aria-pressed={on} onClick={() => toggle(c)}>
+                {c}<span className="a-cat__check">{on ? '✓' : ''}</span>
+              </button>
+            )
+          })}
         </div>
-      </Section>
-      <Section title={cat}>
-        <div className="stack">
-          {PLACES.filter((p) => p.category === cat).map((p) => (
-            <ListItem key={p.id} icon="pin" title={p.name} meta={`${p.distance}・★ ${p.rating}`} onClick={() => nav(`/a/05/${p.id}`)} />
-          ))}
-        </div>
-      </Section>
+      </section>
     </Screen>
   )
 }

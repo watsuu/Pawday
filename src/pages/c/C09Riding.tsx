@@ -2,17 +2,19 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import { Card } from '../../components/Display'
-import { MapView } from '../../components/MapView'
 import { useApp } from '../../store/AppData'
+import { CMap } from './parts'
 
-/** C09 上車後 (52:1953) */
+const pad = (n: number) => String(n).padStart(2, '0')
+
+/** C09 上車後 (52:1953) — ① 我需要協助 → B02 關心頁面 ② 已抵達目的地 → C10 下車 */
 export default function C09Riding() {
   const nav = useNavigate()
   const { data } = useApp()
   const ride = [...data.rides].reverse().find((r) => r.status === 'riding')
   const to = ride?.to.split('(')[0] ?? '大安森林公園'
   const [min, setMin] = useState(12)
+  const [eta] = useState(() => new Date(Date.now() + 12 * 60000))
   useEffect(() => {
     const t = setInterval(() => setMin((m) => Math.max(0, m - 1)), 2500)
     return () => clearInterval(t)
@@ -20,21 +22,19 @@ export default function C09Riding() {
   const p = 1 - min / 12
 
   return (
-    <Screen title="行駛中" back={false} footer={
-      <>
-        <Button onClick={() => nav('/c/10')}>{min === 0 ? '已抵達,下車' : '抵達下車'}</Button>
-        <Button variant="outline" icon="help" onClick={() => nav('/b/02')}>毛孩不舒服?尋求協助</Button>
-      </>
+    <Screen title="上車後" close footer={
+      <div className="c-flow c-gap-8">
+        <Button icon="help" onClick={() => nav('/b/02')}>我需要協助</Button>
+        <Button onClick={() => nav('/c/10')}>已抵達目的地</Button>
+      </div>
     }>
-      <span className="tag tag--accent text-label" style={{ alignSelf: 'flex-start' }}>行程進行中</span>
-      <MapView height={300} route pins={[
-        { x: 40 + p * 12, y: 78 - p * 48, text: '🚗', kind: 'driver', label: '目前位置(行駛中)' },
-        { x: 52, y: 30, text: '★', kind: 'dest', label: to },
-      ]} />
-      <Card>
-        <span className="text-title-md" aria-live="polite">{min === 0 ? `已抵達 ${to}` : `預計 ${min} 分鐘抵達`}</span>
-        <span className="text-body text-secondary">{ride?.carType ?? '寵物友善專車・中型'}・陳志明 司機・ABC-1234</span>
-      </Card>
+      <div className="c-flow c-gap-8">
+        <div className="c-eta text-label">抵達目的地時間: {pad(eta.getHours())}:{pad(eta.getMinutes())}</div>
+        <CMap height={400} badge={min === 0 ? `已抵達 ${to}` : `預計 ${min} 分鐘抵達`} pins={[
+          { x: 90 + p * 150, y: 110 + p * 170, icon: 'yellow', label: '目前位置（行駛中）' },
+          { x: 250, y: 290, icon: 'red', label: to },
+        ]} />
+      </div>
     </Screen>
   )
 }

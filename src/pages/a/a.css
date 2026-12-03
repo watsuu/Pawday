@@ -1,0 +1,297 @@
+/* ① 行程規劃(A01–A16)頁面樣式 — 數值取自 Figma get_design_context */
+
+/* 小型標題:A01/A02/A06/A11/A13 為 Medium 16/24(typography.css 的 .text-title-sm 是 Bold) */
+.a-h { font: 500 16px/24px var(--font-family); }
+.a-spacer { flex: 1; }
+.a-link {
+  border: 0; background: none; padding: 6px 0; align-self: stretch; text-align: center;
+  font: 500 13px/1.4 var(--font-family); color: var(--text-secondary);
+}
+
+/* 小按鈕:左右 13、框線 文字用 色 */
+.btn--sm.a-chip:not(.btn--has-icon) { padding: 8px 13px; }
+.btn--sm.a-chip.btn--has-icon { padding: 6.5px 17px 6.5px 13px; }
+.btn--sm.a-chip.btn--outline { border-color: var(--primary-text); }
+.btn--sm.a-chip.btn--primary { border-color: var(--primary); }
+.a-chips { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+
+/* 資訊標籤(不可點):#f3f4f6 → 動作回饋背景框 */
+.a-tag {
+  display: inline-flex; align-items: center; white-space: nowrap;
+  padding: 4px 10px; border-radius: 12px; background: var(--feedback-bg);
+  font: 400 12px/normal var(--font-family); color: var(--text-primary);
+}
+.a-tag--accent { background: var(--primary-subtle); }
+.a-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- 下拉選單 ---------- */
+.a-dd { position: relative; }
+.a-dd__control {
+  width: 100%; height: var(--size-field); border-radius: var(--radius-xs);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
+  color: var(--text-primary);
+}
+.a-dd__control--filled { background: var(--divider); border: 0; padding: 0 15px 0 16px; }
+.a-dd__control--filled[aria-expanded="true"], .a-dd__control--filled:active { background: var(--primary); }
+.a-dd__control--outline { background: transparent; border: 1.5px solid var(--divider); padding: 0 20px 0 16px; }
+.a-dd__control--outline[aria-expanded="true"] { border-color: var(--primary); }
+.a-dd__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a-dd__menu {
+  position: absolute; z-index: 30; left: 0; top: calc(100% + 4px); width: 100%;
+  display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: var(--white); border: 1px solid var(--divider); border-radius: var(--radius-md);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+}
+.a-dd__option {
+  height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--white);
+  text-align: left; font: 400 14px/normal var(--font-family); color: var(--text-primary);
+}
+.a-dd__option:hover, .a-dd__option:active { background: var(--feedback-bg); }
+.a-dd__option--selected { background: var(--primary-subtle); }
+
+/* ---------- 多行輸入 ---------- */
+.a-textarea {
+  width: 100%; height: 107px; resize: none; padding: 14px 20px 14px 16px;
+  border: 1.5px solid var(--divider); border-radius: var(--radius-xs); background: transparent; color: var(--text-primary);
+}
+.a-textarea::placeholder { color: var(--text-primary); }
+.a-textarea:focus { outline: 0; border-color: var(--primary); }
+.a-textarea--filled { height: 112px; border: 0; border-radius: 4px; background: var(--divider); text-align: center; padding-top: 44px; }
+.a-textarea--filled:not(:placeholder-shown) { text-align: left; padding: 14px 16px; }
+
+/* ---------- 星等 ---------- */
+.a-stars { display: flex; gap: 6px; }
+.a-stars button {
+  width: 40px; height: 40px; border: 0; background: none; padding: 0;
+  font: 400 30px/1 var(--font-family); color: #d1d5db; /* 星等未選(Figma #d1d5db,無對應 token) */
+}
+.a-stars button.is-on { color: var(--primary); }
+
+/* ---------- 日曆 516:10589 ---------- */
+.a-cal {
+  background: var(--white); border: 1px solid var(--divider); border-radius: var(--radius-md);
+  padding: 12px 18px 8px; display: flex; flex-direction: column; gap: 4px;
+}
+.a-cal__head { display: flex; align-items: center; justify-content: space-between; }
+.a-cal__title { font: 700 15px/normal var(--font-family); }
+.a-cal__nav { display: flex; gap: 4px; }
+.a-cal__nav button {
+  width: 28px; height: 24px; border: 0; border-radius: var(--radius-xs); background: var(--feedback-bg);
+  font: 700 16px/1 var(--font-family); color: var(--text-primary); padding: 0;
+}
+.a-cal__nav button:disabled { background: none; color: var(--divider); cursor: default; }
+.a-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.a-cal__dow { height: 20px; display: flex; align-items: center; justify-content: center; font: 400 12px/normal var(--font-family); color: #9ea3ad; }
+.a-cal__day {
+  height: 34px; border: 0; background: none; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  font: 400 14px/normal var(--font-family); color: var(--text-primary);
+}
+.a-cal__day span { width: 32px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+.a-cal__day:disabled { color: #9ea3ad; cursor: default; } /* 日曆不可選(Figma #9ea3ad,無對應 token) */
+.a-cal__day--selected span { background: var(--primary); font-weight: 700; }
+
+/* ---------- 地圖區 ---------- */
+.a-map { position: relative; overflow: hidden; background: #333340; flex-shrink: 0; } /* 地圖底色(Figma) */
+.a-map__scroll { position: absolute; inset: 0; overflow: auto; scrollbar-width: none; cursor: grab; user-select: none; }
+.a-map__scroll::-webkit-scrollbar { display: none; }
+.a-map__scroll:active { cursor: grabbing; }
+.a-map__layer { position: relative; overflow: hidden; }
+.a-map__img { position: absolute; left: -58.33%; top: -66.67%; width: 166.67%; height: 166.67%; max-width: none; pointer-events: none; }
+.a-map__route { position: absolute; inset: 0; pointer-events: none; }
+.a-map__route polyline { fill: none; stroke: var(--primary); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.a-map__pin {
+  position: absolute; border: 2px solid var(--white); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; line-height: 1;
+}
+.a-map__pin--dark { background: var(--text-primary); color: var(--white); }
+.a-map__pin--primary { background: var(--primary); color: var(--text-primary); }
+.a-map__tag {
+  position: absolute; white-space: nowrap; padding: 4px 10px; border-radius: 12px;
+  background: var(--white); box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+  font: 500 11px/normal var(--font-family); color: var(--text-primary); pointer-events: none;
+}
+.a-map__hint { left: 10px; top: 10px; }
+.a-map__badge { left: 10px; bottom: 10px; background: var(--primary); }
+.a-map__pill {
+  position: absolute; left: 12px; top: 12px; padding: 6px 12px; border-radius: 14px; background: var(--white);
+  font: 400 12px/normal var(--font-family); color: var(--text-primary); pointer-events: none;
+}
+
+/* ---------- A01 主頁 ---------- */
+.a-hscroll { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--radius-md); }
+.a-hscroll::-webkit-scrollbar { display: none; }
+.a-hscroll > * { scroll-snap-align: start; flex-shrink: 0; }
+.a-popular {
+  position: relative; width: 300px; height: 220px; border: 0; padding: 0; overflow: hidden;
+  border-radius: var(--radius-md); background: var(--divider) center / cover no-repeat; text-align: left;
+}
+.a-popular__caption {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 2px; background: rgb(0 0 0 / 0.45); color: var(--white);
+}
+.a-popular__quote { font: 500 13px/normal var(--font-family); }
+.a-popular__place { font: 400 11px/normal var(--font-family); }
+.a-weather {
+  border: 1px solid var(--text-primary); border-radius: var(--radius-lg); padding: 12px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.a-weather__now { display: flex; flex-direction: column; align-items: center; }
+.a-weather__temp { display: flex; align-items: center; gap: 10px; }
+.a-weather__hours { display: flex; justify-content: space-between; }
+.a-weather__hour { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 51px; font: 400 11.79px/20.2px var(--font-family); }
+
+/* ---------- A02 寵物照片 ---------- */
+.a-pet-photo {
+  align-self: center; width: 171px; height: 112px; position: relative; overflow: hidden;
+  border: 1px dashed var(--divider); border-radius: var(--radius-md); background: var(--feedback-bg) center / cover no-repeat;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.a-pet-photo__main { font: 500 14px/normal var(--font-family); color: var(--text-primary); }
+.a-pet-photo__sub { font: 400 11px/normal var(--font-family); color: var(--text-secondary); }
+.a-photo-remove {
+  position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0;
+  background: rgb(31 42 55 / 0.6); color: var(--white); display: flex; align-items: center; justify-content: center;
+}
+.a-size-note { font: 400 11px/normal var(--font-family); color: var(--text-secondary); }
+
+/* ---------- A03 行程卡 495:2404 ---------- */
+.a-search-muted .search__go { background: var(--feedback-bg); }
+.a-trip {
+  position: relative; width: 100%; height: 128px; padding: 9px 12px 9px 13px;
+  display: flex; gap: 15px; border-radius: 7px; background: var(--primary-subtle);
+  border: 3px solid transparent; cursor: pointer; text-align: left;
+}
+.a-trip--selected { background: var(--primary); border-color: var(--text-primary); }
+.a-trip__thumb {
+  width: 117px; height: 109px; flex-shrink: 0; margin: -3px 0 0 -3px; border-radius: 5px; background: var(--white) center / cover no-repeat;
+  display: flex; align-items: center; justify-content: center;
+}
+.a-trip__body { flex: 1; min-width: 0; padding-top: 5px; display: flex; flex-direction: column; font: 400 11.79px/20.2px var(--font-family); }
+.a-trip__title { font: 500 13.47px/20.2px var(--font-family); }
+.a-trip__rating { font-size: 12px; }
+.a-trip__badge {
+  position: absolute; top: 5px; right: 5px; padding: 2px 8px; border-radius: 10px;
+  background: var(--text-primary); color: var(--primary); font: 500 11px/normal var(--font-family);
+}
+.a-fav {
+  position: absolute; right: 12px; bottom: 9px; border: 0; padding: 4px 10px; border-radius: 14px;
+  display: inline-flex; align-items: center; gap: 4px; background: var(--text-primary); color: var(--white);
+}
+.a-fav--on { color: var(--primary); }
+.a-fav__icon { font: 400 11.79px/normal var(--font-family); }
+.a-fav__label { font: 500 10.1px/normal var(--font-family); }
+
+/* ---------- A04 景點分類 495:2602 ---------- */
+.a-cat {
+  width: 100%; height: 48px; padding: 0 16px; border-radius: 10px; border: 1.5px solid transparent;
+  background: var(--feedback-bg); display: flex; align-items: center; justify-content: space-between;
+  font: 400 14px/normal var(--font-family); color: var(--text-primary); text-align: left;
+}
+.a-cat[aria-pressed="true"] { background: var(--primary-subtle); border-color: var(--primary); }
+.a-cat__check { font-weight: 700; }
+
+/* ---------- A05 目的地資訊 ---------- */
+.a-place-photo { position: relative; height: 160px; border-radius: var(--radius-md); overflow: hidden; background: var(--divider) center / cover no-repeat; }
+.a-place-photo__credit {
+  position: absolute; right: 8px; bottom: 7px; padding: 2px 6px; border-radius: 4px;
+  background: rgb(0 0 0 / 0.45); color: var(--white); font: 400 9px/normal var(--font-family);
+}
+.a-info-box {
+  background: var(--feedback-bg); border-radius: var(--radius-md); padding: 12px;
+  display: flex; flex-direction: column; gap: 6px; font: 400 13px/normal var(--font-family);
+}
+.a-info-box > div { display: flex; gap: 8px; }
+.a-info-box b { font-weight: 500; color: var(--text-secondary); flex-shrink: 0; }
+.a-review { background: var(--primary-subtle); border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.a-review__stars { font: 700 16px/24px var(--font-family); color: var(--primary-text); }
+
+/* ---------- A07 景點資訊 307:2961 ---------- */
+.a-place-card {
+  width: 100%; height: 120px; border: 0; padding: 16px; border-radius: 4px; background: var(--divider);
+  display: flex; flex-direction: column; align-items: flex-start; text-align: left; color: var(--text-primary);
+}
+.a-place-card:active { background: var(--feedback-bg); }
+.a-results {
+  position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px);
+  display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: var(--white); border: 1px solid var(--divider); border-radius: var(--radius-md); box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+}
+
+/* ---------- A09 建議停靠點卡 484:3281 ---------- */
+.a-stop {
+  width: 168px; height: 116px; padding: 10px; border-radius: var(--radius-md);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
+  background: var(--white); border: 1px solid var(--divider); color: var(--text-primary);
+}
+.a-stop[aria-pressed="true"] { background: var(--primary-subtle); border: 2px solid var(--primary); padding: 9px; }
+.a-stop__head { display: flex; align-items: center; gap: 6px; font: 500 11px/normal var(--font-family); color: var(--text-secondary); }
+.a-stop[aria-pressed="true"] .a-stop__head { color: var(--text-primary); }
+.a-stop__no {
+  width: 20px; height: 20px; border-radius: 10px; background: var(--primary); color: var(--text-primary);
+  display: flex; align-items: center; justify-content: center; font: 700 11px/normal var(--font-family);
+}
+.a-stop[aria-pressed="true"] .a-stop__no { background: var(--text-primary); color: var(--white); }
+.a-stop__name { font: 700 13px/normal var(--font-family); }
+.a-stop__km { font: 400 11px/normal var(--font-family); color: var(--text-secondary); }
+.a-stop__fac { font: 400 11px/normal var(--font-family); }
+
+/* ---------- A10 行程摘要卡 ---------- */
+.a-summary { background: var(--primary-subtle); border-radius: var(--radius-sm); padding: 12px; display: flex; flex-direction: column; }
+
+/* ---------- A11 勾選清單 484:2625 ---------- */
+.a-checklist { height: 219px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.a-check {
+  display: flex; align-items: center; gap: 10px; padding: 6px 0; border: 0; background: none; text-align: left;
+  font: 400 14px/normal var(--font-family); color: var(--text-primary); flex-shrink: 0;
+}
+.a-check__box {
+  width: 20px; height: 20px; border: 1.5px solid var(--text-primary); border-radius: 5px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font: 700 13px/normal var(--font-family);
+}
+.a-check[aria-checked="true"] .a-check__box { background: var(--primary); }
+.a-add { display: flex; align-items: center; gap: 12px; min-height: 24px; border: 0; background: none; padding: 0; color: var(--text-secondary); flex-shrink: 0; }
+.a-add input { flex: 1; border: 0; border-bottom: 1px solid var(--divider); background: none; outline: 0; padding: 2px 0; }
+.a-bullets { background: var(--feedback-bg); border-radius: var(--radius-xs); padding: 8px 16px; }
+.a-notice-dark .notice > .icon { color: var(--text-primary); }
+
+/* ---------- A12 導航 ---------- */
+.a-nav-head { background: var(--divider); border-radius: var(--radius-xs); padding: 8px 16px; display: flex; flex-direction: column; }
+.a-direction { background: var(--primary-subtle); border-radius: var(--radius-xs); padding: 16px; display: flex; flex-direction: column; }
+
+/* ---------- A13 照片 ---------- */
+.a-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.a-photo-slot {
+  position: relative; height: 80px; border-radius: 4px; border: 0; padding: 0; overflow: hidden;
+  background: var(--divider) center / cover no-repeat; color: var(--text-secondary);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font: 400 14px/24px var(--font-family);
+}
+.a-photo-slot--add { background: none; border: 1.5px dashed var(--divider); color: var(--text-secondary); }
+.a-photo-slot--add .icon { color: var(--text-primary); }
+
+/* ---------- A14 / A15 / A16 ---------- */
+.a-card { background: var(--white); border: 1px solid var(--divider); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; }
+.a-kv { display: flex; gap: 12px; font: 400 14px/normal var(--font-family); }
+.a-kv > :first-child { width: 56px; flex-shrink: 0; font: 500 13px/normal var(--font-family); color: var(--text-secondary); }
+.a-hint-box { background: var(--feedback-bg); border-radius: 10px; padding: 10px 14px; font: 500 13px/normal var(--font-family); }
+.a-trip-card {
+  width: 100%; border-radius: var(--radius-md); padding: 16px; text-align: left; color: var(--text-primary);
+  display: flex; flex-direction: column; align-items: flex-start; border: 1px solid var(--divider); background: var(--white);
+}
+.a-trip-card--upcoming { background: var(--primary-subtle); border-color: transparent; gap: 2px; }
+.a-trip-card--draft { gap: 10px; }
+.a-trip-card__title { font: 700 15px/normal var(--font-family); }
+.a-trip-card__meta { font: 400 13px/normal var(--font-family); color: var(--text-secondary); }
+.a-memory { overflow: hidden; padding: 0; }
+.a-memory__photo { height: 190px; background: var(--divider) center / cover no-repeat; }
+.a-memory__body { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.a-memory .a-tag { font-weight: 500; }
+.a-mini {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px; text-align: left;
+  border: 1px solid var(--divider); border-radius: var(--radius-sm); background: var(--white); color: var(--text-primary);
+}
+.a-mini__thumb { width: 40px; height: 40px; border-radius: var(--radius-xs); flex-shrink: 0; background: #cce5bf center / cover no-repeat; } /* Figma 縮圖佔位色 */
+.a-mini:nth-child(2n) .a-mini__thumb { background-color: #cce0f7; }
+/* 4 欄小按鈕(A02:x = 16 / 109.5 / 202 / 295) */
+.a-grid4 { display: grid; grid-template-columns: repeat(3, 93.5px) 1fr; justify-items: start; }

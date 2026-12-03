@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
 
 /** 大按鈕 (358×56) / 小按鈕 (54×34) — 元件 65:216、69:391、71:854 */
-export type ButtonVariant = 'primary' | 'outline' | 'blue' | 'outline-blue' | 'warning' | 'ghost'
+export type ButtonVariant = 'primary' | 'outline' | 'dark' | 'outline-dark' | 'warning' | 'ghost'
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
@@ -16,10 +16,10 @@ export function Button({ variant = 'primary', size = 'lg', icon, selected, class
   return (
     <button
       type="button"
-      className={`btn btn--${size} btn--${variant} ${selected ? 'btn--selected' : ''} text-label ${className}`}
+      className={`btn btn--${size} btn--${variant} ${icon ? 'btn--has-icon' : ''} ${selected ? 'btn--selected' : ''} text-label ${className}`}
       {...rest}
     >
-      {icon && <Icon name={icon} size={size === 'lg' ? 22 : 18} />}
+      {icon && <Icon name={icon} size={size === 'lg' ? 20 : 26} />}
       {children}
     </button>
   )

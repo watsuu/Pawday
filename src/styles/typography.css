@@ -1,11 +1,13 @@
-/* 文字樣式 — Figma「字」(71:688),Noto Sans TC */
+/* 文字樣式 — Figma 文字樣式(get_variable_defs),Noto Sans TC */
 .text-title-xl { font: 700 22px/32px var(--font-family); } /* 大型標題 Bold 22/32 */
-.text-title-lg { font: 700 20px/30px var(--font-family); } /* 中型標題 Bold 20/30 */
-.text-title-md { font: 700 18px/24px var(--font-family); } /* 一般標題 Bold 18/24 */
+.text-title-lg { font: 700 20px/30px var(--font-family); } /* 一般標題 Bold 20/30(頁面上標標題) */
+.text-title-md { font: 700 18px/24px var(--font-family); } /* 中型標題 Bold 18/24 */
 .text-title-sm { font: 700 16px/24px var(--font-family); } /* 小型標題 Bold 16/24 */
 .text-body { font: 400 14px/24px var(--font-family); } /* 內文 Regular 14/24 */
 .text-label { font: 500 14px/18px var(--font-family); } /* 標籤、按鈕 Medium 14/18 */
+.text-caption { font: 400 12px/20px var(--font-family); } /* 超級內文 Regular 12/20 */
+.text-tab { font: 400 12px/1 var(--font-family); } /* tab Regular 12/100% */
 
-.text-secondary { color: var(--gray-text-secondary); }
+.text-secondary { color: var(--text-secondary); }
 .text-accent { color: var(--primary-text); }
-.text-warning { color: var(--status-warning); }
+.text-warning { color: var(--accent-red); }
