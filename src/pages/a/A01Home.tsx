@@ -3,7 +3,6 @@ import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import farmImg from '../../assets/a/popular-farm.jpg'
 import cloudIcon from '../../assets/a/weather-cloud.svg'
-import { NO_TAB } from './ui'
 
 /** 三張照片在 Figma 為同一張圖的不同裁切(166.67% 放大) */
 const POPULAR = [
@@ -26,7 +25,7 @@ export default function A01Home() {
     <Screen
       title="主頁"
       back={false}
-      tab={NO_TAB}
+      tab="settings"
       footer={
         <>
           <Button icon="plus" onClick={() => nav('/a/03')}>開始安排行程</Button>

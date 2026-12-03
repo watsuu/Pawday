@@ -6,7 +6,7 @@ import { SearchField } from '../../components/Fields'
 import { Icon } from '../../components/Icon'
 import { useApp } from '../../store/AppData'
 import { SHARED_TRIPS } from '../../store/seed'
-import { AChip, NO_TAB } from './ui'
+import { AChip } from './ui'
 
 /** 常去地點(使用紀錄):顯示文字 → 搜尋關鍵字 */
 const FREQUENT: [string, string][] = [['大安森林公園', '大安'], ['華山草原', '華山'], ['河濱公園', '河濱']]
@@ -35,7 +35,7 @@ export default function A03SharedTrips() {
   }
 
   return (
-    <Screen title="其他飼主分享的行程" tab={NO_TAB} footer={
+    <Screen title="其他飼主分享的行程" tab="settings" footer={
       <>
         <Button variant="outline" icon="plus" onClick={apply}>套用此行程</Button>
         <button type="button" className="a-link" style={{ marginTop: -6 }} onClick={() => nav('/a/04')}>或自己探索景點 ›</button>

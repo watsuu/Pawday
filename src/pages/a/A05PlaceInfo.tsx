@@ -4,7 +4,7 @@ import { Button } from '../../components/Buttons'
 import { useApp } from '../../store/AppData'
 import { PLACES } from '../../store/seed'
 import { PlaceInfo } from '../shared/PlaceInfo'
-import { AChip, NO_TAB } from './ui'
+import { AChip } from './ui'
 
 /** A05 目的地資訊 (223:1851) */
 export default function A05PlaceInfo() {
@@ -22,7 +22,7 @@ export default function A05PlaceInfo() {
   }
 
   return (
-    <Screen title="目的地資訊" tab={NO_TAB} footer={
+    <Screen title="目的地資訊" tab="settings" footer={
       <Button variant="outline" icon="route" onClick={() => { setRideDraft({ to: place.name, purpose: '前往景點' }); nav('/c/01') }}>叫車前往景點</Button>
     }>
       <PlaceInfo
