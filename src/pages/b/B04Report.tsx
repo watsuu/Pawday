@@ -1,60 +1,145 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import { Card, Section } from '../../components/Display'
-import { Select, TextArea } from '../../components/Fields'
-import { CheckItem, PhotoUploader } from '../../components/Pickers'
+import { Icon } from '../../components/Icon'
 import { uid, useApp } from '../../store/AppData'
+import photo1 from '../../assets/b/b04-photo-1.png'
+import photo2 from '../../assets/b/b04-photo-2.jpg'
+import photo3 from '../../assets/b/b04-photo-3.png'
+import './b.css'
 
-const CHECKS = ['精神/活動力', '食慾與飲水', '排便/排尿', '呼吸/體溫']
+const SAMPLE_PHOTOS = [photo1, photo2, photo3]
+const MAX_PHOTOS = 3
+const CUSTOM = '✎ 自行輸入新標題'
+const mmdd = (d: string) => d.slice(5).replace('-', '/')
 
-/** B04 寵物狀況回報記錄 (52:1374) */
+/** 下拉選單 / 選擇行程 (307:2391):未選 / 展開 / 選項 / 自行輸入 */
+function TripPicker({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const [custom, setCustom] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [open])
+  useEffect(() => { if (custom) input.current?.focus() }, [custom])
+
+  return (
+    <div className="b04-trip" ref={ref}>
+      {custom ? (
+        <label className="b04-trip__btn text-label">
+          <Icon name="edit" size={20} />
+          <input ref={input} value={value} aria-label="行程標題" onChange={(e) => onChange(e.target.value)}
+            onBlur={() => !value.trim() && setCustom(false)} onKeyDown={(e) => e.key === 'Enter' && input.current?.blur()} />
+        </label>
+      ) : (
+        <button type="button" className="b04-trip__btn text-label" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <Icon name="edit" size={20} />
+          {value || '[日期] - [行程標題]'}
+        </button>
+      )}
+      {open && (
+        <div className="b04-trip__menu" role="listbox" aria-label="選擇行程">
+          {[...options, CUSTOM].map((o) => (
+            <button key={o} type="button" role="option" aria-selected={o === value} className="b-option"
+              onClick={() => { setOpen(false); if (o === CUSTOM) { onChange(''); setCustom(true) } else onChange(o) }}>
+              {o}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** 照片上傳(B04)520:6768:點＋新增(模擬上傳),最多 3 張 */
+function PhotoSlots({ photos, onChange }: { photos: string[]; onChange: (p: string[]) => void }) {
+  const [uploading, setUploading] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const add = () => {
+    setUploading(true)
+    timer.current = window.setTimeout(() => {
+      onChange([...photos, SAMPLE_PHOTOS[photos.length % SAMPLE_PHOTOS.length]])
+      setUploading(false)
+    }, 900)
+  }
+  const full = photos.length >= MAX_PHOTOS
+  return (
+    <div className="b04-photos">
+      {photos.map((p, i) => <img key={i} className="b04-photo" src={p} alt={`照片 ${i + 1}`} />)}
+      {uploading ? (
+        <div className="b04-uploading" role="status">
+          <span className="b-mini">上傳中…</span>
+          <span className="b04-progress"><span /></span>
+        </div>
+      ) : full ? (
+        <span className="b-mini">已達 3 張上限</span>
+      ) : (
+        <button type="button" className={`b04-add ${photos.length ? 'b04-add--small' : ''}`} onClick={add}>
+          <span className="b04-add__plus" aria-hidden>＋</span>
+          <span className="b04-add__text">{photos.length ? '新增' : '點擊新增照片（最多 3 張）'}</span>
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** B04 寵物狀況回報記錄 (52:1374) — ① 送出記錄 → B06 */
 export default function B04Report() {
   const nav = useNavigate()
   const { data, update, showToast } = useApp()
-  const tripOptions = [
-    ...data.trips.map((t) => `${t.date ? `${t.date.slice(5).replace('-', '/')} ` : ''}${t.title}`),
-    ...data.memories.map((m) => `${m.date.slice(5).replace('-', '/')} ${m.tripTitle}`),
-    '其他(不在行程中)',
-  ]
-  const [trip, setTrip] = useState(tripOptions[0])
-  const [checks, setChecks] = useState(CHECKS.map((label) => ({ label, checked: false, note: '' })))
+  const tripOptions = [...new Set([
+    ...data.trips.filter((t) => t.date).map((t) => `${mmdd(t.date)} ${t.title}`),
+    ...data.memories.map((m) => `${mmdd(m.date)} ${m.tripTitle}`),
+  ])]
+  const [trip, setTrip] = useState('')
+  const [checks, setChecks] = useState(() => Array.from({ length: 4 }, () => ({ label: '', checked: false })))
   const [text, setText] = useState('')
   const [photos, setPhotos] = useState<string[]>([])
+  const setCheck = (i: number, patch: Partial<(typeof checks)[number]>) => setChecks(checks.map((c, j) => (j === i ? { ...c, ...patch } : c)))
 
   const save = () => {
-    update((d) => ({ ...d, reports: [{ id: uid(), tripTitle: trip, createdAt: new Date().toISOString(), checks, text, photos }, ...d.reports] }))
+    const filled = checks.filter((c) => c.label.trim() || c.checked).map((c) => ({ label: c.label.trim(), checked: c.checked, note: '' }))
+    update((d) => ({ ...d, reports: [{ id: uid(), tripTitle: trip || '未選擇行程', createdAt: new Date().toISOString(), checks: filled, text, photos }, ...d.reports] }))
     showToast('已儲存狀況紀錄,就醫時可出示給醫生')
-    nav('/b/02')
+    nav('/b/06')
   }
 
   return (
-    <Screen title="寵物狀況回報" tab="help" footer={<Button onClick={save} disabled={!checks.some((c) => c.checked) && !text}>儲存紀錄</Button>}>
-      <Select label="選擇行程" value={trip} options={tripOptions} onChange={setTrip} />
-      <Section title="健康檢查項目" action={<span className="text-label text-secondary">勾選有異狀的項目</span>}>
-        {checks.map((c, i) => (
-          <div key={c.label} className="stack" style={{ gap: 4 }}>
-            <CheckItem label={c.label} checked={c.checked} onChange={(v) => setChecks(checks.map((x, j) => (j === i ? { ...x, checked: v } : x)))} />
-            {c.checked && (
-              <input className="field__control text-body" placeholder="描述狀況,例如:走路一跛一跛" value={c.note}
-                onChange={(e) => setChecks(checks.map((x, j) => (j === i ? { ...x, note: e.target.value } : x)))} />
-            )}
-          </div>
-        ))}
-      </Section>
-      <TextArea label="文字記錄" value={text} placeholder="發生時間、經過、做了哪些處理…" onChange={setText} />
-      <Section title="照片上傳"><PhotoUploader photos={photos} onChange={setPhotos} /></Section>
-      {data.reports.length > 0 && (
-        <Section title="過去紀錄">
-          {data.reports.slice(0, 3).map((r) => (
-            <Card key={r.id} muted>
-              <span className="text-label">{new Date(r.createdAt).toLocaleString('zh-TW', { dateStyle: 'short', timeStyle: 'short' })}・{r.tripTitle}</span>
-              <span className="text-body text-secondary">{r.checks.filter((c) => c.checked).map((c) => c.label).join('、') || '無勾選項目'}{r.text && `・${r.text}`}</span>
-            </Card>
+    <Screen title="寵物狀況回報記錄" tab="help" footer={<Button onClick={save}>送出記錄</Button>}>
+      <div className="b-body b04-body">
+        <TripPicker value={trip} options={tripOptions} onChange={setTrip} />
+
+        <section className="b-panel b-panel--gray">
+          <h2 className="b-card-title">健康檢查事項</h2>
+          {checks.map((c, i) => (
+            <div key={i} className="b04-check">
+              <button type="button" role="checkbox" aria-checked={c.checked} aria-label={`勾選檢查項目 ${i + 1}`}
+                className="b04-check__box" onClick={() => setCheck(i, { checked: !c.checked })}>
+                {c.checked && <Icon name="check" size={12} />}
+              </button>
+              <input className="b-input" value={c.label} placeholder="點此輸入檢查項目" aria-label={`檢查項目 ${i + 1}`}
+                onChange={(e) => setCheck(i, { label: e.target.value })} />
+            </div>
           ))}
-        </Section>
-      )}
+        </section>
+
+        <section className="b-panel b-panel--gray b-panel--gap8">
+          <h2 className="b-card-title b-panel__label"><label htmlFor="b04-text">文字記錄區</label></h2>
+          <textarea id="b04-text" className="b-input b04-text" value={text} maxLength={500}
+            placeholder="點此輸入今天的狀況紀錄…" onChange={(e) => setText(e.target.value)} />
+        </section>
+
+        <section className="b-panel b-panel--gray b-panel--gap8">
+          <h2 className="b-card-title b-panel__label">照片上傳區</h2>
+          <PhotoSlots photos={photos} onChange={setPhotos} />
+        </section>
+      </div>
     </Screen>
   )
 }
