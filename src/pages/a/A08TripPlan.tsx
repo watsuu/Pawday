@@ -68,7 +68,7 @@ export default function A08TripPlan() {
         <div className="stack">
           {trip.stops.map((s, i) => (
             <Card key={s} style={{ flexDirection: 'row', alignItems: 'center', padding: '10px 12px' }}>
-              <span className="map__pin-dot" style={{ background: 'var(--white)', color: 'var(--gray-text)', borderColor: 'var(--gray-text)' }}>{i + 1}</span>
+              <span className="map__pin-dot" style={{ background: 'var(--white)', color: 'var(--text-primary)', borderColor: 'var(--text-primary)' }}>{i + 1}</span>
               <span className="text-body grow">{s}</span>
               <button className="icon-button" style={{ width: 32, height: 32 }} aria-label={`移除 ${s}`}
                 onClick={() => set({ stops: trip.stops.filter((x) => x !== s) })}><Icon name="close" size={18} /></button>

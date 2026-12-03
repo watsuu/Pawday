@@ -58,7 +58,7 @@ export function StarRating({ value, onChange, size = 32 }: { value: number; onCh
             <Icon name="star" size={size} filled={i <= value} />
           </button>
         ) : (
-          <span key={i} className={i <= value ? 'is-on' : ''} style={{ color: i <= value ? undefined : 'var(--gray-divider)' }}>
+          <span key={i} className={i <= value ? 'is-on' : ''} style={{ color: i <= value ? undefined : 'var(--divider)' }}>
             <Icon name="star" size={size} filled={i <= value} />
           </span>
         ),

@@ -26,7 +26,7 @@ export default function B03Guide() {
       <div className="stack stack--12">
         {STEPS.map((s, i) => (
           <Card key={s.title} style={{ flexDirection: 'row', gap: 12 }}>
-            <span className="map__pin-dot" style={{ background: 'var(--primary)', color: 'var(--gray-text)', flexShrink: 0 }}>{i + 1}</span>
+            <span className="map__pin-dot" style={{ background: 'var(--primary)', color: 'var(--text-primary)', flexShrink: 0 }}>{i + 1}</span>
             <div className="stack" style={{ gap: 2 }}>
               <span className="text-title-sm">{s.title}</span>
               <span className="text-body text-secondary">{s.meta}</span>

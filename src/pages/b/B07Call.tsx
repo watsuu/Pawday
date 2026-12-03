@@ -17,7 +17,7 @@ export default function B07Call() {
 
   const ctl = (icon: IconName, label: string, on: boolean, toggle: () => void) => (
     <button type="button" onClick={toggle} aria-pressed={on} className="stack center" style={{ border: 0, background: 'none', color: 'var(--white)', alignItems: 'center' }}>
-      <span style={{ width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: on ? 'var(--white)' : 'rgb(255 255 255 / 0.15)', color: on ? 'var(--gray-text)' : 'var(--white)' }}>
+      <span style={{ width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: on ? 'var(--white)' : 'rgb(255 255 255 / 0.15)', color: on ? 'var(--text-primary)' : 'var(--white)' }}>
         <Icon name={icon} size={28} />
       </span>
       <span className="text-label">{label}</span>
@@ -25,9 +25,9 @@ export default function B07Call() {
   )
 
   return (
-    <div className="device" style={{ background: 'var(--gray-text)', color: 'var(--white)', justifyContent: 'space-between', padding: 'calc(var(--size-status-bar) + 52px) 32px 64px' }}>
+    <div className="device" style={{ background: 'var(--text-primary)', color: 'var(--white)', justifyContent: 'space-between', padding: 'calc(var(--size-status-bar) + 52px) 32px 64px' }}>
       <div className="stack center" style={{ alignItems: 'center' }}>
-        <span style={{ width: 96, height: 96, borderRadius: '50%', background: 'var(--primary)', color: 'var(--gray-text)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <span style={{ width: 96, height: 96, borderRadius: '50%', background: 'var(--primary)', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="hospital" size={44} />
         </span>
         <span className="text-label" style={{ opacity: 0.7 }}>醫院</span>
@@ -41,7 +41,7 @@ export default function B07Call() {
           {ctl('keypad', '鍵盤', false, () => {})}
         </div>
         <button type="button" onClick={() => nav(-1)} className="stack center" style={{ border: 0, background: 'none', color: 'var(--white)', alignItems: 'center' }}>
-          <span style={{ width: 72, height: 72, borderRadius: '50%', background: 'var(--status-warning)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ width: 72, height: 72, borderRadius: '50%', background: 'var(--accent-red)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="phone-off" size={32} />
           </span>
           <span className="text-label">掛斷</span>

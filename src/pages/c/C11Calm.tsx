@@ -33,7 +33,7 @@ export default function C11Calm() {
         ))}
       </div>
       <div className="row" style={{ justifyContent: 'center' }} aria-label={`第 ${idx + 1} 張,共 ${CARDS.length} 張`}>
-        {CARDS.map((_, i) => <span key={i} style={{ width: i === idx ? 20 : 8, height: 8, borderRadius: 4, background: i === idx ? 'var(--primary-text)' : 'var(--gray-divider)', transition: 'width .2s' }} />)}
+        {CARDS.map((_, i) => <span key={i} style={{ width: i === idx ? 20 : 8, height: 8, borderRadius: 4, background: i === idx ? 'var(--primary-text)' : 'var(--divider)', transition: 'width .2s' }} />)}
       </div>
       <span className="text-label text-secondary center">← 左右滑動看下一張 →</span>
     </Screen>

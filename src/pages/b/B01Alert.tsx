@@ -40,7 +40,7 @@ export default function B01Alert() {
         <div className="stack">
           {[['公園涼亭', '120m・有遮蔭'], ['寵物友善咖啡', '250m・可內用'], ['河堤長椅', '300m・通風']].map(([n, m], i) => (
             <Card key={n} onClick={() => { setShelter(n); setRestOpen(false) }} style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <span className="map__pin-dot" style={{ background: 'var(--white)', color: 'var(--gray-text)', borderColor: 'var(--gray-text)' }}>{i + 1}</span>
+              <span className="map__pin-dot" style={{ background: 'var(--white)', color: 'var(--text-primary)', borderColor: 'var(--text-primary)' }}>{i + 1}</span>
               <span className="grow text-label">{n}</span>
               <span className="text-body text-secondary">{m}</span>
             </Card>

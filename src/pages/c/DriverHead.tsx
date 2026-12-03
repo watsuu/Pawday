@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon'
 export function DriverHead() {
   return (
     <div className="row" style={{ gap: 12 }}>
-      <span style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--feedback-background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <span style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--feedback-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="user" size={28} className="text-secondary" />
       </span>
       <div className="stack" style={{ gap: 0 }}>

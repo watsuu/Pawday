@@ -32,7 +32,7 @@ export default function A12Navigate() {
           { x: 55, y: 22, text: '終', kind: 'dest' as const, label: trip.end },
         ]} />
         <div style={{ position: 'absolute', left: 16, right: 16, top: 15 }}>
-          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, background: 'var(--gray-text)', color: 'var(--white)', borderColor: 'transparent' }}>
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, background: 'var(--text-primary)', color: 'var(--white)', borderColor: 'transparent' }}>
             <Icon name="navigation" size={32} />
             <div className="stack" style={{ gap: 0 }}>
               <span className="text-title-md">200 公尺後右轉</span>

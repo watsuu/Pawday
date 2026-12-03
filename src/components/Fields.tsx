@@ -16,7 +16,7 @@ export function TextField({ label, value, onChange, placeholder, icon, type = 't
     <div className="field">
       <Label htmlFor={id}>{label}</Label>
       <div className="field__control text-body">
-        {icon && <Icon name={icon} size={20} className="text-secondary" />}
+        {icon && <Icon name={icon} size={18} />}
         <input id={id} type={type} value={value} placeholder={placeholder} onFocus={onFocus} onChange={(e) => onChange(e.target.value)} />
         {value && (
           <button type="button" className="icon-button" style={{ width: 28, height: 28 }} aria-label="清除" onClick={() => onChange('')}>
@@ -28,8 +28,16 @@ export function TextField({ label, value, onChange, placeholder, icon, type = 't
   )
 }
 
-export function SearchField(props: { value: string; onChange: (v: string) => void; placeholder?: string; label?: ReactNode }) {
-  return <TextField icon="search" {...props} />
+/** 搜尋框:左側搜尋 icon + 右側主色黃圓形搜尋鈕 */
+export function SearchField({ onSubmit, ...props }: {
+  value: string; onChange: (v: string) => void; placeholder?: string; label?: ReactNode; onSubmit?: () => void
+}) {
+  return (
+    <div className="search">
+      <div className="grow"><TextField icon="search" {...props} /></div>
+      <button type="button" className="search__go" aria-label="搜尋" onClick={onSubmit}><Icon name="search" size={23} /></button>
+    </div>
+  )
 }
 
 export function TextArea({ label, value, onChange, placeholder, max = 200 }: {
@@ -62,7 +70,7 @@ export function Select<T extends string>({ label, value, options, onChange, plac
     <div className="field select" ref={ref}>
       <Label>{label}</Label>
       <div style={{ position: 'relative' }}>
-        <button type="button" className="field__control text-body" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button type="button" className="field__control field__control--filled text-body" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
           {icon && <Icon name={icon} size={20} className="text-secondary" />}
           <span className={`select__value ${value ? '' : 'select__value--placeholder'}`}>{value ? (renderOption ? renderOption(value) : value) : placeholder}</span>
           <Icon name="chevron-down" size={20} />
@@ -88,7 +96,7 @@ export function SwitchRow({ label, desc, checked, onChange, icon }: {
   label: string; desc?: string; checked: boolean; onChange: (v: boolean) => void; icon?: IconName
 }) {
   return (
-    <div className="field__control" style={{ height: 'auto', minHeight: 'var(--size-field)', padding: '8px 15px' }}>
+    <div className="field__control field__control--filled" style={{ height: 'auto', minHeight: 'var(--size-field)', padding: '8px 15px 8px 16px' }}>
       {icon && <Icon name={icon} size={20} className="text-secondary" />}
       <div className="grow">
         <div className="text-label">{label}</div>
