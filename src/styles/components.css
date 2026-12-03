@@ -61,7 +61,7 @@
   background: var(--white);
   border-top: 1px solid var(--gray-divider);
   display: grid; grid-template-columns: repeat(4, 1fr);
-  padding-bottom: 34px; /* home indicator 區 */
+  padding-bottom: var(--size-home-indicator); /* home indicator 區 */
 }
 .tab-bar__item {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -381,3 +381,9 @@
 .stack--12 { gap: var(--spacing-12); }
 .grow { flex: 1; min-width: 0; }
 .center { text-align: center; }
+
+/* 手機、平板:隱藏模擬狀態列與手勢指示條,電腦版維持 */
+@media (max-width: 1023px) {
+  .status-bar, .home-indicator { display: none; }
+  .screen-header { padding-top: var(--size-status-bar); }
+}

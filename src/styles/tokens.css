@@ -38,9 +38,10 @@
   --device-width: 390px;
 
   /* ---- Size(元件 65:686)---- */
-  --size-header: 92px; /* 頁面上標 390×92 */
-  --size-status-bar: 44px;
-  --size-tab: 88px; /* tab 390×88 */
+  --size-status-bar: 44px; /* 模擬狀態列(僅電腦版顯示) */
+  --size-home-indicator: 34px; /* 手勢指示條區(僅電腦版顯示) */
+  --size-header: calc(var(--size-status-bar) + 48px); /* 頁面上標 390×92 */
+  --size-tab: calc(54px + var(--size-home-indicator)); /* tab 390×88 */
   --size-button-lg: 56px; /* 大按鈕 358×56 */
   --size-button-sm: 34px; /* 小按鈕 54×34 */
   --size-field: 48px; /* 搜尋/輸入框 358×48 */
@@ -54,4 +55,12 @@
 
   /* ---- Typography(字 71:688)---- */
   --font-family: "Noto Sans TC", system-ui, -apple-system, "PingFang TC", sans-serif;
+}
+
+/* 手機、平板:不畫模擬狀態列與手勢指示條(由裝置本身提供),只保留安全區間距 */
+@media (max-width: 1023px) {
+  :root {
+    --size-status-bar: env(safe-area-inset-top, 0px);
+    --size-home-indicator: env(safe-area-inset-bottom, 0px);
+  }
 }

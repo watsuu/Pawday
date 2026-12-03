@@ -25,7 +25,7 @@ export default function B07Call() {
   )
 
   return (
-    <div className="device" style={{ background: 'var(--gray-text)', color: 'var(--white)', justifyContent: 'space-between', padding: '96px 32px 64px' }}>
+    <div className="device" style={{ background: 'var(--gray-text)', color: 'var(--white)', justifyContent: 'space-between', padding: 'calc(var(--size-status-bar) + 52px) 32px 64px' }}>
       <div className="stack center" style={{ alignItems: 'center' }}>
         <span style={{ width: 96, height: 96, borderRadius: '50%', background: 'var(--primary)', color: 'var(--gray-text)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="hospital" size={44} />
