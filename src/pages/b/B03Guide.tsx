@@ -3,6 +3,7 @@ import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { ProblemMeta } from './ProblemMeta'
 import { ALL_PROBLEMS } from './problems'
+import { log } from '../../research/logger'
 import './b.css'
 
 const STEPS = [
@@ -20,8 +21,8 @@ export default function B03Guide() {
   return (
     <Screen title="問題指引" tab="help" footer={
       <div className="b03-footer">
-        <Button variant="outline" icon="edit" onClick={() => nav('/b/04')}>記錄寵物狀況</Button>
-        <Button variant="outline" icon="alert" onClick={() => nav('/b/05')}>仍需協助</Button>
+        <Button variant="outline" icon="edit" onClick={() => { log('guide_to_report'); nav('/b/04') }}>記錄寵物狀況</Button>
+        <Button variant="outline" icon="alert" onClick={() => { log('guide_still_need_help'); nav('/b/05') }}>仍需協助</Button>
       </div>
     }>
       <div className="b-body b03-body">
@@ -38,7 +39,7 @@ export default function B03Guide() {
           <h3 className="b-card-title">你可能想找：</h3>
           {related.map((p) => <ProblemMeta key={p.text} problem={p} />)}
         </section>
-        <Button className="b03-ok" onClick={() => nav('/b/06')}>了解</Button>
+        <Button className="b03-ok" onClick={() => { log('guide_understood', { problem }); nav('/b/06') }}>了解</Button>
       </div>
     </Screen>
   )

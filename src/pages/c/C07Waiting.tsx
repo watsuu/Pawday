@@ -7,6 +7,7 @@ import { Dialog, Sheet } from '../../components/Overlay'
 import { useApp } from '../../store/AppData'
 import { PLACES } from '../../store/seed'
 import { CMap } from './parts'
+import { log } from '../../research/logger'
 
 const REST = [
   { name: '公園涼亭', meta: '120m・有遮蔭', x: 70, y: 170 },
@@ -35,6 +36,7 @@ export default function C07Waiting() {
   const place = PLACES.find((x) => dest.includes(x.name) || x.name.includes(dest))
 
   const doCancel = () => {
+    log('ride_cancelled')
     if (ride) update((d) => ({ ...d, rides: d.rides.map((r) => (r.id === ride.id ? { ...r, status: 'cancelled' } : r)) }))
     nav('/c/01', { replace: true })
   }
@@ -47,8 +49,8 @@ export default function C07Waiting() {
 
   return (
     <Screen title="等待司機" headerRight={
-      <button className="icon-button" aria-label="取消叫車" onClick={() => setCancel(true)}><Icon name="close" /></button>
-    } footer={<Button onClick={() => nav('/c/08')}>司機已抵達</Button>}>
+      <button className="icon-button" aria-label="取消叫車" onClick={() => { log('ride_cancel_opened'); setCancel(true) }}><Icon name="close" /></button>
+    } footer={<Button onClick={() => { log('driver_arrived_clicked'); nav('/c/08') }}>司機已抵達</Button>}>
       <div className="c-flow" style={{ paddingTop: 5, gap: 24 }}>
         <CMap height={200} badge={km === 0 ? '司機已抵達會合點' : `司機距離 ${km} km・約 ${Math.max(1, Math.round(km * 3.4))} 分鐘抵達`} pins={[
           { x: 110 + p * 120, y: 60 + p * 60, icon: 'yellow', label: '司機・寵物友善專車' },
@@ -56,7 +58,7 @@ export default function C07Waiting() {
         ]} />
         <div className="c-flow c-gap-12">
           {items.map(([t, go]) => (
-            <button key={t} type="button" className="c-list-item text-label" onClick={go}>
+            <button key={t} type="button" className="c-list-item text-label" onClick={() => { log('waiting_item_opened', { item: t }); go() }}>
               {t}<Icon name="chevron-right" size={20} />
             </button>
           ))}

@@ -17,6 +17,7 @@ import head3 from '../../assets/c/calm3-head.svg'
 import mouth3 from '../../assets/c/calm3-mouth.svg'
 import eye3 from '../../assets/c/calm3-eye.svg'
 import nose3 from '../../assets/c/calm3-nose.svg'
+import { log } from '../../research/logger'
 
 /** 插圖區(可替換圖片)的一個圖層:[src, left, top, width, height] */
 type Layer = [string, number, number, number, number]
@@ -75,13 +76,17 @@ export default function C11Calm() {
   const nav = useNavigate()
   const ref = useRef<HTMLDivElement>(null)
   const [idx, setIdx] = useState(0)
+  const seen = useRef({ last: 0, max: 0 })
   const onScroll = () => {
     const el = ref.current
-    if (el) setIdx(Math.min(CARDS.length - 1, Math.round(el.scrollLeft / 332)))
+    if (!el) return
+    const i = Math.min(CARDS.length - 1, Math.round(el.scrollLeft / 332))
+    if (i !== seen.current.last) { seen.current = { last: i, max: Math.max(seen.current.max, i) }; log('comfort_card_viewed', { index: i }) }
+    setIdx(i)
   }
   const back = () => ((window.history.state?.idx ?? 0) > 0 ? nav(-1) : nav('/c/07'))
   return (
-    <Screen title="安撫小卡" footer={<Button onClick={back}>我知道了</Button>}>
+    <Screen title="安撫小卡" footer={<Button onClick={() => { log('comfort_done', { maxIndex: seen.current.max }); back() }}>我知道了</Button>}>
       <div className="c-flow" style={{ marginTop: 1 }}>
         <p className="text-secondary" style={{ font: '400 14px/normal var(--font-family)' }}>等車時，跟著小卡一步步安撫毛孩</p>
         <div className="c-cards" ref={ref} onScroll={onScroll} style={{ marginTop: 12 }}>

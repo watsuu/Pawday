@@ -38,6 +38,7 @@ import C10DropOff from './pages/c/C10DropOff'
 import C11Calm from './pages/c/C11Calm'
 import C12Order from './pages/c/C12Order'
 import ScreenIndex from './pages/ScreenIndex'
+import { ResearchTracker } from './research/ResearchTracker'
 
 function ScrollTop() {
   const { pathname } = useLocation()
@@ -50,6 +51,7 @@ export default function App() {
     <AppDataProvider>
       <HashRouter>
         <ScrollTop />
+        <ResearchTracker />
         <Routes>
           <Route path="/" element={<A01Home />} />
           <Route path="/screens" element={<ScreenIndex />} />

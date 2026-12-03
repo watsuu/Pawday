@@ -6,6 +6,7 @@ import type { Payment } from '../../store/types'
 import radioOn from '../../assets/c/radio-on.svg'
 import radioOff from '../../assets/c/radio-off.svg'
 import { fw } from './parts'
+import { log } from '../../research/logger'
 
 const PAYMENTS: Payment[] = ['信用卡', 'LINE Pay', 'Apple Pay', '合作叫車 App 第三方金流']
 const PAY_LABEL: Record<Payment, string> = {
@@ -27,6 +28,7 @@ export default function C06Checkout() {
   const [, mm, dd] = (r.scheduledAt ?? '').slice(0, 10).split('-')
 
   const submit = () => {
+    log('ride_confirmed', { car: r.carType, price: r.price, payment, reserve })
     const ride = { ...r, payment, status: reserve ? 'scheduled' as const : 'waiting' as const }
     update((d) => ({ ...d, rides: [...d.rides.filter((x) => x.id !== ride.id), ride], rideDraft: null }))
     showToast(reserve ? '預約成功' : '已為你叫車')
@@ -53,7 +55,7 @@ export default function C06Checkout() {
         <h2 className="c-subtitle" style={{ marginTop: 17 }}>付款方式</h2>
         <div className="c-pay" role="radiogroup" aria-label="付款方式" style={{ marginTop: 12 }}>
           {PAYMENTS.map((p) => (
-            <button key={p} type="button" role="radio" aria-checked={p === payment} className="c-pay__item" onClick={() => setRideDraft({ payment: p })}>
+            <button key={p} type="button" role="radio" aria-checked={p === payment} className="c-pay__item" onClick={() => { log('payment_selected', { method: p }); setRideDraft({ payment: p }) }}>
               <img src={p === payment ? radioOn : radioOff} alt="" />
               {PAY_LABEL[p]}
             </button>

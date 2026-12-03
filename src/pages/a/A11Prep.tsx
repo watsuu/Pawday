@@ -5,6 +5,7 @@ import { Button } from '../../components/Buttons'
 import { Notice } from '../../components/Display'
 import { Icon } from '../../components/Icon'
 import { useApp } from '../../store/AppData'
+import { log } from '../../research/logger'
 
 const DEFAULT_ITEMS = ['牽繩與項圈', '飲用水與折疊水碗', '拾便袋', '擦腳毛巾', '訓練零食', '寵物健康手冊']
 
@@ -19,19 +20,20 @@ export default function A11Prep() {
   const name = data.pet.name || '毛孩'
   const reminders = [`出門前先讓${name}上廁所`, '中午地面溫度高，避開柏油路面', '公園內全程牽繩', '每 30 分鐘補充一次水分']
   const add = () => {
+    if (newItem.trim()) log('checklist_item_added', {})
     if (newItem.trim()) setList([...list, { label: newItem.trim(), done: false }])
     setNewItem('')
     setAdding(false)
   }
 
   return (
-    <Screen title="行前注意" footer={<Button icon="navigation" onClick={() => nav('/a/12')}>準備好了，開始導航</Button>}>
+    <Screen title="行前注意" footer={<Button icon="navigation" onClick={() => { log('prep_done', { checked: list.filter((x) => x.done).length, total: list.length }); nav('/a/12') }}>準備好了，開始導航</Button>}>
       <section className="stack">
         <h2 className="a-h">需帶物品清單</h2>
         <div className="a-checklist" style={{ height: 'auto', maxHeight: 219 }}>
           {list.map((item, i) => (
             <button key={item.label + i} type="button" role="checkbox" aria-checked={item.done} className="a-check"
-              onClick={() => setList(list.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))}>
+              onClick={() => { log('checklist_toggled', { item: item.label, on: !item.done }); setList(list.map((x, j) => (j === i ? { ...x, done: !x.done } : x))) }}>
               <span className="a-check__box">{item.done ? '✓' : ''}</span>{item.label}
             </button>
           ))}

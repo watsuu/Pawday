@@ -5,6 +5,7 @@ import { Button } from '../../components/Buttons'
 import { TextField } from '../../components/Fields'
 import { useApp } from '../../store/AppData'
 import { DriverCard } from './parts'
+import { log } from '../../research/logger'
 
 /** C10 下車 (52:1999) — ① 星等可點選 ② 完成並送出評論 → A13 出遊回憶紀錄 ③ ✕ → A01 主頁 */
 export default function C10DropOff() {
@@ -15,6 +16,7 @@ export default function C10DropOff() {
   const [feedback, setFeedback] = useState('')
 
   const finish = () => {
+    log('rating_submitted', { stars: rating, feedbackLength: feedback.length })
     if (ride) update((d) => ({ ...d, rides: d.rides.map((r) => (r.id === ride.id ? { ...r, status: 'done', rating, feedback } : r)) }))
     showToast(rating ? '感謝你的評分!' : '已完成本次乘車')
     nav('/a/13', { replace: true })
@@ -36,7 +38,7 @@ export default function C10DropOff() {
         <h2 className="c-rate-label" style={{ marginTop: 24 }}>為這次乘車評分</h2>
         <div className="c-stars" role="radiogroup" aria-label={`評分 ${rating} 顆星`} style={{ marginTop: 4 }}>
           {[1, 2, 3, 4, 5].map((i) => (
-            <button key={i} type="button" role="radio" aria-checked={i <= rating} aria-label={`${i} 顆星`} onClick={() => setRating(i)}>★</button>
+            <button key={i} type="button" role="radio" aria-checked={i <= rating} aria-label={`${i} 顆星`} onClick={() => { log('rating_set', { stars: i }); setRating(i) }}>★</button>
           ))}
         </div>
         <div className="c-strong-ph" style={{ marginTop: 16 }}>

@@ -7,6 +7,7 @@ import { Icon } from '../../components/Icon'
 import { useApp } from '../../store/AppData'
 import { SHARED_TRIPS } from '../../store/seed'
 import { AChip } from './ui'
+import { log } from '../../research/logger'
 
 /** 常去地點(使用紀錄):顯示文字 → 搜尋關鍵字 */
 const FREQUENT: [string, string][] = [['大安森林公園', '大安'], ['華山草原', '華山'], ['河濱公園', '河濱']]
@@ -24,12 +25,15 @@ export default function A03SharedTrips() {
   const match = (t: (typeof SHARED_TRIPS)[number], k: string) => !k || t.title.includes(k) || t.stops.some((s) => s.includes(k))
   const list = SHARED_TRIPS.filter((t) => match(t, q) && match(t, key))
 
-  const toggleFav = (id: string) =>
+  const toggleFav = (id: string) => {
+    log('shared_trip_favorited', { id, on: !data.favorites.includes(id) })
     update((d) => ({ ...d, favorites: d.favorites.includes(id) ? d.favorites.filter((f) => f !== id) : [...d.favorites, id] }))
+  }
 
   const apply = () => {
     const t = SHARED_TRIPS.find((s) => s.id === picked)
-    if (!t) { showToast('請先選擇一個行程'); return }
+    if (!t) { log('trip_apply_blocked'); showToast('請先選擇一個行程'); return }
+    log('trip_applied', { id: t.id, title: t.title })
     newTrip({ title: t.title, start: t.stops[0], end: t.stops[t.stops.length - 1], stops: t.stops.slice(1, -1) })
     nav('/a/08')
   }
@@ -46,7 +50,7 @@ export default function A03SharedTrips() {
         <div className="row" style={{ gap: 8 }}>
           <span className="text-caption text-secondary" style={{ lineHeight: 'normal' }}>常去：</span>
           {FREQUENT.map(([label]) => (
-            <AChip key={label} selected={freq === label} onClick={() => setFreq(freq === label ? null : label)}>{label}</AChip>
+            <AChip key={label} selected={freq === label} onClick={() => { log('shared_trip_filter', { chip: label, on: freq !== label }); setFreq(freq === label ? null : label) }}>{label}</AChip>
           ))}
         </div>
         {list.map((t) => {
@@ -54,7 +58,7 @@ export default function A03SharedTrips() {
           const fav = data.favorites.includes(t.id)
           return (
             <div key={t.id} role="button" tabIndex={0} aria-pressed={sel} className={`a-trip ${sel ? 'a-trip--selected' : ''}`}
-              onClick={() => setPicked(sel ? null : t.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setPicked(t.id) }}>
+              onClick={() => { if (!sel) log('shared_trip_selected', { tripId: t.id, title: t.title }); setPicked(sel ? null : t.id) }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { if (!sel) log('shared_trip_selected', { tripId: t.id, title: t.title }); setPicked(t.id) } }}>
               <span className="a-trip__thumb"><Icon name="photo" /></span>
               <span className="a-trip__body">
                 <span className="a-trip__title">{t.title}</span>

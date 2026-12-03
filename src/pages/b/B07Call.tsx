@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { log } from '../../research/logger'
 import './b.css'
 
 /** B07 模擬通話(新增)(484:3621) — ① 掛斷 → 回上一頁 */
@@ -22,11 +23,11 @@ export default function B07Call() {
       <h1 className="b07-name">{name}</h1>
       <p className="b07-status" aria-live="off">通話中 {mmss}</p>
       <div className="b07-controls">
-        <button type="button" className="b07-ctl" aria-pressed={muted} onClick={() => setMuted(!muted)}>靜音</button>
-        <button type="button" className="b07-ctl" aria-pressed={speaker} onClick={() => setSpeaker(!speaker)}>擴音</button>
-        <button type="button" className="b07-ctl" aria-pressed={keypad} onClick={() => setKeypad(!keypad)}>鍵盤</button>
+        <button type="button" className="b07-ctl" aria-pressed={muted} onClick={() => { log('call_control', { control: 'mute', on: !muted }); setMuted(!muted) }}>靜音</button>
+        <button type="button" className="b07-ctl" aria-pressed={speaker} onClick={() => { log('call_control', { control: 'speaker', on: !speaker }); setSpeaker(!speaker) }}>擴音</button>
+        <button type="button" className="b07-ctl" aria-pressed={keypad} onClick={() => { log('call_control', { control: 'keypad', on: !keypad }); setKeypad(!keypad) }}>鍵盤</button>
       </div>
-      <button type="button" className="b07-ctl b07-hangup" onClick={() => nav(-1)}>掛斷</button>
+      <button type="button" className="b07-ctl b07-hangup" onClick={() => { log('call_ended', { seconds: sec }); nav(-1) }}>掛斷</button>
       <span className="home-indicator" />
     </div>
   )

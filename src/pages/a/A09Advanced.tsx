@@ -5,6 +5,7 @@ import { Button } from '../../components/Buttons'
 import { useApp } from '../../store/AppData'
 import type { Transport } from '../../store/types'
 import { ADropdown, AMap, spreadStops, type APin } from './ui'
+import { log } from '../../research/logger'
 
 const TRANSPORTS: Transport[] = ['寵物計程車', '自行開車', '大眾運輸', '步行']
 /** 建議停靠點 484:3281(Figma 文案,display-only) */
@@ -26,7 +27,11 @@ export default function A09Advanced() {
   const [sel, setSel] = useState<string[]>(trip.stops.filter((s) => names.includes(s)))
   const kept = trip.stops.filter((s) => !names.includes(s))
   const room = 6 - kept.length
-  const toggle = (n: string) => setSel((s) => (s.includes(n) ? s.filter((x) => x !== n) : s.length >= room ? s : [...s, n]))
+  const toggle = (n: string) => {
+    const on = !sel.includes(n)
+    if (!on || sel.length < room) log('stop_toggled', { stop: n, on })
+    setSel((s) => (s.includes(n) ? s.filter((x) => x !== n) : s.length >= room ? s : [...s, n]))
+  }
   const stops = [...kept, ...sel]
 
   const pins: APin[] = [
@@ -37,7 +42,7 @@ export default function A09Advanced() {
 
   return (
     <Screen title="進階選擇" footer={
-      <Button onClick={() => { updateTrip(trip.id, { stops }); nav('/a/08') }}>{sel.length ? `加入 ${sel.length} 個停靠點` : '確定'}</Button>
+      <Button onClick={() => { log('stops_confirmed', { stops: stops.length, names: stops.filter((s) => names.includes(s)) }); updateTrip(trip.id, { stops }); nav('/a/08') }}>{sel.length ? `加入 ${sel.length} 個停靠點` : '確定'}</Button>
     }>
       <ADropdown style={{ width: 171 }} value={trip.transport || '寵物計程車'} options={TRANSPORTS} onChange={(transport) => updateTrip(trip.id, { transport })} />
       <AMap height={373} layer={560} route pins={pins} pinSize={28} hint="拖曳地圖查看路線與停靠點" hintStyle="pill" />

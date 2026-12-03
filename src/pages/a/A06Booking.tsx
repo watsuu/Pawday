@@ -6,6 +6,7 @@ import { TextField } from '../../components/Fields'
 import { useApp } from '../../store/AppData'
 import { PLACES } from '../../store/seed'
 import { ACalendar, AChip, ATag, ATextArea, PLACE_COPY } from './ui'
+import { log } from '../../research/logger'
 
 const SLOTS = ['10:00', '12:00', '14:00', '16:00']
 
@@ -23,7 +24,11 @@ export default function A06Booking() {
   const num = (v: string) => Math.max(0, Math.min(20, Number(v.replace(/\D/g, '')) || 0))
 
   const confirm = () => {
-    if (!draft.date || !draft.time) { showToast('請選擇日期與時段'); return }
+    if (!draft.date || !draft.time) {
+      log('booking_blocked', { missing: [!draft.date && 'date', !draft.time && 'slot'].filter(Boolean) })
+      showToast('請選擇日期與時段'); return
+    }
+    log('booking_submitted', { date: draft.date, slot: draft.time, people: draft.people || 1, pets: draft.pets || 1, hasNote: !!draft.note.trim() })
     nav('/a/14', { state: { ...draft, people: draft.people || 1, pets: draft.pets || 1 } })
   }
 

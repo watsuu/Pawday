@@ -5,6 +5,7 @@ import { uid, useApp } from '../../store/AppData'
 import { PLACES } from '../../store/seed'
 import type { BookingDraft } from './A06Booking'
 import { fmtDate } from './ui'
+import { log } from '../../research/logger'
 
 const FALLBACK: BookingDraft = { placeId: 'wangwang', date: '2026-11-29', time: '12:00', people: 2, pets: 1, note: '麻糬怕吵，想坐戶外角落' }
 
@@ -16,6 +17,7 @@ export default function A14BookingConfirm() {
   const place = PLACES.find((p) => p.id === b.placeId)!
 
   const confirm = () => {
+    log('booking_confirmed', { date: b.date, slot: b.time })
     update((d) => ({ ...d, bookings: [...d.bookings, { id: uid(), ...b, status: 'confirmed' }] }))
     if (!activeTrip.stops.includes(place.name)) updateTrip(activeTrip.id, { stops: [...activeTrip.stops, place.name].slice(0, 6) })
     showToast('預約成功')
@@ -33,7 +35,7 @@ export default function A14BookingConfirm() {
   return (
     <Screen title="預約確認" footer={
       <>
-        <Button variant="outline" onClick={() => nav(-1)}>返回修改</Button>
+        <Button variant="outline" onClick={() => { log('booking_edit'); nav(-1) }}>返回修改</Button>
         <Button onClick={confirm}>確認預約</Button>
       </>
     }>

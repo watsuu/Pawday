@@ -7,6 +7,7 @@ import { Icon } from '../../components/Icon'
 import { useApp } from '../../store/AppData'
 import type { Pet, PetSize, Species } from '../../store/types'
 import { AChip, ADropdown, useFilePicker } from './ui'
+import { log } from '../../research/logger'
 
 const SPECIES: Species[] = ['狗', '貓', '兔', '其他']
 const BREEDS: Record<string, string[]> = {
@@ -28,7 +29,11 @@ export default function A02PetProfile() {
   const toggleTrait = (t: string) => set({ traits: pet.traits.includes(t) ? pet.traits.filter((x) => x !== t) : [...pet.traits, t] })
 
   const save = () => {
-    if (!pet.name.trim()) { showToast('請輸入寵物名字'); return }
+    if (!pet.name.trim()) { log('pet_save_blocked', { reason: 'name_empty' }); showToast('請輸入寵物名字'); return }
+    log('pet_saved', {
+      filled: [...(['name', 'species', 'breed', 'size', 'health'] as const).filter((k) => !!String(pet[k] ?? '').trim()), ...(pet.traits.length ? ['traits'] : []), ...(pet.photo ? ['photo'] : [])],
+      species: pet.species, size: pet.size, traits: pet.traits.length, hasPhoto: !!pet.photo,
+    })
     update((d) => ({ ...d, pet }))
     showToast('已儲存寵物資料')
     nav('/')
