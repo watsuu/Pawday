@@ -1,7 +1,9 @@
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import cloud from '../../assets/b/b06-cloud.svg'
+import { img } from '../../images/slots'
+
+const cloud = img('WX-1')
 import { log } from '../../research/logger'
 import './b.css'
 

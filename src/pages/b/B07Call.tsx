@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { log } from '../../research/logger'
 import './b.css'
+import { custom } from '../../images/slots'
 
 /** B07 模擬通話(新增)(484:3621) — ① 掛斷 → 回上一頁 */
 export default function B07Call() {
@@ -19,7 +20,7 @@ export default function B07Call() {
 
   return (
     <div className="device b07">
-      <span className="b07-avatar" aria-hidden>醫院</span>
+      <span className="b07-avatar" aria-hidden style={custom('B07-1') ? { background: `url(${custom('B07-1')}) center / cover no-repeat` } : undefined}>{!custom('B07-1') && '醫院'}</span>
       <h1 className="b07-name">{name}</h1>
       <p className="b07-status" aria-live="off">通話中 {mmss}</p>
       <div className="b07-controls">

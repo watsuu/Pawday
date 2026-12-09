@@ -2,7 +2,11 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { useApp } from '../../store/AppData'
-import daanImg from '../../assets/a/place-daan.jpg'
+import { img } from '../../images/slots'
+
+/** 示範回憶的照片索引(src/images/04-回憶照片) */
+const MEMORY_SLOT: Record<string, string> = { m2: 'A16-1', m1: 'A16-2' }
+const photoOf = (m: { id: string; photos: string[] }) => m.photos[0] ?? (MEMORY_SLOT[m.id] ? img(MEMORY_SLOT[m.id]) : undefined)
 import { ATag, starText, weekdayOf } from './ui'
 
 /** A16 回憶紀錄卡片(新增)(520:6780) */
@@ -22,7 +26,7 @@ export default function A16MemoryCard() {
     }>
       {!m ? <p className="text-body text-secondary center">還沒有回憶紀錄</p> : (
         <div className="a-card a-memory">
-          <div className="a-memory__photo" role="img" aria-label="回憶照片" style={{ backgroundImage: `url(${m.photos[0] ?? daanImg})` }} />
+          <div className="a-memory__photo" role="img" aria-label="回憶照片" style={{ backgroundImage: `url(${photoOf(m) ?? img('A16-0')})` }} />
           <div className="a-memory__body">
             <span className="text-body text-secondary">{m.date.replaceAll('-', '/')}（{weekdayOf(m.date)}）・上午 07:30</span>
             <h2 className="text-title-lg" style={{ fontWeight: 700 }}>{m.tripTitle}</h2>
@@ -43,7 +47,7 @@ export default function A16MemoryCard() {
           <div className="row" style={{ gap: 12 }}>
             {others.map((o) => (
               <button key={o.id} type="button" className="a-mini" onClick={() => nav(`/a/16/${o.id}`)}>
-                <span className="a-mini__thumb" style={o.photos[0] ? { backgroundImage: `url(${o.photos[0]})` } : undefined} />
+                <span className="a-mini__thumb" style={photoOf(o) ? { backgroundImage: `url(${photoOf(o)})` } : undefined} />
                 <span className="stack" style={{ gap: 0, minWidth: 0 }}>
                   <span className="text-caption text-secondary">{Number(o.date.slice(5, 7))}/{Number(o.date.slice(8))}</span>
                   <span className="text-body" style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.tripTitle}</span>

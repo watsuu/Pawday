@@ -4,6 +4,7 @@ import { Button } from '../../components/Buttons'
 import { useApp } from '../../store/AppData'
 import { log } from '../../research/logger'
 import './b.css'
+import { custom } from '../../images/slots'
 
 const NAME = '安心動物醫院'
 const INFO: [string, string][] = [
@@ -29,6 +30,9 @@ export default function B08Hospital() {
         <div className="b08-actions">
           <Button size="sm" variant="outline" icon="phone" className="b08-call" onClick={() => { log('call_started', { target: NAME }); nav('/b/07', { state: { name: '動物醫院（1.2 km）' } }) }}>撥打電話</Button>
         </div>
+        {custom('B08-1') ? (
+          <div className="b08-illust" role="img" aria-label="醫院照片" style={{ background: `url(${custom('B08-1')}) center / cover no-repeat` }} />
+        ) : (
         <div className="b08-illust" role="img" aria-label="醫院（示意插圖）">
           <span className="b08-illust__grass" />
           <span className="b08-illust__building" />
@@ -41,6 +45,7 @@ export default function B08Hospital() {
           <span className="b08-illust__cross-v" />
           <span className="b08-illust__cross-h" />
         </div>
+        )}
         <dl className="b08-info">
           {INFO.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
         </dl>

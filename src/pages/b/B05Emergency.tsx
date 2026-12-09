@@ -5,16 +5,14 @@ import { Button } from '../../components/Buttons'
 import { Icon } from '../../components/Icon'
 import { useApp } from '../../store/AppData'
 import { CallOverlay } from './BOverlay'
-import thumb1 from '../../assets/b/b05-hospital-1.png'
-import thumb2 from '../../assets/b/b05-hospital-2.png'
-import thumb3 from '../../assets/b/b05-hospital-3.png'
+import { img } from '../../images/slots'
 import { log } from '../../research/logger'
 import './b.css'
 
 const HOSPITALS = [
-  { name: '動物醫院', distance: '1.2 km', thumb: thumb1 },
-  { name: '動物醫院', distance: '2.5 km', thumb: thumb2 },
-  { name: '動物醫院', distance: '3.1 km', thumb: thumb3 },
+  { name: '動物醫院', distance: '1.2 km', thumb: img('B05-1') },
+  { name: '動物醫院', distance: '2.5 km', thumb: img('B05-2') },
+  { name: '動物醫院', distance: '3.1 km', thumb: img('B05-3') },
 ]
 
 /** B05 緊急求救(新增)(52:1419) — 點醫院卡片 → B08;電話 → Overlay 撥打電話 → B07;一鍵叫車 → C03 */

@@ -18,6 +18,7 @@ import mouth3 from '../../assets/c/calm3-mouth.svg'
 import eye3 from '../../assets/c/calm3-eye.svg'
 import nose3 from '../../assets/c/calm3-nose.svg'
 import { log } from '../../research/logger'
+import { custom } from '../../images/slots'
 
 /** 插圖區(可替換圖片)的一個圖層:[src, left, top, width, height] */
 type Layer = [string, number, number, number, number]
@@ -92,7 +93,9 @@ export default function C11Calm() {
         <div className="c-cards" ref={ref} onScroll={onScroll} style={{ marginTop: 12 }}>
           {CARDS.map((c, i) => (
             <article key={c.title} className="c-calm" aria-label={`步驟 ${i + 1}`}>
-              {c.art}
+              {custom(`C11-${i + 1}`)
+                ? <div className="c-illust c-illust--plain"><img src={custom(`C11-${i + 1}`)} alt="" style={{ left: 0, top: 0, width: 280, height: 210, objectFit: 'contain' }} /></div>
+                : c.art}
               <span className="c-pill c-pill--step">步驟 {i + 1} / {CARDS.length}</span>
               <h2 className="c-calm__title">{c.title}</h2>
               <p className="c-calm__body">{c.body}</p>

@@ -6,7 +6,9 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, typ
 import { Button } from '../../components/Buttons'
 import { Icon, type IconName } from '../../components/Icon'
 import { TODAY, toISO } from '../../components/Pickers'
-import mapImg from '../../assets/a/map-taipei.png'
+import { img } from '../../images/slots'
+
+const mapImg = img('MAP-1')
 import './a.css'
 
 /** Figma 的 A01/A02/A03/A05 畫面帶 tab 但沒有選中項:傳入不存在的 key 讓 TabBar 不標示選中 */

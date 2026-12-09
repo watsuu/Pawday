@@ -38,6 +38,7 @@ import C10DropOff from './pages/c/C10DropOff'
 import C11Calm from './pages/c/C11Calm'
 import C12Order from './pages/c/C12Order'
 import ScreenIndex from './pages/ScreenIndex'
+import ImageIndex from './pages/ImageIndex'
 import { ResearchTracker } from './research/ResearchTracker'
 
 function ScrollTop() {
@@ -55,6 +56,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<A01Home />} />
           <Route path="/screens" element={<ScreenIndex />} />
+          <Route path="/images" element={<ImageIndex />} />
           <Route path="/a/01" element={<A01Home />} />
           <Route path="/a/02" element={<A02PetProfile />} />
           <Route path="/a/03" element={<A03SharedTrips />} />

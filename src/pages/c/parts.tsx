@@ -1,14 +1,16 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import './c.css'
-import mapImg from '../../assets/c/map.png'
+import { img } from '../../images/slots'
 import pinSolidYellow from '../../assets/c/pin-solid-yellow.svg'
 import pinSolidRed from '../../assets/c/pin-solid-red.svg'
 import pinYellow from '../../assets/c/pin-yellow.svg'
 import pinRed from '../../assets/c/pin-red.svg'
 import toggleOn from '../../assets/c/toggle-on.svg'
 import toggleOff from '../../assets/c/toggle-off.svg'
-import avatar from '../../assets/c/driver-avatar.svg'
-import carPhoto from '../../assets/c/driver-car.svg'
+
+const mapImg = img('MAP-1')
+const avatar = img('DRV-1')
+const carPhoto = img('DRV-2')
 
 /** 顯示用:半形括號轉 Figma 使用的全形括號 */
 export const fw = (s: string) => s.replace(/\(/g, '（').replace(/\)/g, '）')

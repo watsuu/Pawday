@@ -4,13 +4,11 @@ import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { Icon } from '../../components/Icon'
 import { uid, useApp } from '../../store/AppData'
-import photo1 from '../../assets/b/b04-photo-1.png'
-import photo2 from '../../assets/b/b04-photo-2.jpg'
-import photo3 from '../../assets/b/b04-photo-3.png'
+import { img } from '../../images/slots'
 import { log } from '../../research/logger'
 import './b.css'
 
-const SAMPLE_PHOTOS = [photo1, photo2, photo3]
+const SAMPLE_PHOTOS = ['B04-1', 'B04-2', 'B04-3'].map((id) => img(id)!)
 const MAX_PHOTOS = 3
 const CUSTOM = '✎ 自行輸入新標題'
 const mmdd = (d: string) => d.slice(5).replace('-', '/')
