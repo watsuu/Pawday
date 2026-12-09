@@ -8,6 +8,7 @@ import { useApp } from '../../store/AppData'
 import { SHARED_TRIPS } from '../../store/seed'
 import { AChip } from './ui'
 import { log } from '../../research/logger'
+import { img } from '../../images/slots'
 
 /** 常去地點(使用紀錄):顯示文字 → 搜尋關鍵字 */
 const FREQUENT: [string, string][] = [['大安森林公園', '大安'], ['華山草原', '華山'], ['河濱公園', '河濱']]
@@ -59,7 +60,9 @@ export default function A03SharedTrips() {
           return (
             <div key={t.id} role="button" tabIndex={0} aria-pressed={sel} className={`a-trip ${sel ? 'a-trip--selected' : ''}`}
               onClick={() => { if (!sel) log('shared_trip_selected', { tripId: t.id, title: t.title }); setPicked(sel ? null : t.id) }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { if (!sel) log('shared_trip_selected', { tripId: t.id, title: t.title }); setPicked(t.id) } }}>
-              <span className="a-trip__thumb"><Icon name="photo" /></span>
+              <span className="a-trip__thumb" style={img(`A03-${t.id.slice(1)}`) ? { backgroundImage: `url(${img(`A03-${t.id.slice(1)}`)})` } : undefined}>
+                {!img(`A03-${t.id.slice(1)}`) && <Icon name="photo" />}
+              </span>
               <span className="a-trip__body">
                 <span className="a-trip__title">{t.title}</span>
                 <span>{t.stops.length} 個地點・{t.duration}</span>

@@ -4,8 +4,10 @@ import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { Icon } from '../../components/Icon'
 import { BOverlay } from './BOverlay'
-import iconBg from '../../assets/b/b01-icon-bg.svg'
-import restMap from '../../assets/b/b01-rest-map.png'
+import { img } from '../../images/slots'
+
+const iconBg = img('B01-1')
+const restMap = img('MAP-1')
 import { log } from '../../research/logger'
 import './b.css'
 
