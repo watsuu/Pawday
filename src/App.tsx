@@ -18,6 +18,12 @@ import A14BookingConfirm from './pages/a/A14BookingConfirm'
 import A15MyTrips from './pages/a/A15MyTrips'
 import A16MemoryCard from './pages/a/A16MemoryCard'
 import A17Settings from './pages/a/A17Settings'
+import A18AltRoute from './pages/a/A18AltRoute'
+import A19PhotoShare from './pages/a/A19PhotoShare'
+import A20NewPost from './pages/a/A20NewPost'
+import A21Memories from './pages/a/A21Memories'
+import A22YearReview from './pages/a/A22YearReview'
+import Tutorial from './pages/t/Tutorial'
 import B01Alert from './pages/b/B01Alert'
 import B02Care from './pages/b/B02Care'
 import B03Guide from './pages/b/B03Guide'
@@ -26,6 +32,10 @@ import B05Emergency from './pages/b/B05Emergency'
 import B06NextPlan from './pages/b/B06NextPlan'
 import B07Call from './pages/b/B07Call'
 import B08Hospital from './pages/b/B08Hospital'
+import B02Problems from './pages/b/B02Problems'
+import B09RideConfirm from './pages/b/B09RideConfirm'
+import B10ToHospital from './pages/b/B10ToHospital'
+import B11MedicalRecord from './pages/b/B11MedicalRecord'
 import C01Purpose from './pages/c/C01Purpose'
 import C02Locations from './pages/c/C02Locations'
 import C03PetConditions from './pages/c/C03PetConditions'
@@ -38,6 +48,8 @@ import C09Riding from './pages/c/C09Riding'
 import C10DropOff from './pages/c/C10DropOff'
 import C11Calm from './pages/c/C11Calm'
 import C12Order from './pages/c/C12Order'
+import R1TripConfirm from './pages/c/R1TripConfirm'
+import R2TripEnRoute from './pages/c/R2TripEnRoute'
 import ScreenIndex from './pages/ScreenIndex'
 import { ResearchTracker } from './research/ResearchTracker'
 
@@ -73,14 +85,24 @@ export default function App() {
           <Route path="/a/15" element={<A15MyTrips />} />
           <Route path="/a/16/:id?" element={<A16MemoryCard />} />
           <Route path="/a/17" element={<A17Settings />} />
+          <Route path="/a/18" element={<A18AltRoute />} />
+          <Route path="/a/19" element={<A19PhotoShare />} />
+          <Route path="/a/20" element={<A20NewPost />} />
+          <Route path="/a/21" element={<A21Memories />} />
+          <Route path="/a/22" element={<A22YearReview />} />
+          <Route path="/t/:step" element={<Tutorial />} />
           <Route path="/b/01" element={<B01Alert />} />
           <Route path="/b/02" element={<B02Care />} />
-          <Route path="/b/03" element={<B03Guide />} />
+          <Route path="/b/02/:category" element={<B02Problems />} />
+          <Route path="/b/03/:problem?" element={<B03Guide />} />
           <Route path="/b/04" element={<B04Report />} />
           <Route path="/b/05" element={<B05Emergency />} />
           <Route path="/b/06" element={<B06NextPlan />} />
-          <Route path="/b/07" element={<B07Call />} />
-          <Route path="/b/08" element={<B08Hospital />} />
+          <Route path="/b/07/:hospital?" element={<B07Call />} />
+          <Route path="/b/08/:hospital?" element={<B08Hospital />} />
+          <Route path="/b/09/:hospital?" element={<B09RideConfirm />} />
+          <Route path="/b/10/:hospital?" element={<B10ToHospital />} />
+          <Route path="/b/11/:hospital?" element={<B11MedicalRecord />} />
           <Route path="/c/01" element={<C01Purpose />} />
           <Route path="/c/02" element={<C02Locations />} />
           <Route path="/c/03" element={<C03PetConditions />} />
@@ -93,6 +115,8 @@ export default function App() {
           <Route path="/c/10" element={<C10DropOff />} />
           <Route path="/c/11" element={<C11Calm />} />
           <Route path="/c/12/:id?" element={<C12Order />} />
+          <Route path="/c/r1/:place" element={<R1TripConfirm />} />
+          <Route path="/c/r2/:place" element={<R2TripEnRoute />} />
           <Route path="*" element={<A01Home />} />
         </Routes>
       </HashRouter>
