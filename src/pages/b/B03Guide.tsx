@@ -1,45 +1,49 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import { ProblemMeta } from './ProblemMeta'
-import { ALL_PROBLEMS } from './problems'
+import { DEFAULT_PROBLEM, isProblemId, PROBLEMS } from './problems'
 import { log } from '../../research/logger'
 import './b.css'
 
-const STEPS = [
-  { title: '步驟一：立即移至陰涼處', text: '立刻停止活動，將寵物移至通風、陰涼的地方，避免繼續曝曬。' },
-  { title: '步驟二：協助降溫與補水', text: '使用常溫或微涼的水濕潤身體，並在寵物清醒且能正常吞嚥時少量多次提供飲水，避免使用冰水。' },
-  { title: '步驟三：儘速送醫檢查', text: '若出現呼吸急促、虛弱、嘔吐或意識異常，應立即聯絡動物醫院並送醫，不要因症狀暫時改善而延誤就診。' },
-]
-
-/** B03 問題指引 (52:1240) — ① 了解 → B06 ② 記錄寵物狀況 → B04 ③ 仍需協助 → B05 */
+/**
+ * B03 問題指引 (52:1240 中暑;變體 2004:11075–11083 各問題) — /b/03/:problem,/b/03 = 中暑
+ * ① 你可能想找 → 另一問題 B03 ② 記錄寵物狀況 → B04 ③ 找動物醫院 → B05 ④ 了解，選擇後續行程 → B06;返回 → 所屬 B02-n
+ */
 export default function B03Guide() {
   const nav = useNavigate()
-  const problem = (useLocation().state as { problem?: string } | null)?.problem ?? '中暑'
-  const related = ALL_PROBLEMS.filter((p) => p.short !== problem && p.short !== '中暑').slice(0, 2)
+  const param = useParams().problem
+  const p = PROBLEMS[isProblemId(param) ? param : DEFAULT_PROBLEM]
 
   return (
-    <Screen title="問題指引" tab="help" footer={
-      <div className="b03-footer">
-        <Button variant="outline" icon="edit" onClick={() => { log('guide_to_report'); nav('/b/04') }}>記錄寵物狀況</Button>
-        <Button variant="outline" icon="alert" onClick={() => { log('guide_still_need_help'); nav('/b/05') }}>仍需協助</Button>
-      </div>
+    <Screen title="問題指引" tab="help" close onBack={() => nav(`/b/02/${p.category}`)} footer={
+      <>
+        <div className="b03-footer">
+          <Button variant="outline" className="b03-btn" onClick={() => { log('guide_to_report', { problem: p.id }); nav('/b/04') }}>記錄寵物狀況</Button>
+          <Button className="b03-btn b-btn-red" onClick={() => { log('guide_still_need_help', { problem: p.id }); nav('/b/05') }}>找動物醫院</Button>
+        </div>
+        <Button variant="outline" className="b03-ok" onClick={() => { log('guide_understood', { problem: p.id }); nav('/b/06') }}>了解，選擇後續行程</Button>
+      </>
     }>
       <div className="b-body b03-body">
-        <h2 className="b-subtitle">發生{problem}時該怎麼辦？</h2>
-        <ol className="b-panels b-panels--tight b03-steps">
-          {STEPS.map((s) => (
-            <li key={s.title} className="b-panel b-panel--gap12 b03-step">
-              <h3 className="b-card-title">{s.title}</h3>
-              <p className="b-card-text">{s.text}</p>
+        <h2 className="b03-title">{p.title}</h2>
+        <ol className="b03-steps">
+          {p.steps.map((s) => (
+            <li key={s.title} className="b03-step">
+              <h3 className="b03-step__title">{s.title}</h3>
+              <p className="b03-step__text">{s.text}</p>
             </li>
           ))}
         </ol>
-        <section className="b-panel b-panel--gray b03-related">
-          <h3 className="b-card-title">你可能想找：</h3>
-          {related.map((p) => <ProblemMeta key={p.text} problem={p} />)}
+        <p className="b-note">示意內容，不能取代獸醫診斷。</p>
+        <section className="b03-related" aria-labelledby="b03-related">
+          <h3 id="b03-related" className="b03-related__title">你可能想找：</h3>
+          {p.related.map((id) => (
+            <button key={id} type="button" className="b-link"
+              onClick={() => { log('problem_selected', { problem: id, via: 'related' }); nav(`/b/03/${id}`) }}>
+              {PROBLEMS[id].title} ›
+            </button>
+          ))}
         </section>
-        <Button className="b03-ok" onClick={() => { log('guide_understood', { problem }); nav('/b/06') }}>了解</Button>
       </div>
     </Screen>
   )

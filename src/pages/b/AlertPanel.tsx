@@ -2,24 +2,26 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../../components/Buttons'
 import { Icon } from '../../components/Icon'
+import { StreetMap } from '../../components/StreetMap'
 import { BOverlay } from './BOverlay'
+import { ME } from './hospitals'
 import iconBg from '../../assets/b/b01-icon-bg.svg'
-import restMap from '../../assets/b/b01-rest-map.png'
 import { log } from '../../research/logger'
 import './b.css'
 
+/** 附近休息地點(Overlay 484:3880)— 以共用街道地圖呈現 */
 const REST_PINS = [
-  { text: '● 你在這裡', x: 140, y: 120 },
-  { text: '① 公園涼亭 120m', x: 60, y: 190 },
-  { text: '② 寵物友善咖啡 250m', x: 200, y: 60 },
-  { text: '③ 河堤長椅 300m', x: 220, y: 220 },
+  { ...ME, text: '我', label: '你在這裡', tone: 'primary' as const },
+  { x: 586, y: 676, text: '1', label: '公園涼亭 120m', tone: 'primary' as const, size: 22 },
+  { x: 660, y: 560, text: '2', label: '寵物友善咖啡 250m', tone: 'primary' as const, size: 22 },
+  { x: 690, y: 700, text: '3', label: '河堤長椅 300m', tone: 'primary' as const, size: 22 },
 ]
 
 /**
- * B01 行程中異常通知內容(192:1303)— 同時用於 B01 頁面與 A12 開始導航時跳出的視窗。
- * ① 我需要協助 → B02 ② 查看替代路線 → A08 ③ 沒事，繼續導航 → onContinue
+ * B01 行程中異常通知內容(192:1303)— 同時用於 /b/01 與 A12 開始導航時跳出的視窗。
+ * ① 我需要協助 → B02 ② 查看替代路線 → A18 ③ 知道了，繼續導航 → onContinue ④ ✕ → onClose(預設同 onContinue)
  */
-export function AlertPanel({ onContinue }: { onContinue: () => void }) {
+export function AlertPanel({ onContinue, onClose }: { onContinue: () => void; onClose?: () => void }) {
   const nav = useNavigate()
   const [query, setQuery] = useState('')
   const [typing, setTyping] = useState(false)
@@ -33,6 +35,8 @@ export function AlertPanel({ onContinue }: { onContinue: () => void }) {
   return (
     <>
       <section className="b01-sheet" aria-labelledby="b01-title">
+        <button type="button" className="b01-close" aria-label="關閉通知"
+          onClick={() => { log('alert_closed', { via: 'close' }); (onClose ?? onContinue)() }}>✕</button>
         <span className="b01-icon">
           <img src={iconBg} width={56} height={56} alt="" />
           <Icon name="alert" size={28} />
@@ -58,22 +62,15 @@ export function AlertPanel({ onContinue }: { onContinue: () => void }) {
             />
           </form>
           <Button variant="outline" icon="help" onClick={() => { log('alert_option', { option: '我需要協助' }); nav('/b/02') }}>我需要協助</Button>
-          <Button variant="outline" icon="route" onClick={() => { log('alert_option', { option: '查看替代路線' }); nav('/a/08') }}>查看替代路線</Button>
-          <Button icon="navigation" onClick={() => { log('alert_option', { option: '沒事，繼續導航' }); onContinue() }}>沒事，繼續導航</Button>
+          <Button variant="outline" icon="route" onClick={() => { log('alert_option', { option: '查看替代路線' }); nav('/a/18') }}>查看替代路線</Button>
+          <Button icon="navigation" onClick={() => { log('alert_option', { option: '知道了，繼續導航' }); onContinue() }}>知道了，繼續導航</Button>
         </div>
       </section>
 
       <BOverlay open={restOpen} onClose={() => setRestOpen(false)} label="附近可以坐下來休息的地點">
         <div className="b01-rest">
           <h2 className="b-overlay__title">附近可以坐下來休息的地點</h2>
-          <div className="b01-rest__map" tabIndex={0} aria-label="地圖（可拖曳）">
-            <div className="b01-rest__canvas">
-              <img src={restMap} alt="" />
-              {REST_PINS.map((p) => (
-                <span key={p.text} className="b01-rest__pin" style={{ left: p.x, top: p.y }}>{p.text}</span>
-              ))}
-            </div>
-          </div>
+          <StreetMap className="b01-rest__map" height={300} pins={REST_PINS} initialCenter={{ x: 640, y: 630 }} legend={false} />
           <p className="b01-rest__legend">① 公園涼亭・有遮蔭　② 寵物友善咖啡・可內用　③ 河堤長椅・通風</p>
           <Button className="b01-rest__close" onClick={() => setRestOpen(false)}>關閉</Button>
         </div>

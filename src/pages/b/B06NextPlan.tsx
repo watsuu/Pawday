@@ -14,11 +14,11 @@ const FORECAST = [
 
 const Cloud = () => <img src={cloud} width={17.5} height={14.5} alt="多雲" />
 
-/** B06 後續行程選擇(新增)(52:1482) — ① 繼續導航 → A12 ② 返程路線 → A08 ③ 新行程推薦 → A03 */
+/** B06 後續行程選擇(新增)(52:1482) — ① 繼續導航 → A12 ② 返程路線 → A08 ③ 新行程推薦 → A03;✕ → A01 */
 export default function B06NextPlan() {
   const nav = useNavigate()
   return (
-    <Screen title="後續行程選擇" tab="help">
+    <Screen title="後續行程選擇" tab="help" close>
       <div className="b-body">
         <section className="b06-card" aria-label="天氣與後續行程">
           <div className="b06-now">
