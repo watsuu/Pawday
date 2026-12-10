@@ -14,7 +14,7 @@ export default function B08Hospital() {
   const nav = useNavigate()
   const h = hospitalOf(useParams().hospital)
   return (
-    <Screen title="醫院資訊" tab="help" close="/b/05" onBack={() => nav('/b/05')}>
+    <Screen title="醫院資訊" tab="help" close="/b/05" backFallback="/b/05">
       <div className="b-body b08-body">
         <span className="b08-tag">示意資料・非真實醫療資訊</span>
         <h2 className="b08-name">{h.name}</h2>

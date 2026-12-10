@@ -40,7 +40,7 @@ export default function A08TripPlan() {
   }
 
   return (
-    <Screen title="行程規劃" back onBack={() => nav('/a/07')} close="/a/01" footer={
+    <Screen title="行程規劃" back backFallback="/a/07" close="/a/01" footer={
       <>
         <Button variant="outline" onClick={save}>儲存行程</Button>
         <Button icon="navigation" onClick={() => { log('trip_depart_clicked', { stops: trip.stops.length }); nav('/a/11') }}>出發</Button>

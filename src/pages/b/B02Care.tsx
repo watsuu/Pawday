@@ -12,7 +12,7 @@ import './b.css'
 export default function B02Care() {
   const nav = useNavigate()
   return (
-    <Screen title="我需要協助" tab="help" close onBack={() => nav('/')}>
+    <Screen title="我需要協助" tab="help" close backFallback="/">
       <div className="b-body b02-body">
         <button type="button" className="b02-sos" onClick={() => { log('sos_clicked', { from: 'B02' }); nav('/b/05') }}>
           <Icon name="hospital" size={36} className="b02-sos__icon" />

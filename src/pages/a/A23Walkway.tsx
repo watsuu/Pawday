@@ -14,7 +14,7 @@ export default function A23Walkway() {
   const w = place.walkway!
 
   return (
-    <Screen title="人行步道資訊" back onBack={() => nav('/a/08')} close="/a/08" footer={
+    <Screen title="人行步道資訊" back backFallback="/a/08" close="/a/08" footer={
       <Button onClick={() => nav('/a/08')}>回到行程規劃</Button>
     }>
       <TripMap place={place} variant="route" height={260} badge="綠色虛線＝人行步道" />

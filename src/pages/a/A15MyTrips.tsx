@@ -20,7 +20,7 @@ export default function A15MyTrips() {
   const open = (t: Trip) => { update((d) => ({ ...d, activeTripId: t.id })); nav('/a/08') }
 
   return (
-    <Screen title="我的行程" back onBack={() => nav('/a/01')} close="/a/01" footer={<Button variant="outline" onClick={() => nav('/a/01')}>回到主頁</Button>}>
+    <Screen title="我的行程" back backFallback="/a/01" close="/a/01" footer={<Button variant="outline" onClick={() => nav('/a/01')}>回到主頁</Button>}>
       <div className="a-hint-box">✓ 已儲存，可在這裡查看你的行程</div>
       <section className="stack">
         <h2 className="a-h" style={{ fontWeight: 700 }}>即將出發</h2>

@@ -16,7 +16,7 @@ export default function B05Emergency() {
   const list = HOSPITALS.filter((h) => matchesFilter(h, filter))
 
   return (
-    <Screen title="緊急求救" tab="help" close="/b/02" onBack={() => nav('/b/02')}>
+    <Screen title="緊急求救" tab="help" close="/b/02" backFallback="/b/02">
       <div className="b-body b05-body">
         <h2 className="b05-title">附近動物醫院</h2>
         <p className="b-caption b05-caption" id="b05-filter">我的寵物是（篩選可看診醫院）</p>

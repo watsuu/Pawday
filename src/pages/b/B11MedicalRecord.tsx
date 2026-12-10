@@ -31,7 +31,7 @@ export default function B11MedicalRecord() {
   }
 
   return (
-    <Screen title="就醫紀錄" close onBack={() => nav(`/b/10/${h.id}`)} footer={
+    <Screen title="就醫紀錄" close backFallback={`/b/10/${h.id}`} footer={
       <>
         <Button variant="outline" onClick={() => { log('medical_record_to_report', { hospital: h.id }); nav('/b/04') }}>補充寵物狀況紀錄</Button>
         <Button onClick={save}>完成，回到主頁</Button>
