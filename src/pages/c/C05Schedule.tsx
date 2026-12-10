@@ -11,7 +11,7 @@ import { log } from '../../research/logger'
 const NO_RETURN = '不需要回程'
 const RETURNS = ['15:00', '16:00', '17:00', '18:00', '19:00']
 
-/** C05 預約接送時間(新增)(52:1754) — ① 確認預約,開始選擇車種 → C04(預約) */
+/** C05 預約接送時間(新增)(52:1754) — ① 確認預約,開始選擇車種 → C04(預約時間存於 rideDraft) */
 export default function C05Schedule() {
   const nav = useNavigate()
   const { data, setRideDraft } = useApp()
@@ -24,7 +24,7 @@ export default function C05Schedule() {
   const next = () => {
     log('reserve_confirmed', { date, time, return: needReturn && ret ? ret : false })
     setRideDraft({ scheduledAt: `${date} ${time}`, returnTime: needReturn && ret ? ret : NO_RETURN })
-    nav('/c/04?mode=reserve')
+    nav('/c/04')
   }
 
   return (

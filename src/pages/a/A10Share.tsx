@@ -4,12 +4,11 @@ import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { SwitchRow } from '../../components/Fields'
 import { useApp } from '../../store/AppData'
-import { AChip, AMap, ATextArea, spreadStops, type APin } from './ui'
+import { AChip, ATextArea, TripMap } from './ui'
+import { placeOfTrip } from './places'
 import { log } from '../../research/logger'
 
 const CHANNELS = ['LINE', 'IG', 'FB', '複製連結'] as const
-const START = { x: 48, y: 108 }
-const END = { x: 258, y: 28 }
 
 /** A10 分享行程 (223:2006) */
 export default function A10Share() {
@@ -23,28 +22,25 @@ export default function A10Share() {
     setTo((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]))
   }
 
-  const pins: APin[] = [
-    { ...START, text: '起', tone: 'dark' },
-    ...spreadStops(trip.stops.length, START, END).map((p, i) => ({ ...p, text: String(i + 1), tone: 'primary' as const })),
-    { ...END, text: '終', tone: 'dark' },
-  ]
+  const place = placeOfTrip(trip.end)
+  const n = trip.stops.length
 
   const done = () => {
     log('trip_shared', { channel: to, public: pub, noteLength: note.length })
     updateTrip(trip.id, { shareNote: note })
     showToast(to.length ? `已分享至 ${to.join('、')}` : '已完成分享')
-    nav('/')
+    nav('/a/01')
   }
 
   return (
-    <Screen title="分享行程" footer={<Button variant="outline" icon="share" onClick={done}>完成分享</Button>}>
-      <div className="a-summary" style={{ gap: 8 }}>
-        <AMap height={150} radius={10} hint="" pinSize={24} route pins={pins} />
-        <span className="a-h" style={{ fontWeight: 700 }}>{trip.title}</span>
-        <span className="text-body text-secondary">{trip.stops.length} 個停靠點・2 小時・2.3 公里</span>
+    <Screen title="分享行程" back onBack={() => nav('/a/08')} close="/a/08" footer={<Button variant="outline" icon="share" onClick={done}>完成分享</Button>}>
+      <div className="a-summary">
+        <TripMap place={place} variant="route" height={150} stops={n} badge={`分享路線 ${place.km} 公里`} style={{ borderRadius: 10 }} />
+        <span className="a-summary__title">{trip.title.replace('(草稿)', '')}</span>
+        <span className="text-body">{n ? `${n} 個停靠點` : '直達'}・{place.duration}・{place.km} 公里</span>
       </div>
       <section className="stack">
-        <h2 className="a-h">分享至</h2>
+        <h2 className="a-h" style={{ fontWeight: 700 }}>分享至</h2>
         <div className="row" style={{ gap: 12 }}>
           {CHANNELS.map((c) => <AChip key={c} selected={to.includes(c)} onClick={() => toggle(c)}>{c}</AChip>)}
         </div>

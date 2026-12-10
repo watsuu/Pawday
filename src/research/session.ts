@@ -41,7 +41,9 @@ export function initSession(): ResearchSession | null {
   const urlPid = readPidFromUrl()
   const storedPid = safeGet(PID_KEY)
   if (urlPid && urlPid !== storedPid) {
-    try { localStorage.removeItem(APP_DATA_KEY) } catch { /* ignore */ }
+    try {
+      for (const k of [APP_DATA_KEY, 'pawday:settings', 'pawday:posts', 'pawday:tutorial-seen', 'pawday:a:species']) localStorage.removeItem(k)
+    } catch { /* ignore */ }
     safeSet(PID_KEY, urlPid)
   }
   const pid = urlPid ?? storedPid

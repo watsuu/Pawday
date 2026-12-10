@@ -1,6 +1,6 @@
 # Pawday 互動原型
 
-依 Figma「wireframe」檔(page「Wireframe v2(整理版)」)製作的可互動網頁原型:Vite + React + TypeScript,資料存在瀏覽器 localStorage。
+依 Figma「wireframe」檔(page「Wireframe v3(優化版)」)製作的可互動網頁原型:Vite + React + TypeScript,資料存在瀏覽器 localStorage。
 
 ```bash
 npm install
@@ -28,7 +28,9 @@ npm run build
 
 ## Figma 對應狀態
 
-已依 Figma 檔(wireframe (Copy))精修:
+已依 Figma 檔 wireframe (Copy) (Copy)(`UKGHRQ4zr6oRA0W6RpeyjF`,Wireframe v3)更新:新手教學 T01–T04、設定 A17、替代路線 A18、照片分享與回憶 A19–A22、人行步道 A23、B02 兩層分類、B09–B11 就醫、C06 立即叫車 / 確認預約時段、景點叫車 R1/R2;地圖改用可拖曳縮放的 `src/components/StreetMap.tsx`;華山草原 / 古亭河濱的各頁版本由 `src/pages/a/places.ts` 資料產生。A12 開始導航 8 秒後在原頁彈出 B01 異常通知(可在 A17 關閉)。
+
+先前精修:
 
 - **Tokens**:`src/styles/tokens.css` 的顏色對應 Figma Variables(註解附中文原名);Figma 沒有間距 Variables,間距照各畫面數值。文字樣式見 `typography.css`。
 - **元件與 icon**:按鈕、上標、tab、互動框照元件頁;icon 為 Figma 匯出的 SVG(`src/assets/icons/`)。

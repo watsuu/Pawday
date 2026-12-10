@@ -1,11 +1,11 @@
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { emptyRide, useApp } from '../../store/AppData'
 import type { Payment } from '../../store/types'
 import radioOn from '../../assets/c/radio-on.svg'
 import radioOff from '../../assets/c/radio-off.svg'
-import { fw } from './parts'
+import { fareOf, fw, MILEAGE_FEE, PET_FEE, TRIP_KM } from './fare'
 import { log } from '../../research/logger'
 
 const PAYMENTS: Payment[] = ['信用卡', 'LINE Pay', 'Apple Pay', '合作叫車 App 第三方金流']
@@ -13,30 +13,51 @@ const PAY_LABEL: Record<Payment, string> = {
   信用卡: '信用卡', 'LINE Pay': 'LINE Pay', 'Apple Pay': 'Apple Pay', '合作叫車 App 第三方金流': '合作叫車 App／第三方金流',
 }
 
-/** C06 確認訂單與付款(新增)(52:1803)— ① 確認並叫車 → C07;預約版 (484:3775) ① 確認預約 → C12 */
+/**
+ * C06 確認訂單與付款(新增)(52:1803)
+ * ① 立即叫車 → C07 等待司機
+ * ② 確認預約時段(不立即叫車)(2003:8794)→ C12 查看訂單;尚未選預約時段時 → C05 預約接送時間
+ * v3 刪除預約版 (484:3775),`?mode=reserve` 不再使用(若帶入則忽略)。
+ */
 export default function C06Checkout() {
   const nav = useNavigate()
-  const reserve = useSearchParams()[0].get('mode') === 'reserve'
   const { data, update, setRideDraft, showToast } = useApp()
   const draft = data.rideDraft ?? emptyRide()
   // 直接開啟本頁(無草稿)時以中型專車示範
-  const r = draft.price ? draft : { ...draft, carType: '寵物友善專車・中型(可放外出籠)', price: 420, to: draft.to || '大安森林公園(新生南路側門)' }
+  const r = draft.price ? draft : { ...draft, carType: '寵物友善專車・中型(可放外出籠)', price: fareOf(420), to: draft.to || '大安森林公園(新生南路側門)' }
   const payment: Payment = r.payment || '信用卡'
-  const petFee = 80
-  const mileage = 90
-  const base = r.price - petFee - mileage
-  const [, mm, dd] = (r.scheduledAt ?? '').slice(0, 10).split('-')
+  const base = r.price - PET_FEE - MILEAGE_FEE
+  const slot = r.scheduledAt
+  const [, mm, dd] = (slot ?? '').slice(0, 10).split('-')
 
-  const submit = () => {
-    log('ride_confirmed', { car: r.carType, price: r.price, payment, reserve })
-    const ride = { ...r, payment, status: reserve ? 'scheduled' as const : 'waiting' as const }
+  const save = (status: 'waiting' | 'scheduled') => {
+    const ride = { ...r, payment, status, scheduledAt: status === 'waiting' ? undefined : slot }
     update((d) => ({ ...d, rides: [...d.rides.filter((x) => x.id !== ride.id), ride], rideDraft: null }))
-    showToast(reserve ? '預約成功' : '已為你叫車')
-    nav(reserve ? `/c/12/${ride.id}` : '/c/07', { replace: true })
+    return ride
+  }
+
+  const callNow = () => {
+    log('ride_confirmed', { car: r.carType, price: r.price, payment, reserve: false })
+    save('waiting')
+    showToast('已為你叫車')
+    nav('/c/07', { replace: true })
+  }
+
+  const reserveSlot = () => {
+    if (!slot) {
+      log('reserve_slot_needed', { car: r.carType })
+      nav('/c/05')
+      return
+    }
+    log('reserve_slot_confirmed', { car: r.carType, price: r.price, payment, scheduledAt: slot, return: r.returnTime ?? '' })
+    log('ride_confirmed', { car: r.carType, price: r.price, payment, reserve: true })
+    const ride = save('scheduled')
+    showToast('預約成功')
+    nav(`/c/12/${ride.id}`, { replace: true })
   }
 
   const summary: [string, string][] = [
-    ['時間', reserve ? `預約 ${Number(mm)} 月 ${Number(dd)} 日 ${r.scheduledAt?.slice(11)} 上車` : '立即叫車・司機約 5 分鐘抵達'],
+    ['時間', slot ? `立即叫車或預約 ${Number(mm)} 月 ${Number(dd)} 日 ${slot.slice(11)}` : '立即叫車或依預約時段'],
     ['起點', fw(r.from)],
     ['終點', fw(r.to)],
     ['車種', fw(r.carType || '—')],
@@ -44,8 +65,11 @@ export default function C06Checkout() {
   ]
 
   return (
-    <Screen title={reserve ? '確認預約與付款' : '確認訂單與付款'} close footer={
-      <Button icon="car" onClick={submit}>{reserve ? '確認預約' : '確認並叫車'}</Button>
+    <Screen title="確認訂單與付款" close footer={
+      <div className="c-flow c-gap-8">
+        <Button icon="car" className="c-btn-52" onClick={callNow}>立即叫車</Button>
+        <Button variant="outline" className="c-btn-52" onClick={reserveSlot}>確認預約時段（不立即叫車）</Button>
+      </div>
     }>
       <div className="c-flow" style={{ paddingTop: 33 }}>
         <section className="c-summary" aria-label="訂單摘要">
@@ -63,8 +87,8 @@ export default function C06Checkout() {
         </div>
         <section className="c-fees" aria-label="費用明細" style={{ marginTop: 12 }}>
           <div className="c-kv"><span>基本車資</span><span>NT$ {base}</span></div>
-          <div className="c-kv"><span>寵物服務費</span><span>NT$ {petFee}</span></div>
-          <div className="c-kv"><span>里程費（約 4.2 km）</span><span>NT$ {mileage}</span></div>
+          <div className="c-kv"><span>寵物服務費</span><span>NT$ {PET_FEE}</span></div>
+          <div className="c-kv"><span>里程費（約 {TRIP_KM} km）</span><span>NT$ {MILEAGE_FEE}</span></div>
           <hr />
           <div className="c-kv c-kv--total"><span>合計（預估）</span><span>NT$ {r.price}</span></div>
         </section>

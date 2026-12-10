@@ -15,27 +15,9 @@
 .c01 { padding-top: 97px; gap: 56px; }
 .c01__title { font: 700 18px/24px var(--font-family); text-align: center; }
 
-/* ---- 地圖(可拖曳)325:2011 ---- */
-.c-map {
-  position: relative; overflow: hidden; background: #333340; border-radius: var(--radius-md);
-  touch-action: none; cursor: grab; user-select: none; flex-shrink: 0;
-}
-.c-map--bleed { border-radius: 0; }
-.c-map:active { cursor: grabbing; }
-.c-map__layer { position: absolute; left: 0; top: 0; width: 560px; height: 560px; }
-.c-map__img { position: absolute; left: -58.33%; top: -66.67%; width: 166.67%; height: 166.67%; max-width: none; pointer-events: none; }
-.c-map__pin { position: absolute; width: 32px; height: 32px; pointer-events: none; transition: left 0.6s, top 0.6s; }
-.c-map__pin img { width: 32px; height: 32px; }
-.c-bubble { /* 地圖資訊 */
-  position: absolute; white-space: nowrap; pointer-events: none;
-  background: var(--white); color: var(--text-primary);
-  padding: 6px 12px; border-radius: 14px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
-  font: 400 12px/normal var(--font-family);
-}
-.c-bubble--strong { background: var(--primary); font-weight: 700; }
-.c-map__pin .c-bubble { left: 34px; top: 4px; }
-.c-map > .c-bubble--hint { left: 12px; top: 12px; }
-.c-map > .c-bubble--badge { left: 12px; bottom: 14px; }
+/* ---- 地圖:R1/R2 用較大範圍圖層疊在 StreetMap 上(maps.ts WIDE_K) ---- */
+.c-wide-map .street-map__layer img.c-wide-map__img { position: absolute; left: 0; top: 0; }
+.c-wide-map .street-map__pin--dark { background: #2563eb; color: #fcfdfd; }
 
 /* ---- C03 寵物乘車條件 ---- */
 .c-size-row { display: flex; align-items: center; justify-content: space-between; }
@@ -55,11 +37,11 @@
 }
 .c-toggle-row img { width: 32px; height: 32px; }
 .c-rules { display: flex; justify-content: space-between; }
-.c-rule { /* 乘車規範 238:2304 */
-  width: 77.5px; height: 56px; border-radius: var(--radius-sm); border: 1px solid transparent;
-  background: var(--feedback-bg); font: 500 14px/18px var(--font-family); color: var(--text-primary);
+.c-rule { /* 乘車規範 238:2304 — v3:框線膠囊 77.5×32 */
+  width: 77.5px; height: 32px; padding: 0; border-radius: 16px; border: 1px solid var(--primary);
+  background: var(--white); font: 500 13px/18px var(--font-family); color: var(--text-primary);
 }
-.c-rule[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); }
+.c-rule[aria-pressed="true"] { background: var(--primary); }
 
 /* ---- C04 車種卡 307:2774 ---- */
 .c-car {
@@ -206,11 +188,7 @@
 }
 .c-calm__title { font: 700 20px/normal var(--font-family); }
 .c-calm__body { font: 400 14px/normal var(--font-family); }
-.c-illust { position: relative; width: 280px; height: 210px; flex-shrink: 0; border-radius: var(--radius-md); background: #fffaed; overflow: hidden; }
-.c-illust--plain { background: none; }
-.c-illust > * { position: absolute; }
-.c-illust img { max-width: none; }
-.c-illust__glyph { font-family: var(--font-family); font-weight: 700; line-height: normal; }
+.c-illust { width: 280px; height: 210px; flex-shrink: 0; border-radius: var(--radius-md); object-fit: cover; }
 .c-dots { display: flex; gap: 6px; justify-content: center; }
 .c-dots span { width: 8px; height: 8px; border-radius: 4px; background: var(--divider); transition: width 0.2s; }
 .c-dots span.is-on { width: 18px; background: var(--primary); }
@@ -230,3 +208,15 @@
 
 /* C02 / C10:Figma 輸入框提示文字為主要文字色 */
 .c-strong-ph input::placeholder { color: var(--text-primary); }
+
+/* C06:Figma 大按鈕 52 高 */
+.c-btn-52.btn--lg { height: 52px; }
+
+/* ---- R1 確認叫車 / R2 前往目的地中(2004:16737 / 2004:16756)資訊框 ---- */
+.c-info-box {
+  margin: 0; padding: 12px 12px 12px 14px; border-radius: var(--radius-sm); background: var(--feedback-bg);
+  display: flex; flex-direction: column; gap: 8px; font: 400 12px/18px var(--font-family); color: var(--text-primary);
+}
+.c-info-box > div { display: flex; }
+.c-info-box dt { width: 70px; flex-shrink: 0; font-weight: 700; }
+.c-info-box dd { margin: 0; flex: 1; min-width: 0; }

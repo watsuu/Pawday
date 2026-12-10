@@ -4,9 +4,9 @@ import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { Icon } from '../../components/Icon'
 import { uid, useApp } from '../../store/AppData'
-import photo1 from '../../assets/b/b04-photo-1.png'
-import photo2 from '../../assets/b/b04-photo-2.jpg'
-import photo3 from '../../assets/b/b04-photo-3.png'
+import photo1 from '../../assets/b/b04-report-1.jpg'
+import photo2 from '../../assets/b/b04-report-2.png'
+import photo3 from '../../assets/b/b04-report-3.png'
 import { log } from '../../research/logger'
 import './b.css'
 
@@ -57,40 +57,33 @@ function TripPicker({ value, options, onChange }: { value: string; options: stri
   )
 }
 
-/** 照片上傳(B04)520:6768:點＋新增(模擬上傳),最多 3 張 */
+/** 照片上傳(B04)2004:23539:縮圖 + 「＋ 新增照片 n / 3 張」(模擬上傳),滿 3 張改為「↺ 重選」 */
 function PhotoSlots({ photos, onChange }: { photos: string[]; onChange: (p: string[]) => void }) {
   const [uploading, setUploading] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
   const add = () => {
+    if (uploading) return
     setUploading(true)
     timer.current = window.setTimeout(() => {
       onChange([...photos, SAMPLE_PHOTOS[photos.length % SAMPLE_PHOTOS.length]])
       setUploading(false)
-    }, 900)
+    }, 700)
   }
   const full = photos.length >= MAX_PHOTOS
   return (
     <div className="b04-photos">
       {photos.map((p, i) => <img key={i} className="b04-photo" src={p} alt={`照片 ${i + 1}`} />)}
-      {uploading ? (
-        <div className="b04-uploading" role="status">
-          <span className="b-mini">上傳中…</span>
-          <span className="b04-progress"><span /></span>
-        </div>
-      ) : full ? (
-        <span className="b-mini">已達 3 張上限</span>
-      ) : (
-        <button type="button" className={`b04-add ${photos.length ? 'b04-add--small' : ''}`} onClick={add}>
-          <span className="b04-add__plus" aria-hidden>＋</span>
-          <span className="b04-add__text">{photos.length ? '新增' : '點擊新增照片（最多 3 張）'}</span>
-        </button>
-      )}
+      <button type="button" className="b04-add" aria-busy={uploading}
+        onClick={full ? () => { log('report_photo_reset', { count: photos.length }); onChange([]) } : add}>
+        <span className="b04-add__main">{uploading ? '上傳中…' : full ? '↺ 重選' : '＋ 新增照片'}</span>
+        <span className="b04-add__count">{photos.length} / {MAX_PHOTOS} 張</span>
+      </button>
     </div>
   )
 }
 
-/** B04 寵物狀況回報記錄 (52:1374) — ① 送出記錄 → B06 */
+/** B04 寵物狀況回報記錄 (52:1374) — ① 送出記錄 → B06;✕ → A01 */
 export default function B04Report() {
   const nav = useNavigate()
   const { data, update, showToast } = useApp()
@@ -113,7 +106,7 @@ export default function B04Report() {
   }
 
   return (
-    <Screen title="寵物狀況回報記錄" tab="help" footer={<Button onClick={save}>送出記錄</Button>}>
+    <Screen title="寵物狀況回報記錄" tab="help" close footer={<Button onClick={save}>送出記錄</Button>}>
       <div className="b-body b04-body">
         <TripPicker value={trip} options={tripOptions} onChange={setTrip} />
 
@@ -139,7 +132,7 @@ export default function B04Report() {
 
         <section className="b-panel b-panel--gray b-panel--gap8">
           <h2 className="b-card-title b-panel__label">照片上傳區</h2>
-          <PhotoSlots photos={photos} onChange={(p) => { log('report_photo_added', { count: p.length }); setPhotos(p) }} />
+          <PhotoSlots photos={photos} onChange={(p) => { if (p.length > photos.length) log('report_photo_added', { count: p.length }); setPhotos(p) }} />
         </section>
       </div>
     </Screen>

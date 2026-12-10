@@ -1,0 +1,212 @@
+/* v3 new screens: tutorial, settings, alt routes, memories/community */
+/* 數值取自 Figma get_design_context(④ 2003:8166、⑤ A18 2003:8176、⑧ 2003:8177) */
+
+:root {
+  --n-cream: #fdf3cf;        /* 教學外圈、寵物資料卡、統計卡底色 */
+  --n-danger-bg: #fdecec;    /* A18 緊急列底色 */
+  --n-danger-text: #9b1c1c;  /* A18 緊急列文字 / icon */
+  --n-success-bg: #e6f4ec;   /* A19 已發布提示 */
+  --n-success-text: #1e8e5a;
+}
+
+/* ================= T01–T04 新手教學 ================= */
+.t-screen { align-items: center; padding: 0 16px; }
+.t-top {
+  align-self: stretch; display: flex; align-items: center; justify-content: space-between;
+  height: 34px; margin-top: calc(var(--size-status-bar) - 1px); padding-right: 2px;
+}
+.t-prev { border: 0; background: none; padding: 0; font: 400 14px/17px var(--font-family); color: var(--text-secondary); }
+.t-skip {
+  height: 34px; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--divider); background: var(--white);
+  font: 500 13px/16px var(--font-family); color: var(--text-secondary);
+}
+.t-hero { position: relative; width: 200px; height: 200px; margin-top: 34px; flex-shrink: 0; }
+.t-hero > * { position: absolute; }
+.t-hero > img:first-child { inset: 0; }
+.t-hero__inner { left: 30px; top: 30px; }
+.t-hero__icon { left: 64px; top: 64px; color: var(--text-primary); }
+.t-title { margin-top: 30px; font: 700 22px/26px var(--font-family); text-align: center; }
+.t-lead { margin-top: 16px; font: 400 14px/22px var(--font-family); color: var(--text-secondary); text-align: center; }
+.t-bullets { align-self: stretch; margin: 48px 16px 0; display: flex; flex-direction: column; gap: 8px; }
+.t-bullets li {
+  height: 42px; display: flex; align-items: center; padding: 0 14px; border-radius: 8px;
+  background: var(--feedback-bg); font: 400 13px/16px var(--font-family);
+}
+.t-tabs {
+  align-self: stretch; margin: 24px 16px 0; height: 48px; padding: 5px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+  border: 1px solid var(--divider); border-radius: 8px; background: var(--white);
+}
+.t-tabs span { display: flex; align-items: center; justify-content: center; border-radius: 10px; font: 400 12px/1 var(--font-family); }
+.t-tabs span.is-on { background: var(--primary-subtle); font-weight: 700; }
+.t-dots { display: flex; gap: 8px; margin-top: 34px; }
+.t-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--divider); }
+.t-dots i.is-on { background: var(--primary); }
+.t-footer { align-self: stretch; margin-top: auto; padding: 50px 0 57px; }
+@media (max-width: 1023px) { .t-footer { padding-bottom: calc(24px + var(--size-home-indicator)); } }
+
+/* ================= 共用列(A17 / A18:358×64、圓角 8) ================= */
+.n-rows { display: flex; flex-direction: column; gap: 8px; }
+.n-row {
+  position: relative; width: 100%; min-height: 64px; border: 0; border-radius: 8px; background: var(--feedback-bg);
+  display: grid; grid-template-columns: 24px 1fr auto; column-gap: 12px; align-items: center;
+  padding: 10px 16px; text-align: left; color: var(--text-primary);
+}
+.n-row__body { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.n-row__title { font: 500 15px/20px var(--font-family); }
+.n-row__desc { font: 400 12px/16px var(--font-family); color: var(--text-secondary); }
+.n-row__chev { font: 400 20px/24px var(--font-family); color: var(--text-secondary); padding-right: 17px; }
+.n-row--danger { background: var(--n-danger-bg); }
+.n-row--danger .n-row__title, .n-row--danger > .icon { color: var(--n-danger-text); }
+.n-label { font: 400 13px/16px var(--font-family); color: var(--text-secondary); }
+
+/* 開關(A17 2003:8394):44×24 主色黃、白色圓 20 */
+.n-switch {
+  width: 44px; height: 24px; border: 0; padding: 2px; border-radius: 12px;
+  background: var(--divider); display: inline-flex; transition: background 0.15s; margin-right: 18px;
+}
+.n-switch::after { content: ""; width: 20px; height: 20px; border-radius: 50%; background: var(--white); box-shadow: 0 1px 2px rgb(0 0 0 / 0.15); transition: transform 0.15s; }
+.n-switch[aria-checked="true"] { background: var(--primary); }
+.n-switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+/* ================= A17 設定 ================= */
+.n-settings { display: flex; flex-direction: column; }
+.n-pet-card {
+  width: 100%; height: 96px; border: 1px solid var(--primary); border-radius: 8px; background: var(--n-cream);
+  display: flex; align-items: center; gap: 24px; padding: 0 23px; text-align: left; color: var(--text-primary);
+}
+.n-pet-card__body { display: flex; flex-direction: column; }
+.n-pet-card__name { font: 700 18px/22px var(--font-family); }
+.n-pet-card__desc { margin-top: 6px; font: 400 13px/16px var(--font-family); color: var(--text-secondary); }
+.n-pet-card__link { margin-top: 6px; font: 500 13px/16px var(--font-family); }
+.n-settings .n-label { margin: 20px 0 8px; }
+
+/* ================= A18 替代路線 ================= */
+.n-howto h2 { font: 700 16px/19px var(--font-family); }
+.n-howto ol { margin: 9px 0 0; padding: 0; list-style: none; font: 400 13px/22px var(--font-family); color: var(--text-secondary); }
+.n-howto + .n-rows { margin-top: 18px; }
+
+/* ================= A19 毛孩照片分享 / A20 新增 ================= */
+.n-feed { display: flex; flex-direction: column; gap: 12px; }
+.n-feed__intro { margin-bottom: -2px; }
+.n-feed .btn--lg.n-btn-48, .n-btn-48 { height: 48px; }
+.n-btn-52 { height: 52px; }
+.n-feed__cta { margin-bottom: 4px; }
+
+.n-post { border: 1px solid var(--divider); border-radius: 12px; overflow: hidden; background: var(--background); }
+.n-post__photo { display: block; width: 100%; height: 230px; object-fit: cover; }
+.n-post__body { padding: 9px 11px 12px; min-height: 99px; }
+.n-post__title { font: 700 14px/17px var(--font-family); }
+.n-post__meta { margin-top: 5px; font: 400 12px/14px var(--font-family); color: var(--text-secondary); }
+.n-post__row { margin-top: 8px; display: flex; align-items: flex-start; gap: 8px; justify-content: space-between; }
+.n-post__text { margin-top: 2px; max-width: 240px; font: 400 13px/18px var(--font-family); overflow-wrap: anywhere; }
+
+/* 按讚(2004:22703):92×34、圓角 17;未讚 #f3f4f6 / 已讚 #fbe39a */
+.n-like {
+  flex-shrink: 0; width: 92px; height: 34px; border: 0; border-radius: 17px; background: var(--feedback-bg);
+  display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; font: 500 13px/16px var(--font-family); color: var(--text-primary);
+}
+.n-like[aria-pressed="true"] { background: var(--primary-subtle); }
+
+.n-published {
+  height: 40px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px;
+  background: var(--n-success-bg); color: var(--n-success-text); font: 500 13px/16px var(--font-family);
+}
+.n-mine { display: flex; flex-direction: column; margin-bottom: 2px; }
+.n-mine__photo { display: block; width: 100%; height: 220px; object-fit: cover; border-radius: 12px; }
+.n-mine .n-like { align-self: flex-end; margin-top: 4px; }
+
+/* 分享照片內容(2004:23226) */
+.n-share { display: flex; flex-direction: column; }
+.n-share__preview { display: block; width: 100%; height: 220px; object-fit: cover; border-radius: 12px; background: var(--feedback-bg); }
+.n-share__title { margin-top: 10px; font: 700 14px/17px var(--font-family); }
+.n-share__text { margin-top: 7px; font: 400 13px/16px var(--font-family); overflow-wrap: anywhere; }
+.n-share__text.is-empty { color: var(--text-secondary); }
+.n-share__h { margin-top: 18px; font: 700 14px/17px var(--font-family); }
+.n-share__photos { margin-top: 7px; display: flex; gap: 10px; }
+.n-share__opt {
+  position: relative; width: 90px; height: 90px; flex-shrink: 0; padding: 0; border: 0; border-radius: 10px;
+  overflow: hidden; background: var(--feedback-bg);
+}
+.n-share__opt img { width: 100%; height: 100%; object-fit: cover; }
+.n-share__opt[aria-checked="true"]::after { content: ""; position: absolute; inset: 0; border: 4px solid var(--primary); border-radius: 10px; }
+.n-share__check { position: absolute; z-index: 1; left: 62px; top: 6px; width: 22px; height: 22px; }
+.n-share__check img { width: 22px; height: 22px; }
+.n-share__check b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 12px/1 var(--font-family); }
+.n-share__upload {
+  width: 58px; height: 90px; flex-shrink: 0; border: 1.5px dashed var(--divider); border-radius: 10px; background: var(--white);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font: 500 11px/14px var(--font-family); color: var(--text-secondary);
+}
+.n-share__places { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 8px; }
+.n-chip {
+  padding: 8px 12px; border-radius: 20px; border: 1px solid var(--primary); background: var(--white);
+  font: 500 12px/15px var(--font-family); color: var(--text-primary);
+}
+.n-chip[aria-checked="true"] { background: var(--primary); }
+.n-share__input {
+  margin-top: 7px; width: 100%; height: 64px; resize: none; padding: 10px 11px; border-radius: 8px;
+  border: 1px solid var(--divider); background: var(--background); font: 400 13px/18px var(--font-family);
+}
+.n-share__input:focus, .n-share__input.is-filled { outline: none; border-color: var(--primary); }
+.n-share__input::placeholder { color: var(--text-secondary); }
+.n-footnote { font: 400 11px/13px var(--font-family); color: var(--text-secondary); text-align: center; }
+
+/* ================= A21 我的出遊回憶總覽 ================= */
+.n-memories { display: flex; flex-direction: column; }
+.n-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.n-stat {
+  height: 76px; border-radius: 8px; background: var(--n-cream); text-align: center;
+  display: flex; flex-direction: column; align-items: center; padding-top: 10px;
+}
+.n-stat b { font: 700 26px/31px var(--font-family); }
+.n-stat span { margin-top: 7px; font: 400 12px/14px var(--font-family); color: var(--text-secondary); }
+.n-memories .n-footnote { margin-top: 8px; text-align: right; }
+.n-memories .btn { margin-top: 8px; }
+.n-memories .btn--primary { margin-top: 9px; }
+.n-h { font: 700 15px/18px var(--font-family); }
+.n-memories .n-h { margin: 16px 0 10px; }
+.n-mem-list { display: flex; flex-direction: column; gap: 8px; }
+.n-mem {
+  position: relative; width: 100%; height: 88px; border: 1px solid var(--divider); border-radius: 12px; background: var(--background);
+  display: flex; align-items: center; gap: 12px; padding: 0 0 0 7px; text-align: left; color: var(--text-primary);
+}
+.n-mem__thumb { width: 72px; height: 72px; flex-shrink: 0; border-radius: 8px; object-fit: cover; background: var(--feedback-bg); }
+.n-mem__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.n-mem__date { font: 400 12px/14px var(--font-family); color: var(--text-secondary); }
+.n-mem__title { margin-top: 6px; font: 700 15px/18px var(--font-family); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-mem__meta { margin-top: 8px; font: 400 12px/14px var(--font-family); color: var(--text-secondary); }
+.n-mem .n-row__chev { padding-right: 23px; }
+.n-empty { padding: 16px; border-radius: 12px; background: var(--feedback-bg); font: 400 13px/18px var(--font-family); color: var(--text-secondary); }
+
+/* ================= A22 年度外出回顧 ================= */
+.n-year { display: flex; flex-direction: column; }
+.n-year__title { font: 700 20px/24px var(--font-family); }
+.n-year__sub { margin-top: 6px; font: 400 12px/14px var(--font-family); color: var(--text-secondary); }
+.n-cards { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.n-card { height: 78px; border-radius: 8px; background: var(--n-cream); padding: 10px 12px 0; display: flex; flex-direction: column; white-space: nowrap; }
+.n-card--hl { background: var(--primary-subtle); }
+.n-card b { font: 700 24px/29px var(--font-family); }
+.n-card span { margin-top: 11px; font: 400 12px/14px var(--font-family); color: var(--text-secondary); }
+.n-year .n-h { margin: 18px 0 10px; }
+.n-chart {
+  height: 150px; border-radius: 12px; background: var(--feedback-bg); padding: 0 7px;
+  display: grid; grid-template-columns: repeat(11, 1fr);
+}
+.n-chart__col { position: relative; }
+.n-chart__bar { position: absolute; left: 50%; bottom: 26px; width: 18px; margin-left: -9px; border-radius: 4px; background: var(--primary); }
+.n-chart__bar.is-now { background: var(--dark); }
+.n-chart__val { position: absolute; left: 0; right: 0; text-align: center; font: 400 11px/13px var(--font-family); }
+.n-chart__mon { position: absolute; left: -4px; right: -4px; top: 130px; text-align: center; font: 400 10px/12px var(--font-family); color: var(--text-secondary); }
+.n-year .street-map { border-radius: 8px; }
+.n-freq { margin-top: 14px; display: flex; flex-direction: column; gap: 14px; }
+.n-freq__row { display: grid; grid-template-columns: 114px 1fr 52px; align-items: center; font: 400 13px/16px var(--font-family); }
+.n-freq__track { height: 10px; border-radius: 5px; background: var(--divider); overflow: hidden; margin-right: 12px; }
+.n-freq__track i { display: block; height: 100%; border-radius: 5px; background: var(--primary); }
+.n-freq__row span:last-child { text-align: right; }
+.n-year .n-photos-h { margin-top: 22px; }
+.n-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.n-photo { border: 0; padding: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-secondary); }
+.n-photo img { width: 100%; aspect-ratio: 1; border-radius: 12px; object-fit: cover; background: var(--feedback-bg); }
+.n-photo span { font: 400 12px/14px var(--font-family); }
+.n-year > .btn { margin-top: 22px; }

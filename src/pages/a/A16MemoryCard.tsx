@@ -2,19 +2,44 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { useApp } from '../../store/AppData'
-import daanImg from '../../assets/a/place-daan.jpg'
+import type { Memory } from '../../store/types'
 import { ATag, starText, weekdayOf } from './ui'
+import { MEMORY_COPY, memoryPhotoFor, memoryShortTitle } from './places'
 
-/** A16 回憶紀錄卡片(新增)(520:6780) */
+/** Figma 示範的大安回憶(seed 沒有,display-only) */
+const DEMO_DAAN: Memory = {
+  id: 'demo-daan', tripTitle: MEMORY_COPY['demo-daan'].title!, date: MEMORY_COPY['demo-daan'].date!, mood: '開心', rating: 4,
+  tags: [], text: '', photos: [], companion: '麻糬', summary: '',
+}
+
+/** 套用 Figma 文案(只對示範資料;使用者自己存的回憶照原樣顯示) */
+function view(m: Memory) {
+  const c = MEMORY_COPY[m.id]
+  return {
+    ...m,
+    mood: c?.mood ?? m.mood,
+    rating: c?.rating ?? m.rating,
+    text: c?.text ?? m.text,
+    tags: c?.tags ?? m.tags,
+    summary: c?.summary ?? m.summary,
+    photo: m.photos[0] ?? c?.photo ?? memoryPhotoFor(m.tripTitle),
+    time: c?.time ?? '上午 07:30',
+  }
+}
+
+/** A16 回憶紀錄卡片 (520:6780;華山 2004:22143、河濱 2004:22182) */
 export default function A16MemoryCard() {
   const nav = useNavigate()
   const { id } = useParams()
   const { data } = useApp()
-  const m = data.memories.find((x) => x.id === id) ?? data.memories[0]
-  const others = data.memories.filter((x) => x.id !== m?.id).slice(0, 2)
+  const all = [...data.memories, ...(data.memories.some((x) => x.tripTitle === DEMO_DAAN.tripTitle) ? [] : [DEMO_DAAN])]
+    .sort((a, b) => b.date.localeCompare(a.date))
+  const found = all.find((x) => x.id === id) ?? all[0]
+  const m = found ? view(found) : null
+  const others = all.filter((x) => x.id !== found?.id).slice(0, 2).map(view)
 
   return (
-    <Screen title="回憶紀錄" footerRow footer={
+    <Screen title="回憶紀錄" close="/a/01" footerRow footer={
       <>
         <Button variant="outline" icon="share" onClick={() => nav('/a/10')}>分享回憶</Button>
         <Button icon="photo" onClick={() => nav('/a/13')}>編輯回憶</Button>
@@ -22,31 +47,31 @@ export default function A16MemoryCard() {
     }>
       {!m ? <p className="text-body text-secondary center">還沒有回憶紀錄</p> : (
         <div className="a-card a-memory">
-          <div className="a-memory__photo" role="img" aria-label="回憶照片" style={{ backgroundImage: `url(${m.photos[0] ?? daanImg})` }} />
+          <div className="a-memory__photo" role="img" aria-label="回憶照片" style={{ backgroundImage: `url(${m.photo})` }} />
           <div className="a-memory__body">
-            <span className="text-body text-secondary">{m.date.replaceAll('-', '/')}（{weekdayOf(m.date)}）・上午 07:30</span>
-            <h2 className="text-title-lg" style={{ fontWeight: 700 }}>{m.tripTitle}</h2>
+            <span className="a-memory__date">{m.date.replaceAll('-', '/')}（{weekdayOf(m.date)}）・{m.time}</span>
+            <h2 className="a-h18">{m.tripTitle}</h2>
             <div className="a-tags">
               <ATag accent>心情：{m.mood}</ATag>
               <ATag accent>{starText(m.rating)} {m.rating.toFixed(1)}</ATag>
               <ATag>同行：{m.companion}</ATag>
             </div>
-            {m.text && <p className="text-body">{m.text}</p>}
+            {m.text && <p className="text-body" style={{ lineHeight: 'normal' }}>{m.text}</p>}
             {m.tags.length > 0 && <div className="a-tags">{m.tags.map((t) => <ATag key={t}>{t}</ATag>)}</div>}
-            <span className="text-body text-secondary">{m.summary}</span>
+            <span className="a-memory__date">{m.summary}</span>
           </div>
         </div>
       )}
       {others.length > 0 && (
-        <section className="stack">
-          <h2 className="a-h" style={{ fontWeight: 700 }}>其他回憶</h2>
+        <section className="stack" style={{ gap: 8 }}>
+          <h2 className="a-h14">其他回憶</h2>
           <div className="row" style={{ gap: 12 }}>
             {others.map((o) => (
               <button key={o.id} type="button" className="a-mini" onClick={() => nav(`/a/16/${o.id}`)}>
-                <span className="a-mini__thumb" style={o.photos[0] ? { backgroundImage: `url(${o.photos[0]})` } : undefined} />
-                <span className="stack" style={{ gap: 0, minWidth: 0 }}>
-                  <span className="text-caption text-secondary">{Number(o.date.slice(5, 7))}/{Number(o.date.slice(8))}</span>
-                  <span className="text-body" style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.tripTitle}</span>
+                <span className="a-mini__thumb" style={{ backgroundImage: `url(${o.photo})` }} />
+                <span className="stack" style={{ gap: 2, minWidth: 0 }}>
+                  <span className="a-mini__date">{Number(o.date.slice(5, 7))}/{Number(o.date.slice(8))}</span>
+                  <span className="a-mini__title">{memoryShortTitle(o.tripTitle)}</span>
                 </span>
               </button>
             ))}

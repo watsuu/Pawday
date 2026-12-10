@@ -1,58 +1,50 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import { useApp } from '../../store/AppData'
+import { hospitalOf } from './hospitals'
+import { HospitalMap, InfoTable } from './parts'
 import { log } from '../../research/logger'
 import './b.css'
 
-const NAME = '安心動物醫院'
-const INFO: [string, string][] = [
-  ['急診時段', '24 小時（夜間另收急診費）'],
-  ['可看診', '犬・貓・兔'],
-  ['停車', '醫院地下 B1，可停 6 台'],
-]
-/** 示意插圖的窗戶位置(相對建築左上角) */
-const WINDOWS = [[14, 28], [140, 28], [14, 62], [56, 62], [98, 62], [140, 62]]
-
-/** B08 醫院資訊(新增)(520:6436) — ① 撥打電話 → B07 ② 一鍵叫車前往此醫院 → C03 */
+/**
+ * B08 醫院資訊 (520:6436 安心;變體 2004:12234 森活、2004:12235 晴天) — /b/08/:hospital
+ * ① 撥打電話 → B07 ② 叫車前往這家醫院 → B09;返回 / ✕ → B05
+ */
 export default function B08Hospital() {
   const nav = useNavigate()
-  const { setRideDraft } = useApp()
+  const h = hospitalOf(useParams().hospital)
   return (
-    <Screen title="醫院資訊" tab="help">
+    <Screen title="醫院資訊" tab="help" close="/b/05" onBack={() => nav('/b/05')}>
       <div className="b-body b08-body">
-        <div className="b08-head">
-          <h2 className="text-title-xl">{NAME}</h2>
-          <p className="text-body">台北市大安區和平東路二段 100 號・距離 1.2 km</p>
-          <p className="text-body">24 小時急診・犬貓專科・院內有停車位</p>
-        </div>
-        <div className="b08-actions">
-          <Button size="sm" variant="outline" icon="phone" className="b08-call" onClick={() => { log('call_started', { target: NAME }); nav('/b/07', { state: { name: '動物醫院（1.2 km）' } }) }}>撥打電話</Button>
-        </div>
-        <div className="b08-illust" role="img" aria-label="醫院（示意插圖）">
-          <span className="b08-illust__grass" />
-          <span className="b08-illust__building" />
-          <span className="b08-illust__roof" />
-          {WINDOWS.map(([x, y]) => (
-            <span key={`${x}-${y}`} className="b08-illust__win" style={{ left: `calc(50% - 90px + ${x}px)`, top: 30 + y }} />
-          ))}
-          <span className="b08-illust__door" />
-          <span className="b08-illust__sign" />
-          <span className="b08-illust__cross-v" />
-          <span className="b08-illust__cross-h" />
-        </div>
-        <dl className="b08-info">
-          {INFO.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-        </dl>
-        <div className="b08-review">
-          <p className="b08-review__stars">★★★★★ 4.8</p>
-          <p className="b08-review__text">「半夜急診也很快處理，醫師很有耐心解釋狀況。」</p>
-        </div>
-        <Button variant="outline" icon="route" className="b08-ride" onClick={() => {
-          log('ride_to_hospital', { from: 'B08' })
-          setRideDraft({ purpose: '就醫', to: `${NAME}（和平東路二段 100 號）`, from: '目前位置' })
-          nav('/c/03')
-        }}>一鍵叫車前往此醫院</Button>
+        <span className="b08-tag">示意資料・非真實醫療資訊</span>
+        <h2 className="b08-name">{h.name}</h2>
+        <p className="b08-address">{h.address}</p>
+        <Button variant="outline" className="b-btn-red-outline b08-call" onClick={() => { log('call_started', { target: h.id, from: 'B08' }); nav(`/b/07/${h.id}`) }}>
+          撥打 {h.phone}
+        </Button>
+
+        <img className="b08-photo" src={h.photo} alt="醫院照片（示意）" />
+        <p className="b08-photo-note">照片僅供版面示意，與院名及資訊無關</p>
+
+        <h3 className="b08-h">可看診的動物</h3>
+        <ul className="b08-animals">
+          {h.animals.map((a) => <li key={a} className="b-tag" aria-pressed="true">{a}</li>)}
+        </ul>
+        <p className="b08-special">特殊寵物：{h.special}</p>
+
+        <InfoTable rows={[['營業時間', h.hours], ['急診資訊', h.emergencyInfo], ['停車', h.parking]]} />
+
+        <h3 className="b08-h b08-h--route">交通路線</h3>
+        <p className="b08-route-note">距離約 {h.distance}・開車約 {h.minutes} 分鐘（示意估算）</p>
+        <HospitalMap hospital={h} height={200} badge="拖曳查看醫院位置" />
+
+        <h3 className="b08-h b08-h--reviews">飼主評價 ★ {h.rating}</h3>
+        <ul className="b08-reviews">
+          {h.reviews.map((r) => <li key={r}>{r}</li>)}
+        </ul>
+        <Button className="b-btn-red b08-ride" onClick={() => { log('ride_to_hospital', { from: 'B08', hospital: h.id }); nav(`/b/09/${h.id}`) }}>
+          叫車前往這家醫院
+        </Button>
       </div>
     </Screen>
   )

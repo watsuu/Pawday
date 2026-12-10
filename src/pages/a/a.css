@@ -91,34 +91,7 @@
 .a-cal__day:disabled { color: #9ea3ad; cursor: default; } /* 日曆不可選(Figma #9ea3ad,無對應 token) */
 .a-cal__day--selected span { background: var(--primary); font-weight: 700; }
 
-/* ---------- 地圖區 ---------- */
-.a-map { position: relative; overflow: hidden; background: #333340; flex-shrink: 0; } /* 地圖底色(Figma) */
-.a-map__scroll { position: absolute; inset: 0; overflow: auto; scrollbar-width: none; cursor: grab; user-select: none; }
-.a-map__scroll::-webkit-scrollbar { display: none; }
-.a-map__scroll:active { cursor: grabbing; }
-.a-map__layer { position: relative; overflow: hidden; }
-.a-map__img { position: absolute; left: -58.33%; top: -66.67%; width: 166.67%; height: 166.67%; max-width: none; pointer-events: none; }
-.a-map__route { position: absolute; inset: 0; pointer-events: none; }
-.a-map__route polyline { fill: none; stroke: var(--primary); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.a-map__pin {
-  position: absolute; border: 2px solid var(--white); border-radius: 50%;
-  display: flex; align-items: center; justify-content: center; font-weight: 700; line-height: 1;
-}
-.a-map__pin--dark { background: var(--text-primary); color: var(--white); }
-.a-map__pin--primary { background: var(--primary); color: var(--text-primary); }
-.a-map__tag {
-  position: absolute; white-space: nowrap; padding: 4px 10px; border-radius: 12px;
-  background: var(--white); box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
-  font: 500 11px/normal var(--font-family); color: var(--text-primary); pointer-events: none;
-}
-.a-map__hint { left: 10px; top: 10px; }
-.a-map__badge { left: 10px; bottom: 10px; background: var(--primary); }
-.a-map__pill {
-  position: absolute; left: 12px; top: 12px; padding: 6px 12px; border-radius: 14px; background: var(--white);
-  font: 400 12px/normal var(--font-family); color: var(--text-primary); pointer-events: none;
-}
-
-/* ---------- A01 主頁 ---------- */
+/* ---------- 橫向捲動 ---------- */
 .a-hscroll { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--radius-md); }
 .a-hscroll::-webkit-scrollbar { display: none; }
 .a-hscroll > * { scroll-snap-align: start; flex-shrink: 0; }
@@ -295,3 +268,136 @@
 .a-mini:nth-child(2n) .a-mini__thumb { background-color: #cce0f7; }
 /* 4 欄小按鈕(A02:x = 16 / 109.5 / 202 / 295) */
 .a-grid4 { display: grid; grid-template-columns: repeat(3, 93.5px) 1fr; justify-items: start; }
+
+/* =================== v3 新增 =================== */
+.a-h2, .a-h14 { font: 700 14px/normal var(--font-family); }
+.a-h15 { font: 700 15px/normal var(--font-family); }
+.a-h18 { font: 700 18px/24px var(--font-family); }
+.a-note { font: 400 12px/normal var(--font-family); color: var(--text-secondary); }
+.a-sub { font: 500 13px/normal var(--font-family); color: var(--text-primary); }
+
+/* 不可按的灰色大按鈕(A03「請先點選一個行程」/ A06「超過上限，無法預約」) */
+.a-btn-disabled {
+  width: 100%; height: 56px; border: 0; border-radius: var(--radius-sm); background: #e5e7eb;
+  font: 700 14px/18px var(--font-family); color: #6b7280; cursor: not-allowed;
+}
+
+/* A02 物種 chip(12px Medium、左右 11 上下 8、r20、框線 主色黃) */
+.a-species { display: flex; flex-wrap: wrap; gap: 8px; }
+.a-species__chip {
+  padding: 8px 11px; border-radius: 20px; border: 1px solid var(--primary); background: var(--white);
+  font: 500 12px/normal var(--font-family); color: var(--text-primary);
+}
+.a-species__chip[aria-pressed="true"] { background: var(--primary); }
+.a-species__sub {
+  padding: 6px 11px; border-radius: 20px; border: 0; background: #fdf3cf;
+  font: 500 12px/normal var(--font-family); color: var(--text-primary);
+}
+.a-species__sub[aria-pressed="true"] { background: var(--primary); }
+.a-remind {
+  background: #fdf3cf; border-radius: var(--radius-sm); padding: 10px 12px;
+  display: flex; flex-direction: column; font: 400 12px/20px var(--font-family); color: var(--text-primary);
+}
+.a-remind b { font: 700 13px/20px var(--font-family); }
+.a-remind--plain { margin: 0; }
+
+/* 「＋ 自訂標籤」 */
+.a-add-chip {
+  padding: 8px 12px; border-radius: 20px; border: 1px solid var(--divider); background: #f3f4f6;
+  font: 500 12px/normal var(--font-family); color: var(--text-primary);
+}
+.a-add-chip--input { width: 110px; outline: 0; border-color: var(--primary); background: var(--white); }
+
+/* A03 縮圖 */
+.a-trip__thumb { background-color: var(--divider); }
+
+/* A05 目的地資訊 v3 */
+.a-place__name { font: 700 22px/normal var(--font-family); }
+.a-place__addr { font: 400 13px/normal var(--font-family); color: #6b7280; }
+.a-place__fac { font: 400 12px/normal var(--font-family); color: #6b7280; }
+.a-place .a-place-photo { border-radius: var(--radius-sm); }
+.a-place__note { font: 400 13px/normal var(--font-family); color: var(--text-primary); }
+.a-hours {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--radius-sm);
+  background: #e6f4ec; font: 500 12px/normal var(--font-family); color: var(--text-primary);
+}
+.a-feature {
+  padding: 4px 10px; border-radius: 20px; border: 1px solid var(--primary); background: var(--white);
+  font: 400 12px/normal var(--font-family); color: var(--text-primary);
+}
+.a-carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+.a-carousel::-webkit-scrollbar { display: none; }
+.a-carousel__item { margin: 0; flex-shrink: 0; scroll-snap-align: start; display: flex; flex-direction: column; gap: 4px; }
+.a-carousel__item img { width: 150px; height: 112px; object-fit: cover; border-radius: var(--radius-sm); display: block; }
+.a-carousel__item figcaption { font: 400 12px/normal var(--font-family); color: #6b7280; }
+.a-review-box { margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: #fdf3cf; font: 400 13px/20px var(--font-family); }
+
+/* A06 時段 66×37、5 個一列 */
+.a-slots { display: grid; grid-template-columns: repeat(5, 66px); gap: 7px; justify-content: space-between; }
+.a-slot {
+  height: 37px; border-radius: 50px; border: 1.5px solid var(--primary-text); background: var(--white);
+  font: 500 14px/18px var(--font-family); color: var(--text-primary);
+}
+.a-slot[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); }
+.a-count { font: 500 13px/normal var(--font-family); }
+.a-count--bad { color: #dc2626; }
+.a-ok { font: 500 13px/normal var(--font-family); color: #1e8e5a; }
+.a-limit {
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: var(--radius-sm);
+  background: #fdecec; border: 1px solid #dc2626; font: 400 12px/18px var(--font-family); color: #b91c1c;
+}
+.a-limit b { font: 700 13px/18px var(--font-family); }
+
+/* 行程地圖(寬範圍 800 m 圖) */
+.a-map-wrap { position: relative; flex-shrink: 0; }
+.a-wide-map { position: absolute; left: 0; top: 0; width: 850px; height: 850px; pointer-events: none; }
+.a-wide-scale { width: 118.667px; pointer-events: none; }
+.a-wide-scale i { width: 66.667px; }
+.a-wide-scale b { left: 78.667px; }
+
+/* A08 人行步道列 / 說明 */
+.a-walkway {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border: 0; border-radius: var(--radius-sm);
+  background: #e6f4ec; color: #1e8e5a; font: 500 13px/normal var(--font-family); text-align: left;
+}
+.a-walkway > span:nth-child(2) { flex: 1; }
+.a-map-note { margin: 0; text-align: center; font: 400 12px/normal var(--font-family); color: #6b7280; }
+
+/* A23 逐段狀況 */
+.a-segment {
+  display: flex; flex-direction: column; gap: 6px; padding: 11px 14px 12px; border-radius: var(--radius-sm); background: #f3f4f6;
+}
+.a-segment b { font: 700 14px/normal var(--font-family); }
+.a-segment__meta { font: 400 12px/normal var(--font-family); color: #6b7280; }
+.a-segment__note { font: 400 12px/normal var(--font-family); }
+.a-walk-tag {
+  padding: 4px 10px; border-radius: 20px; border: 1px solid #1e8e5a; background: #e6f4ec;
+  font: 500 11px/normal var(--font-family); color: #1e8e5a; white-space: nowrap;
+}
+
+/* A10 摘要卡 */
+.a-summary { gap: 0; background: #fae29a; border-radius: var(--radius-sm); }
+.a-summary .street-map { margin-bottom: 8px; }
+.a-summary__title { font: 500 16px/24px var(--font-family); }
+
+/* A11 兩欄勾選 + 新增物品 */
+.a-hint { font: 400 11px/normal var(--font-family); color: var(--text-secondary); }
+.a-checkgrid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+.a-add-item {
+  width: 100%; height: 48px; margin-top: 18px; border-radius: var(--radius-sm); border: 1px solid var(--primary); background: #fdf3cf;
+  font: 700 14px/normal var(--font-family); color: var(--text-primary); text-align: center;
+}
+.a-add-item--input { font-weight: 400; outline: 0; padding: 0 16px; text-align: left; background: var(--white); }
+.a-bullets--box { margin: 0; list-style: none; line-height: 24px; }
+
+/* A13 */
+.a-pet-chip {
+  flex-shrink: 0; margin-top: 5px; padding: 7px 12px; border-radius: 20px; border: 1px solid #fbe39a; background: #fbe39a;
+  font: 500 12px/normal var(--font-family); color: var(--text-primary);
+}
+.a-blue-link { border: 0; background: none; padding: 0; font: 500 13px/normal var(--font-family); color: #2563eb; }
+
+/* A16 */
+.a-memory__date { font: 400 12px/normal var(--font-family); color: #6b7280; }
+.a-mini__date { font: 400 11px/normal var(--font-family); color: #6b7280; }
+.a-mini__title { font: 500 13px/normal var(--font-family); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

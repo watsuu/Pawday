@@ -5,10 +5,10 @@ import { Button } from '../../components/Buttons'
 import { Dialog } from '../../components/Overlay'
 import { formatDate } from '../../components/Pickers'
 import { useApp } from '../../store/AppData'
-import { fw } from './parts'
+import { fw } from './fare'
 import { log } from '../../research/logger'
 
-/** C12 查看訂單(新增)(484:3701) — ① 回到主頁 → A01 ② 取消預約 → 上一頁 */
+/** C12 查看訂單(新增)(484:3701) — ① 回到主頁 → A01 ② 取消預約 → 上一頁 ✕ → A01;由 C06「確認預約時段(不立即叫車)」進入 */
 export default function C12Order() {
   const nav = useNavigate()
   const { id } = useParams()
@@ -16,7 +16,7 @@ export default function C12Order() {
   const ride = data.rides.find((r) => r.id === id) ?? [...data.rides].reverse().find((r) => r.status === 'scheduled')
   const [confirm, setConfirm] = useState(false)
   if (!ride) {
-    return <Screen title="我的訂單" footer={<Button onClick={() => { log('order_home'); nav('/') }}>回到主頁</Button>}><p className="text-body text-secondary">沒有預約中的訂單</p></Screen>
+    return <Screen title="我的訂單" close footer={<Button onClick={() => { log('order_home'); nav('/') }}>回到主頁</Button>}><p className="text-body text-secondary">沒有預約中的訂單</p></Screen>
   }
   const cancelled = ride.status === 'cancelled'
 
@@ -40,7 +40,7 @@ export default function C12Order() {
   ]
 
   return (
-    <Screen title="我的訂單" footer={
+    <Screen title="我的訂單" close footer={
       <>
         {!cancelled && <Button variant="outline" onClick={() => setConfirm(true)}>取消預約</Button>}
         <Button onClick={() => { log('order_home'); nav('/') }}>回到主頁</Button>
