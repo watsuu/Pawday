@@ -1,59 +1,13 @@
-import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { StreetMap } from '../../components/StreetMap'
+import type { Trip } from './maps'
+import { WIDE_ZOOM } from './maps'
+import mapWide from '../../assets/c/map-wide.jpg'
 import './c.css'
-import mapImg from '../../assets/c/map.png'
-import pinSolidYellow from '../../assets/c/pin-solid-yellow.svg'
-import pinSolidRed from '../../assets/c/pin-solid-red.svg'
-import pinYellow from '../../assets/c/pin-yellow.svg'
-import pinRed from '../../assets/c/pin-red.svg'
 import toggleOn from '../../assets/c/toggle-on.svg'
 import toggleOff from '../../assets/c/toggle-off.svg'
 import avatar from '../../assets/c/driver-avatar.svg'
 import carPhoto from '../../assets/c/driver-car.svg'
-
-/** 顯示用:半形括號轉 Figma 使用的全形括號 */
-export const fw = (s: string) => s.replace(/\(/g, '（').replace(/\)/g, '）')
-
-const PINS = { 'solid-yellow': pinSolidYellow, 'solid-red': pinSolidRed, yellow: pinYellow, red: pinRed }
-export interface CPin { x: number; y: number; icon: keyof typeof PINS; label: string }
-
-/**
- * 地圖(可拖曳)325:2011 — Figma 的地圖圖層(560×560)+ Icon/pin + 地圖資訊泡泡。
- * pins 座標為地圖圖層上的 px(與 Figma 相同)。
- */
-export function CMap({ height, pins, badge, bleed }: { height: number; pins: CPin[]; badge?: ReactNode; bleed?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [off, setOff] = useState({ x: 0, y: 0 })
-  const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null)
-  const down = (e: PointerEvent) => {
-    drag.current = { x: e.clientX, y: e.clientY, ox: off.x, oy: off.y }
-    ;(e.currentTarget as Element).setPointerCapture?.(e.pointerId)
-  }
-  const move = (e: PointerEvent) => {
-    const d = drag.current
-    const el = ref.current
-    if (!d || !el) return
-    const clamp = (v: number, min: number) => Math.max(Math.min(0, min), Math.min(0, v))
-    setOff({ x: clamp(d.ox + e.clientX - d.x, el.clientWidth - 560), y: clamp(d.oy + e.clientY - d.y, el.clientHeight - 560) })
-  }
-  const up = () => { drag.current = null }
-  return (
-    <div ref={ref} className={`c-map ${bleed ? 'c-map--bleed c-bleed' : ''}`} style={{ height }}
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-      role="img" aria-label={`地圖:${pins.map((p) => p.label).join('、')}`}>
-      <div className="c-map__layer" style={{ transform: `translate(${off.x}px, ${off.y}px)` }}>
-        <img className="c-map__img" src={mapImg} alt="" draggable={false} />
-        {pins.map((p) => (
-          <div key={p.label} className="c-map__pin" style={{ left: p.x, top: p.y }}>
-            <img src={PINS[p.icon]} alt="" draggable={false} />
-            <span className="c-bubble">{p.label}</span>
-          </div>
-        ))}
-      </div>
-      <span className="c-bubble c-bubble--hint">拖曳地圖查看周邊</span>
-      {badge && <span className="c-bubble c-bubble--strong c-bubble--badge" aria-live="polite">{badge}</span>}
-    </div>
-  )
-}
 
 /** 搜尋元件「開關」變體:分隔線色底 + 開關 icon(71:653 / 52:168) */
 export function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
@@ -91,5 +45,30 @@ export function DriverCard({ status, rows, car }: { status?: string; rows: [stri
       )}
       {rows.map(([k, v]) => <div key={k} className="c-row"><span>{k}</span><span>{v}</span></div>)}
     </div>
+  )
+}
+
+/**
+ * R1 / R2 的地圖(⑨ 地圖 / 叫車 R1・R2 華山草原・古亭河濱公園):範圍較大的 OpenStreetMap 圖層
+ * 疊在 StreetMap 上(座標見 maps.ts),路線畫在該圖層之上。比例尺隨圖層不同,故不顯示共用比例尺。
+ */
+export function TripMap({ trip, height, badge }: { trip: Trip; height: number; badge: ReactNode }) {
+  return (
+    <StreetMap className="c-wide-map" height={height} style={{ borderRadius: 8 }} badge={badge} scale={false}
+      initialCenter={trip.center} initialZoom={WIDE_ZOOM} minZoom={WIDE_ZOOM} maxZoom={WIDE_ZOOM * 2} pins={trip.pins}>
+      <img className="c-wide-map__img" src={mapWide} width={850} height={850} alt="" draggable={false} />
+      <svg className="street-map__route" viewBox="0 0 850 850" width={850} height={850} aria-hidden>
+        <polyline points={trip.route.map((p) => `${p.x},${p.y}`).join(' ')} vectorEffect="non-scaling-stroke" />
+      </svg>
+    </StreetMap>
+  )
+}
+
+/** R1 / R2 資訊框(灰底,標籤 Bold 12 + 內容 Regular 12/18) */
+export function InfoBox({ rows }: { rows: [string, ReactNode][] }) {
+  return (
+    <dl className="c-info-box">
+      {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+    </dl>
   )
 }

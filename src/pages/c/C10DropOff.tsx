@@ -33,7 +33,7 @@ export default function C10DropOff() {
         <DriverCard rows={[
           ['車輛', 'Toyota Sienna・白色・可放中型外出籠'],
           ['車牌', 'ABC-1234'],
-          ['本次行程', `${ride?.from.split('(')[0] ?? '家'} → ${ride?.to.split('(')[0] ?? '大安森林公園'}・4.2 km・18 分鐘`],
+          ['本次行程', `${ride?.from.split('(')[0] ?? '家'} → ${ride?.to.split('(')[0] ?? '大安森林公園'}・1.4 km・8 分鐘`],
         ]} />
         <h2 className="c-rate-label" style={{ marginTop: 24 }}>為這次乘車評分</h2>
         <div className="c-stars" role="radiogroup" aria-label={`評分 ${rating} 顆星`} style={{ marginTop: 4 }}>
