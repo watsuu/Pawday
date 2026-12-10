@@ -242,3 +242,6 @@
 .b08-review__stars { font: 700 16px/24px var(--font-family); color: var(--primary-text); }
 .b08-review__text { font: 400 14px/24px var(--font-family); color: var(--text-secondary); }
 .b08-ride { margin-top: -1px; }
+
+/* A12 跳出的 B01 視窗:沿用 B01 卡片,外框交給 overlay */
+.a12-alert .b01-sheet { margin: 0; border: 0; border-radius: 0; }
