@@ -40,7 +40,7 @@ export default function A12Navigate() {
   }, [alertShown])
 
   return (
-    <Screen title="開始導航" back onBack={() => nav('/a/11')} close="/a/08" footerRow footer={
+    <Screen title="開始導航" back backFallback="/a/11" close="/a/08" footerRow footer={
       <>
         <Button icon="pin" onClick={() => { log('arrived_clicked'); nav('/a/13') }}>抵達目的地</Button>
         <Button variant="outline" icon="help" onClick={() => { log('nav_help_clicked'); nav('/b/02') }}>協助</Button>

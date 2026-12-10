@@ -36,7 +36,7 @@ export default function A09Advanced() {
   const place = placeOfTrip(trip.end)
 
   return (
-    <Screen title="進階選擇" back onBack={() => nav('/a/08')} close="/a/08" footer={
+    <Screen title="進階選擇" back backFallback="/a/08" close="/a/08" footer={
       <Button icon="check" onClick={() => { log('stops_confirmed', { stops: stops.length, names: stops.filter((s) => names.includes(s)) }); updateTrip(trip.id, { stops }); nav('/a/08') }}>{sel.length ? `加入 ${sel.length} 個停靠點` : '確定'}</Button>
     }>
       <ADropdown style={{ width: 171 }} value={trip.transport || '步行'} options={TRANSPORTS} onChange={(transport) => { log('transport_selected', { transport }); updateTrip(trip.id, { transport }) }} />

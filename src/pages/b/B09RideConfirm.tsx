@@ -19,7 +19,7 @@ export default function B09RideConfirm() {
   const pet = usePetLabel()
 
   return (
-    <Screen title="叫車前往醫院" close="/b/02" onBack={() => nav(`/b/08/${h.id}`)} footer={
+    <Screen title="叫車前往醫院" close="/b/02" backFallback={`/b/08/${h.id}`} footer={
       <>
         <Button variant="outline" className="b-btn-red-outline" onClick={() => { log('call_started', { target: h.id, from: 'B09' }); nav(`/b/07/${h.id}`) }}>先打電話確認</Button>
         <Button className="b-btn-red" onClick={() => {

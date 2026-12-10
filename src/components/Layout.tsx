@@ -9,16 +9,18 @@ function StatusBar() {
 }
 
 /** 頁面上標 (390×92) */
-export function PageHeader({ title, back = true, onBack, right, close }: {
-  title: string; back?: boolean; onBack?: () => void; right?: ReactNode; close?: boolean | string
+export function PageHeader({ title, back = true, onBack, backFallback, right, close }: {
+  title: string; back?: boolean; onBack?: () => void; backFallback?: string; right?: ReactNode; close?: boolean | string
 }) {
   const navigate = useNavigate()
+  /** 返回 = 回到實際走過的上一頁;直接開啟此頁(沒有上一頁)時才去 backFallback(預設主頁) */
+  const goBack = () => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate(backFallback ?? '/'))
   return (
     <header className="screen-header">
       <StatusBar />
       <div className="header-row">
         {back ? (
-          <button className="icon-button" aria-label="返回" onClick={onBack ?? (() => navigate(-1))}>
+          <button className="icon-button" aria-label="返回" onClick={onBack ?? goBack}>
             <Icon name="back" />
           </button>
         ) : <span />}
@@ -62,12 +64,14 @@ export function TabBar({ active }: { active: TabKey }) {
 }
 
 /** 一個 390×844 畫面:上標 + 內容 + 底部按鈕 + tab */
-export function Screen({ title, back, onBack, headerRight, close, tab, footer, footerRow, flush, children, style }: {
+export function Screen({ title, back, onBack, backFallback, headerRight, close, tab, footer, footerRow, flush, children, style }: {
   title: string
   back?: boolean
   /** 上標右側 X:true 回主頁,字串為指定路徑 */
   close?: boolean | string
   onBack?: () => void
+  /** 沒有上一頁可回(直接開啟此頁)時,返回要去的流程上一步 */
+  backFallback?: string
   headerRight?: ReactNode
   tab?: TabKey
   footer?: ReactNode
@@ -79,7 +83,7 @@ export function Screen({ title, back, onBack, headerRight, close, tab, footer, f
   const { toast } = useApp()
   return (
     <div className="device" style={{ '--footer-offset': tab ? 'var(--size-tab)' : '0px', ...style } as CSSProperties}>
-      <PageHeader title={title} back={back} onBack={onBack} right={headerRight} close={close} />
+      <PageHeader title={title} back={back} onBack={onBack} backFallback={backFallback} right={headerRight} close={close} />
       <main className={`screen-body ${flush ? 'screen-body--flush' : ''}`}>{children}</main>
       {footer && <div className={`screen-footer ${footerRow ? 'screen-footer--row' : ''}`}>{footer}</div>}
       {tab ? <TabBar active={tab} /> : <span className="home-indicator home-indicator--floating" />}

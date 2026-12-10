@@ -33,7 +33,7 @@ export default function A10Share() {
   }
 
   return (
-    <Screen title="分享行程" back onBack={() => nav('/a/08')} close="/a/08" footer={<Button variant="outline" icon="share" onClick={done}>完成分享</Button>}>
+    <Screen title="分享行程" back backFallback="/a/08" close="/a/08" footer={<Button variant="outline" icon="share" onClick={done}>完成分享</Button>}>
       <div className="a-summary">
         <TripMap place={place} variant="route" height={150} stops={n} badge={`分享路線 ${place.km} 公里`} style={{ borderRadius: 10 }} />
         <span className="a-summary__title">{trip.title.replace('(草稿)', '')}</span>

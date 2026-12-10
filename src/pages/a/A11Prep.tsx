@@ -29,7 +29,7 @@ export default function A11Prep() {
   }
 
   return (
-    <Screen title="行前注意" back onBack={() => nav('/a/08')} close="/a/08" footer={
+    <Screen title="行前注意" back backFallback="/a/08" close="/a/08" footer={
       <Button icon="navigation" onClick={() => { log('prep_done', { checked: list.filter((x) => x.done).length, total: list.length }); nav('/a/12') }}>準備好了，開始導航</Button>
     }>
       <section className="stack" style={{ gap: 6 }}>

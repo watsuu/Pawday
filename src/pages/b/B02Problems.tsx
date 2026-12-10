@@ -15,7 +15,7 @@ export default function B02Problems() {
   if (!category) return <Navigate to="/b/02" replace />
 
   return (
-    <Screen title={category.title} tab="help" close onBack={() => nav('/b/02')}
+    <Screen title={category.title} tab="help" close backFallback="/b/02"
       footer={
         <Button className="b-btn-red" onClick={() => { log('sos_clicked', { from: `B02-${category.id}` }); nav('/b/05') }}>
           情況緊急：找動物醫院

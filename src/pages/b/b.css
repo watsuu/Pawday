@@ -227,18 +227,22 @@ button.b-tag:active { background: var(--primary-subtle); }
 .b05-filters { margin-top: 3px; display: flex; flex-wrap: wrap; gap: 8px; }
 .b05-list { margin: 9px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .b05-card {
-  position: relative; height: 118px; padding: 10px 10px 10px 120px;
+  position: relative; min-height: 118px; padding: 10px 10px 10px 120px;
+  /* 文字與「電話」同列不重疊:資訊欄展開成格線,電話固定在最後一列右下 */
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto 1fr; column-gap: 8px;
   border-radius: 10px; background: var(--b-cream); cursor: pointer;
 }
 .b05-card:active { background: color-mix(in srgb, var(--primary) 40%, var(--b-cream)); }
 .b05-card__thumb { position: absolute; left: 10px; top: 10px; width: 100px; height: 98px; border-radius: var(--radius-xs); object-fit: cover; }
-.b05-card__info { display: flex; flex-direction: column; align-items: flex-start; }
+.b05-card__info { display: contents; }
+.b05-card__info > * { grid-column: 1 / -1; justify-self: start; }
+.b05-card__info > .b05-card__animals { grid-column: 1; grid-row: 4; align-self: start; }
 .b05-card__name { font: 700 14px/20px var(--font-family); color: var(--text-primary); text-decoration: none; }
 .b05-card__meta { margin-top: 4px; font: 400 12px/17px var(--font-family); }
 .b05-card__er { margin-top: 1px; font: 400 12px/17px var(--font-family); color: var(--text-secondary); }
 .b05-card__er.is-alert { color: var(--b-red); }
-.b05-card__animals { margin-top: 1px; width: 150px; font: 400 11px/15px var(--font-family); color: var(--text-secondary); }
-.b05-call { position: absolute; left: 290px; top: 80px; padding: 5px 12px; }
+.b05-card__animals { margin-top: 1px; max-width: 150px; font: 400 11px/15px var(--font-family); color: var(--text-secondary); }
+.b05-call { grid-column: 2; grid-row: 4; align-self: end; padding: 5px 12px; white-space: nowrap; }
 .b05-body > .b-note { margin-top: 10px; }
 .b05-ride { margin-top: 16px; }
 

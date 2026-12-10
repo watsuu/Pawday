@@ -38,7 +38,7 @@ export default function A13Memory() {
   }
 
   return (
-    <Screen title="出遊回憶紀錄" back onBack={() => nav('/a/01')} close="/a/01" footerRow footer={
+    <Screen title="出遊回憶紀錄" back backFallback="/a/01" close="/a/01" footerRow footer={
       <>
         <Button variant="outline" icon="share" onClick={() => nav('/a/10')}>分享行程</Button>
         <Button icon="photo" onClick={save}>儲存回憶</Button>

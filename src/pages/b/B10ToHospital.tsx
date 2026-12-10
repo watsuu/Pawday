@@ -17,7 +17,7 @@ export default function B10ToHospital() {
   const { pet } = useApp().data
 
   return (
-    <Screen title="前往醫院中" close="/b/02" onBack={() => nav(`/b/09/${h.id}`)} footer={
+    <Screen title="前往醫院中" close="/b/02" backFallback={`/b/09/${h.id}`} footer={
       <>
         <Button variant="outline" className="b-btn-red-outline" onClick={() => { log('call_started', { target: h.id, from: 'B10' }); nav(`/b/07/${h.id}`) }}>撥打醫院電話</Button>
         <Button onClick={() => { log('hospital_arrived', { hospital: h.id }); nav(`/b/11/${h.id}`) }}>已抵達醫院</Button>

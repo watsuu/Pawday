@@ -15,7 +15,7 @@ export default function B03Guide() {
   const p = PROBLEMS[isProblemId(param) ? param : DEFAULT_PROBLEM]
 
   return (
-    <Screen title="問題指引" tab="help" close onBack={() => nav(`/b/02/${p.category}`)} footer={
+    <Screen title="問題指引" tab="help" close backFallback={`/b/02/${p.category}`} footer={
       <>
         <div className="b03-footer">
           <Button variant="outline" className="b03-btn" onClick={() => { log('guide_to_report', { problem: p.id }); nav('/b/04') }}>記錄寵物狀況</Button>
