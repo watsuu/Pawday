@@ -42,7 +42,7 @@ export function initSession(): ResearchSession | null {
   const storedPid = safeGet(PID_KEY)
   if (urlPid && urlPid !== storedPid) {
     try {
-      for (const k of [APP_DATA_KEY, 'pawday:settings', 'pawday:posts', 'pawday:tutorial-seen']) localStorage.removeItem(k)
+      for (const k of [APP_DATA_KEY, 'pawday:settings', 'pawday:posts', 'pawday:tutorial-seen', 'pawday:a:species']) localStorage.removeItem(k)
     } catch { /* ignore */ }
     safeSet(PID_KEY, urlPid)
   }

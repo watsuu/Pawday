@@ -1,3 +1,4 @@
+import { tripAlertsEnabled } from './settings'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
@@ -21,6 +22,7 @@ export default function A12Navigate() {
   const [handled, setHandled] = useState(false)
   const closeAlert = () => { setAlertOpen(false); setHandled(true) }
   const showAlert = (trigger: 'timer' | 'map_click') => {
+    if (!tripAlertsEnabled()) return
     log('alert_shown', { trigger, inline: true })
     setAlertShown(true)
     setAlertOpen(true)
@@ -28,6 +30,7 @@ export default function A12Navigate() {
   // 自動跳出只發生一次;關閉後可再點地圖叫出
   useEffect(() => {
     if (alertShown) return
+    if (!tripAlertsEnabled()) { log('alert_suppressed', { reason: 'settings_off' }); return }
     const t = setTimeout(() => {
       log('alert_shown', { trigger: 'timer', inline: true })
       setAlertShown(true)

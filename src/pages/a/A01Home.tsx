@@ -1,3 +1,4 @@
+import { TutorialGate } from '../t/tutorial'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
@@ -24,6 +25,8 @@ const HOURS = [
 export default function A01Home() {
   const nav = useNavigate()
   return (
+    <>
+    <TutorialGate />
     <Screen
       title="主頁"
       back={false}
@@ -72,5 +75,6 @@ export default function A01Home() {
         </div>
       </section>
     </Screen>
+    </>
   )
 }
