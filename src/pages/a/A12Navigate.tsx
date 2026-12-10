@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { useApp } from '../../store/AppData'
-import { AMap } from './ui'
+import { TripMap } from './ui'
+import { placeOfTrip } from './places'
 import { log } from '../../research/logger'
 import { BOverlay } from '../b/BOverlay'
 import { AlertPanel } from '../b/AlertPanel'
@@ -12,10 +13,13 @@ import { AlertPanel } from '../b/AlertPanel'
 export default function A12Navigate() {
   const nav = useNavigate()
   const { activeTrip: trip } = useApp()
-  const next = trip.stops[0] ?? trip.end
+  const place = placeOfTrip(trip.end)
   useEffect(() => { log('navigation_started') }, [])
   const [alertOpen, setAlertOpen] = useState(false)
   const [alertShown, setAlertShown] = useState(false)
+  /** 通知關閉後 = Figma「通知已處理」狀態(2003:8742) */
+  const [handled, setHandled] = useState(false)
+  const closeAlert = () => { setAlertOpen(false); setHandled(true) }
   const showAlert = (trigger: 'timer' | 'map_click') => {
     log('alert_shown', { trigger, inline: true })
     setAlertShown(true)
@@ -33,27 +37,26 @@ export default function A12Navigate() {
   }, [alertShown])
 
   return (
-    <Screen title="開始導航" footerRow footer={
+    <Screen title="開始導航" back onBack={() => nav('/a/11')} close="/a/08" footerRow footer={
       <>
         <Button icon="pin" onClick={() => { log('arrived_clicked'); nav('/a/13') }}>抵達目的地</Button>
         <Button variant="outline" icon="help" onClick={() => { log('nav_help_clicked'); nav('/b/02') }}>協助</Button>
       </>
     }>
-      <div className="a-nav-head">
-        <span className="a-h">10:42 出發・預計 10:50 抵達</span>
-        <span className="text-body text-secondary">下一站：{next}（1.2 公里）</span>
+      <div className="a-nav-head" data-alert={handled ? 'handled' : alertShown ? 'open' : 'pending'}>
+        <span className="text-body text-secondary">10:42 出發・預計 {place.nav.eta} 抵達</span>
+        <span className="a-h">下一站：{place.name}（{place.nav.remain} 公里）</span>
       </div>
-      <AMap height={380} layer={560} route pinSize={28} onClick={() => showAlert('map_click')}
-        badge="導航中・剩 1.2 km・約 8 分鐘" badgeBold={false}
-        pins={[{ x: 96, y: 286, text: '我', tone: 'dark' }, { x: 236, y: 96, text: '終', tone: 'primary' }]} />
+      <TripMap place={place} variant="nav" height={380} onClick={() => showAlert('map_click')}
+        badge={`導航中・剩 ${place.nav.remain} 公里`} />
       <div className="a-direction">
-        <span className="a-h" style={{ fontWeight: 700 }}>200 公尺後右轉</span>
-        <span className="text-body">進入新生南路二段，沿人行道直行</span>
+        <span className="a-h18">{place.nav.turn}</span>
+        <span className="text-body">{place.nav.turnSub}</span>
       </div>
 
-      <BOverlay open={alertOpen} onClose={() => { log('alert_dismissed', { via: 'backdrop' }); setAlertOpen(false) }} label="行程中異常通知">
+      <BOverlay open={alertOpen} onClose={() => { log('alert_dismissed', { via: 'backdrop' }); closeAlert() }} label="行程中異常通知">
         <div className="a12-alert">
-          <AlertPanel onContinue={() => setAlertOpen(false)} />
+          <AlertPanel onContinue={closeAlert} />
         </div>
       </BOverlay>
     </Screen>

@@ -23,6 +23,7 @@ import A19PhotoShare from './pages/a/A19PhotoShare'
 import A20NewPost from './pages/a/A20NewPost'
 import A21Memories from './pages/a/A21Memories'
 import A22YearReview from './pages/a/A22YearReview'
+import A23Walkway from './pages/a/A23Walkway'
 import Tutorial from './pages/t/Tutorial'
 import B01Alert from './pages/b/B01Alert'
 import B02Care from './pages/b/B02Care'
@@ -90,6 +91,7 @@ export default function App() {
           <Route path="/a/20" element={<A20NewPost />} />
           <Route path="/a/21" element={<A21Memories />} />
           <Route path="/a/22" element={<A22YearReview />} />
+          <Route path="/a/23" element={<A23Walkway />} />
           <Route path="/t/:step" element={<Tutorial />} />
           <Route path="/b/01" element={<B01Alert />} />
           <Route path="/b/02" element={<B02Care />} />

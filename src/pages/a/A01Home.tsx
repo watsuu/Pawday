@@ -1,14 +1,16 @@
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import farmImg from '../../assets/a/popular-farm.jpg'
+import pop1 from '../../assets/a/popular-1.jpg'
+import pop2 from '../../assets/a/popular-2.jpg'
+import pop3 from '../../assets/a/popular-3.jpg'
 import cloudIcon from '../../assets/a/weather-cloud.svg'
 
-/** 三張照片在 Figma 為同一張圖的不同裁切(166.67% 放大) */
+/** 熱門地點(Figma v3:三張各自的照片) */
 const POPULAR = [
-  { quote: '「草地超大，麻糬玩瘋了！」', place: '月興里農場・左右滑看更多 ›', id: 'farm', crop: undefined },
-  { quote: '「河堤散步好舒服，傍晚最美」', place: '大稻埕碼頭', id: 'dadaocheng', crop: '50% 50%' },
-  { quote: '「店員會主動準備水碗」', place: '汪汪森林寵物餐廳', id: 'wangwang', crop: '100% 50%' },
+  { quote: '「草地超大，麻糬玩瘋了！」', place: '月興里農場・左右滑看更多 ›', id: 'farm', img: pop1 },
+  { quote: '「河堤散步好舒服，傍晚最美」', place: '大稻埕碼頭', id: 'dadaocheng', img: pop2 },
+  { quote: '「店員會主動準備水碗」', place: '汪汪森林寵物餐廳', id: 'wangwang', img: pop3 },
 ]
 
 const HOURS = [
@@ -29,7 +31,7 @@ export default function A01Home() {
       footer={
         <>
           <Button icon="plus" onClick={() => nav('/a/03')}>開始安排行程</Button>
-          <Button variant="outline" icon="photo" onClick={() => nav('/a/16')}>上一次回憶瀏覽</Button>
+          <Button variant="outline" icon="photo" onClick={() => nav('/a/21')}>我的出遊回憶總覽</Button>
         </>
       }
     >
@@ -38,7 +40,7 @@ export default function A01Home() {
         <div className="a-hscroll">
           {POPULAR.map((p) => (
             <button key={p.id} type="button" className="a-popular" onClick={() => nav(`/a/05/${p.id}`)}
-              style={{ backgroundImage: `url(${farmImg})`, ...(p.crop ? { backgroundSize: '166.67% 166.67%', backgroundPosition: p.crop } : null) }}>
+              style={{ backgroundImage: `url(${p.img})` }}>
               <span className="a-popular__caption">
                 <span className="a-popular__quote">{p.quote}</span>
                 <span className="a-popular__place">{p.place}</span>

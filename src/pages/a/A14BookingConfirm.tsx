@@ -5,6 +5,7 @@ import { uid, useApp } from '../../store/AppData'
 import { PLACES } from '../../store/seed'
 import type { BookingDraft } from './A06Booking'
 import { fmtDate } from './ui'
+import { placeOfTrip } from './places'
 import { log } from '../../research/logger'
 
 const FALLBACK: BookingDraft = { placeId: 'wangwang', date: '2026-11-29', time: '12:00', people: 2, pets: 1, note: '麻糬怕吵，想坐戶外角落' }
@@ -24,16 +25,17 @@ export default function A14BookingConfirm() {
     nav('/a/15')
   }
 
+  const dest = placeOfTrip(activeTrip.end)
   const rows: [string, string][] = [
     ['店家', place.name],
     ['日期', fmtDate(b.date)],
-    ['時段', b.time],
+    ['時段', `已選：${b.time}`],
     ['人數', `${b.people} 人・寵物 ${b.pets} 隻`],
     ['備註', b.note || '—'],
   ]
 
   return (
-    <Screen title="預約確認" footer={
+    <Screen title="預約確認" close={`/a/05/${dest.id}`} footer={
       <>
         <Button variant="outline" onClick={() => { log('booking_edit'); nav(-1) }}>返回修改</Button>
         <Button onClick={confirm}>確認預約</Button>
@@ -44,8 +46,8 @@ export default function A14BookingConfirm() {
         {rows.map(([k, v]) => <div key={k} className="a-kv"><span>{k}</span><span>{v}</span></div>)}
       </div>
       <div className="a-review">
-        <span className="a-h">會加入你今天的行程</span>
-        <span className="text-body">{activeTrip.end} → {place.name}（{b.time}）→ 返家</span>
+        <span className="text-caption text-secondary">會加入你今天的行程</span>
+        <span className="text-body" style={{ fontWeight: 500 }}>{dest.name} → {place.name}→ 返家</span>
       </div>
     </Screen>
   )

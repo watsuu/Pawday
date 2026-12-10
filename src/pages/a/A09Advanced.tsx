@@ -4,7 +4,8 @@ import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { useApp } from '../../store/AppData'
 import type { Transport } from '../../store/types'
-import { ADropdown, AMap, spreadStops, type APin } from './ui'
+import { ADropdown, TripMap } from './ui'
+import { placeOfTrip } from './places'
 import { log } from '../../research/logger'
 
 const TRANSPORTS: Transport[] = ['寵物計程車', '自行開車', '大眾運輸', '步行']
@@ -16,8 +17,6 @@ const SUGGESTED = [
   { name: '寵物用品補給站', km: '2.1 km', fac: '零食・牽繩・急救包' },
   { name: '大安森林公園狗活動區', km: '2.5 km', fac: '草地・飲水台・寵物廁所' },
 ]
-const START = { x: 46, y: 316 }
-const END = { x: 296, y: 56 }
 
 /** A09 進階選擇 — 建議停靠點(多選,最多 6 個)(223:1969 / 653:7212) */
 export default function A09Advanced() {
@@ -34,18 +33,13 @@ export default function A09Advanced() {
   }
   const stops = [...kept, ...sel]
 
-  const pins: APin[] = [
-    { ...START, text: '起', tone: 'dark' },
-    ...spreadStops(stops.length, START, END).map((p, i) => ({ ...p, x: p.x + 2, y: p.y + 2, text: String(i + 1), tone: 'primary' as const })),
-    { ...END, text: '終', tone: 'dark' },
-  ]
+  const place = placeOfTrip(trip.end)
 
   return (
-    <Screen title="進階選擇" footer={
-      <Button onClick={() => { log('stops_confirmed', { stops: stops.length, names: stops.filter((s) => names.includes(s)) }); updateTrip(trip.id, { stops }); nav('/a/08') }}>{sel.length ? `加入 ${sel.length} 個停靠點` : '確定'}</Button>
+    <Screen title="進階選擇" back onBack={() => nav('/a/08')} close="/a/08" footer={
+      <Button icon="check" onClick={() => { log('stops_confirmed', { stops: stops.length, names: stops.filter((s) => names.includes(s)) }); updateTrip(trip.id, { stops }); nav('/a/08') }}>{sel.length ? `加入 ${sel.length} 個停靠點` : '確定'}</Button>
     }>
-      <ADropdown style={{ width: 171 }} value={trip.transport || '寵物計程車'} options={TRANSPORTS} onChange={(transport) => updateTrip(trip.id, { transport })} />
-      <AMap height={373} layer={560} route pins={pins} pinSize={28} hint="拖曳地圖查看路線與停靠點" hintStyle="pill" />
+      <ADropdown style={{ width: 171 }} value={trip.transport || '步行'} options={TRANSPORTS} onChange={(transport) => { log('transport_selected', { transport }); updateTrip(trip.id, { transport }) }} />
       <section className="stack" style={{ gap: 8 }}>
         <h2 style={{ font: '500 14px/normal var(--font-family)' }}>建議停靠點（點選加入並查看設備）</h2>
         <div className="a-hscroll" style={{ gap: 10 }}>
@@ -62,6 +56,7 @@ export default function A09Advanced() {
           })}
         </div>
       </section>
+      <TripMap place={place} variant="route" height={373} stops={stops.length} badge="拖曳地圖查看路線與停靠點" />
     </Screen>
   )
 }

@@ -2,14 +2,14 @@
  * ① 行程規劃流程(A01–A16)頁面專用元件。
  * 共用元件無法表達的 Figma 樣式寫在這裡,樣式見 a.css。
  */
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Button } from '../../components/Buttons'
 import { Icon, type IconName } from '../../components/Icon'
 import { TODAY, toISO } from '../../components/Pickers'
-import mapImg from '../../assets/a/map-taipei.png'
+import { StreetMap, type StreetMapPin } from '../../components/StreetMap'
+import wideMap from '../../assets/a/map-wide.jpg'
+import { pointAlong, stopsAlong, type TripPlace } from './places'
 import './a.css'
-
-/** Figma 的 A01/A02/A03/A05 畫面帶 tab 但沒有選中項:傳入不存在的 key 讓 TabBar 不標示選中 */
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六']
 /** 「11 月 29 日（日）」(Figma 用全形括號) */
@@ -163,89 +163,89 @@ export function useFilePicker(onFiles: (urls: string[]) => void, multiple = fals
   return { open: () => ref.current?.click(), input }
 }
 
-/* ================= 示意地圖(Figma 地圖區:可拖曳)================= */
+/* ================= 行程地圖(共用 StreetMap)================= */
 
-export interface APin {
-  x: number; y: number // 地圖圖層座標(px,標記左上角)
-  text: string
-  tone: 'dark' | 'primary'
-  label?: string
-}
-
-/** 起點→終點之間平均配置 n 個停靠點(依 Figma A08 變體的排法) */
-export function spreadStops(n: number, from: { x: number; y: number }, to: { x: number; y: number }) {
-  const step = n <= 1 ? 0 : Math.min(1 / 6, 0.8 / (n - 1))
-  return Array.from({ length: n }, (_, i) => {
-    const t = 0.5 + (i - (n - 1) / 2) * step
-    return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t }
-  })
-}
+const WIDE_ZOOM = 520 / 850
 
 /**
- * 地圖區(可拖曳):地圖圖層 layer×layer px,圖片以 166.67% 放大、偏移 -58.33% / -66.67%(同 Figma)。
- * route=true 時依序以 主色黃 連線。
+ * 行程地圖:依景點資料畫出真實街道地圖、路線與釘子。
+ * destination = A07(★ 目的地 + 我);route = A08/A09/A10/A23(起・停靠點・終);nav = A12(我 + 終)。
+ * 華山/古亭用寬範圍圖(800 m),以 StreetMap children 疊在 850 圖層上。
  */
-export function AMap({ height, layer = 520, pins, pinSize = 26, route, hint = '拖曳地圖查看周邊', hintStyle = 'tag', badge, badgeBold = true, radius = 12, onClick }: {
-  height: number; layer?: number; pins: APin[]; pinSize?: number; route?: boolean
-  hint?: string; hintStyle?: 'tag' | 'pill'; badge?: string; badgeBold?: boolean; radius?: number; onClick?: () => void
+export function TripMap({ place, height, variant, stops = 0, badge, legend = true, startLabel = '家', onClick, className, style }: {
+  place: TripPlace; height: number; variant: 'destination' | 'route' | 'nav'; stops?: number; badge?: ReactNode
+  legend?: boolean; startLabel?: string; onClick?: () => void; className?: string; style?: CSSProperties
 }) {
-  const box = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ x: number; y: number; sl: number; st: number; moved: boolean } | null>(null)
-  const down = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse' || !box.current) return // 觸控用原生捲動
-    drag.current = { x: e.clientX, y: e.clientY, sl: box.current.scrollLeft, st: box.current.scrollTop, moved: false }
-  }
-  const move = (e: PointerEvent) => {
-    const d = drag.current
-    if (!d || !box.current) return
-    if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 3) d.moved = true
-    box.current.scrollLeft = d.sl - (e.clientX - d.x)
-    box.current.scrollTop = d.st - (e.clientY - d.y)
-  }
-  const up = () => {
-    const d = drag.current
-    drag.current = null
-    if (d && !d.moved) onClick?.()
-  }
-  const c = pinSize / 2
-  return (
-    <div className="a-map" style={{ height, borderRadius: radius }}>
-      <div className="a-map__scroll" ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={() => { drag.current = null }}
-        onClick={(e) => { if (e.detail === 0) onClick?.() }}
-        role="img" aria-label={`地圖:${pins.map((p) => p.label ?? p.text).join('、')}`}>
-        <div className="a-map__layer" style={{ width: layer, height: layer }}>
-          <img src={mapImg} alt="" className="a-map__img" draggable={false} />
-          {route && pins.length > 1 && (
-            <svg className="a-map__route" width={layer} height={layer} aria-hidden>
-              <polyline points={pins.map((p) => `${p.x + c},${p.y + c}`).join(' ')} />
+  const m = place.map
+  const me = pointAlong(m.route, 1 - place.nav.remain / place.km)
+  const pins: StreetMapPin[] =
+    variant === 'destination' ? [
+      { ...m.start, text: '我', tone: 'white', label: '目前位置' },
+      { ...m.end, text: '★', tone: 'primary', label: place.name },
+    ] : variant === 'nav' ? [
+      { ...me, text: '我', tone: 'primary' },
+      { ...m.end, text: '終', tone: 'primary', label: place.name },
+    ] : [
+      { ...m.start, text: '起', tone: 'white', label: startLabel },
+      ...stopsAlong(m.route, stops).map((p, i) => ({ ...p, text: String(i + 1), tone: 'white' as const, size: 22 })),
+      { ...m.end, text: '終', tone: 'primary', label: place.name },
+    ]
+  const center = variant === 'nav' && !m.wide ? { x: (me.x + m.end.x) / 2 + 30, y: (me.y + m.end.y) / 2 } : m.center
+  const showRoute = variant !== 'destination'
+  const map = (
+    <StreetMap
+      key={place.id}
+      height={height}
+      pins={pins}
+      route={showRoute && !m.wide ? m.route : undefined}
+      badge={badge}
+      legend={legend}
+      scale={!m.wide}
+      initialCenter={center}
+      initialZoom={m.wide ? WIDE_ZOOM : 1}
+      minZoom={m.wide ? WIDE_ZOOM : 1}
+      maxZoom={m.wide ? WIDE_ZOOM * 2 : 2}
+      onClick={onClick}
+      className={className}
+      style={style}
+    >
+      {m.wide && (
+        <>
+          <img src={wideMap} alt="" className="a-wide-map" draggable={false} />
+          {showRoute && (
+            <svg className="street-map__route" viewBox="0 0 850 850" width={850} height={850} aria-hidden>
+              <polyline points={m.route.map((p) => `${p.x},${p.y}`).join(' ')} vectorEffect="non-scaling-stroke" />
             </svg>
           )}
-          {pins.map((p, i) => (
-            <span key={i}>
-              <span className={`a-map__pin a-map__pin--${p.tone}`} style={{ left: p.x, top: p.y, width: pinSize, height: pinSize, fontSize: pinSize >= 28 ? 11 : 10 }}>{p.text}</span>
-              {p.label && <span className="a-map__tag" style={{ left: p.x + pinSize + 3, top: p.y + 2 }}>{p.label}</span>}
-            </span>
-          ))}
-        </div>
-      </div>
-      {hint && <span className={hintStyle === 'tag' ? 'a-map__tag a-map__hint' : 'a-map__pill'}>{hint}</span>}
-      {badge && <span className="a-map__tag a-map__badge" style={{ fontWeight: badgeBold ? 700 : 500 }}>{badge}</span>}
+        </>
+      )}
+    </StreetMap>
+  )
+  if (!m.wide) return map
+  return (
+    <div className="a-map-wrap">
+      {map}
+      <span className="street-map__scale a-wide-scale" aria-hidden><i /><b>800 m</b></span>
     </div>
   )
 }
 
-/** 路線時間(Figma:1 個停靠點 25 分鐘、4 個 49 分鐘) */
-export const routeMinutes = (stops: number) => 17 + 8 * Math.max(1, stops)
-
-/** 主頁天氣、行程卡等 display-only 的 Figma 文案(不改 seed) */
-export const PLACE_COPY: Record<string, { facilities?: string; review?: string; hours?: string; tags?: string[]; distance?: string; short?: string }> = {
-  daan: {
-    facilities: '大草地・飲水台・拾便袋箱・無障礙廁所',
-    review: '草地很大，假日人多記得牽繩，早上七點前最舒服。',
-    distance: '2.3 公里',
-    short: '寵物友善・大草地・飲水台',
-  },
-  wangwang: { hours: '11:00–20:00（週一公休）', tags: ['大型犬可', '室內可', '免簽繩區', '提供水碗'] },
-}
-
 export function Spacer() { return <span className="a-spacer" aria-hidden /> }
+
+/** 「＋ 自訂標籤」(A02 性格標籤 / A13 回憶標籤 2004:17702):點擊後變成輸入框,Enter 或離開時加入 */
+export function AAddChip({ onAdd, label = '＋ 自訂標籤' }: { onAdd: (v: string) => void; label?: string }) {
+  const [editing, setEditing] = useState(false)
+  const [v, setV] = useState('')
+  const done = () => {
+    const t = v.trim()
+    if (t) onAdd(t)
+    setV('')
+    setEditing(false)
+  }
+  if (!editing) return <button type="button" className="a-add-chip" onClick={() => setEditing(true)}>{label}</button>
+  return (
+    <input autoFocus className="a-add-chip a-add-chip--input" value={v} maxLength={8} placeholder="輸入標籤" aria-label="自訂標籤"
+      onChange={(e) => setV(e.target.value)} onBlur={done}
+      onKeyDown={(e) => { if (e.key === 'Enter') done(); if (e.key === 'Escape') { setV(''); setEditing(false) } }} />
+  )
+}

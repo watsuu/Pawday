@@ -4,7 +4,7 @@ import { Button } from '../../components/Buttons'
 import { useApp } from '../../store/AppData'
 import { PLACES } from '../../store/seed'
 import type { Trip } from '../../store/types'
-import { ATag, routeMinutes, weekdayOf } from './ui'
+import { ATag, weekdayOf } from './ui'
 
 const mmdd = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`
 
@@ -20,7 +20,7 @@ export default function A15MyTrips() {
   const open = (t: Trip) => { update((d) => ({ ...d, activeTripId: t.id })); nav('/a/08') }
 
   return (
-    <Screen title="我的行程" footer={<Button variant="outline" onClick={() => nav('/')}>回到主頁</Button>}>
+    <Screen title="我的行程" back onBack={() => nav('/a/01')} close="/a/01" footer={<Button variant="outline" onClick={() => nav('/a/01')}>回到主頁</Button>}>
       <div className="a-hint-box">✓ 已儲存，可在這裡查看你的行程</div>
       <section className="stack">
         <h2 className="a-h" style={{ fontWeight: 700 }}>即將出發</h2>
@@ -32,10 +32,10 @@ export default function A15MyTrips() {
             <div key={t.id} role="button" tabIndex={0} className="a-trip-card a-trip-card--upcoming" onClick={() => open(t)}
               onKeyDown={(e) => { if (e.key === 'Enter') open(t) }}>
               <span className="a-trip-card__title">{mmdd(t.date)}（{weekdayOf(t.date)}）{t.title}</span>
-              <span className="a-trip-card__meta">{t.departTime} 出發・{t.stops.length} 個停靠點・約 {Math.max(1, Math.round(routeMinutes(t.stops.length) / 20))} 小時</span>
+              <span className="a-trip-card__meta">{t.departTime} 出發・{t.stops.length} 個停靠點・約 {t.stops.length + 1} 小時</span>
               {(tb.length > 0 || tr.length > 0) && (
                 <div className="a-tags" style={{ marginTop: 6 }}>
-                  {tb.map((b) => <ATag key={b.id} accent>✓ {PLACES.find((p) => p.id === b.placeId)?.name} {b.time} 已預約</ATag>)}
+                  {tb.map((b) => <ATag key={b.id}>✓ {PLACES.find((p) => p.id === b.placeId)?.name} 已預約</ATag>)}
                   {tr.map((r) => (
                     <span key={r.id} role="link" tabIndex={0} onClick={(e) => { e.stopPropagation(); nav(`/c/12/${r.id}`) }}
                       onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); nav(`/c/12/${r.id}`) } }}>
