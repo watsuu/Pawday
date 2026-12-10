@@ -5,16 +5,7 @@ import { useApp } from '../store/AppData'
 
 /** 狀態列(頁面上標上半部) */
 function StatusBar() {
-  return (
-    <div className="status-bar text-label">
-      <span>9:41</span>
-      <span className="status-bar__icons">
-        <Icon name="signal" size={16} />
-        <Icon name="wifi" size={16} />
-        <Icon name="battery" size={20} />
-      </span>
-    </div>
-  )
+  return <div className="status-bar text-label"><span>9:41</span></div>
 }
 
 /** 頁面上標 (390×92) */
@@ -44,22 +35,23 @@ export function PageHeader({ title, back = true, onBack, right, close }: {
   )
 }
 
-export type TabKey = 'plan' | 'ride' | 'help' | 'settings' | 'none'
+export type TabKey = 'home' | 'help' | 'plan' | 'ride' | 'settings' | 'none'
 
-/** 順序與連結照 Figma tab 元件:設定 → A02、協助 → B02、規劃 → A07、叫車 → C01 */
+/** 順序與連結照 Figma v3 tab 元件:主頁 → A01、協助 → B02、規劃 → A07、叫車 → C01、設定 → A17 */
 const TABS: { key: TabKey; label: string; to: string; icon: IconName }[] = [
-  { key: 'settings', label: '設定', to: '/a/02', icon: 'settings' },
+  { key: 'home', label: '主頁', to: '/', icon: 'home' },
   { key: 'help', label: '協助', to: '/b/02', icon: 'help' },
   { key: 'plan', label: '規劃', to: '/a/07', icon: 'map' },
   { key: 'ride', label: '叫車', to: '/c/01', icon: 'car' },
+  { key: 'settings', label: '設定', to: '/a/17', icon: 'settings' },
 ]
 
-/** tab (390×88):規劃 / 叫車 / 協助 / 設定 */
+/** tab (390×88):主頁 / 協助 / 規劃 / 叫車 / 設定 */
 export function TabBar({ active }: { active: TabKey }) {
   return (
     <nav className="tab-bar" aria-label="主要導覽">
       {TABS.map((t) => (
-        <NavLink key={t.key} to={t.to} className={`tab-bar__item text-tab ${active === t.key ? 'tab-bar__item--active' : ''}`}>
+        <NavLink key={t.key} to={t.to} end className={`tab-bar__item text-tab ${active === t.key ? 'tab-bar__item--active' : ''}`}>
           <Icon name={t.icon} />
           {t.label}
         </NavLink>

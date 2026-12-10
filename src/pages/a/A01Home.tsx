@@ -25,7 +25,7 @@ export default function A01Home() {
     <Screen
       title="主頁"
       back={false}
-      tab="settings"
+      tab="home"
       footer={
         <>
           <Button icon="plus" onClick={() => nav('/a/03')}>開始安排行程</Button>

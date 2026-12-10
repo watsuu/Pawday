@@ -4,7 +4,7 @@ import type { AppData, Place } from './types'
 export const CATEGORIES = ['公園綠地', '寵物餐廳', '河濱步道', '農場體驗', '寵物用品', '動物醫院'] as const
 
 export const PLACES: Place[] = [
-  { id: 'daan', name: '大安森林公園', category: '公園綠地', address: '台北市大安區新生南路二段 1 號', facilities: ['寵物可入園', '飲水台', '大草地', '廁所'], parking: '地下停車場,步行約 3 分鐘', bring: '牽繩、飲水瓶、拾便袋', rating: 4.2, review: '草地很大可以盡情跑,生態池旁人比較多,記得牽緊。', hours: '24 小時開放', distance: '1.1 km', x: 52, y: 40 },
+  { id: 'daan', name: '大安森林公園', category: '公園綠地', address: '台北市大安區新生南路二段 1 號', facilities: ['寵物可入園', '飲水台', '大草地', '廁所'], parking: '地下停車場,步行約 3 分鐘', bring: '牽繩、飲水瓶、拾便袋', rating: 4.2, review: '草地很大可以盡情跑,生態池旁人比較多,記得牽緊。', hours: '24 小時開放', distance: '1.4 km', x: 52, y: 40 },
   { id: 'huashan', name: '華山 1914 草原', category: '公園綠地', address: '台北市中正區八德路一段 1 號', facilities: ['寵物可入園', '草地', '咖啡廳'], parking: '華山停車場,步行約 2 分鐘', bring: '牽繩、野餐墊、拾便袋', rating: 4.4, review: '週末有市集,野餐很舒服。', hours: '09:30–21:00', distance: '2.3 km', x: 64, y: 22 },
   { id: 'dadaocheng', name: '大稻埕碼頭', category: '河濱步道', address: '台北市大同區民生西路底', facilities: ['自行車道', '河堤步道', '飲水台'], parking: '河濱停車場', bring: '牽繩、飲水瓶、擦腳毛巾', rating: 4.5, review: '河堤散步好舒服,傍晚最美。', hours: '24 小時開放', distance: '4.8 km', x: 22, y: 26 },
   { id: 'riverside', name: '大稻埕河濱公園', category: '河濱步道', address: '台北市大同區環河北路', facilities: ['寵物公園', '大草地'], parking: '河濱停車場', bring: '牽繩、飲水瓶', rating: 4.1, review: '有圍起來的狗狗運動區。', hours: '24 小時開放', distance: '5.0 km', x: 18, y: 36 },

@@ -17,6 +17,7 @@ import A13Memory from './pages/a/A13Memory'
 import A14BookingConfirm from './pages/a/A14BookingConfirm'
 import A15MyTrips from './pages/a/A15MyTrips'
 import A16MemoryCard from './pages/a/A16MemoryCard'
+import A17Settings from './pages/a/A17Settings'
 import B01Alert from './pages/b/B01Alert'
 import B02Care from './pages/b/B02Care'
 import B03Guide from './pages/b/B03Guide'
@@ -71,6 +72,7 @@ export default function App() {
           <Route path="/a/14" element={<A14BookingConfirm />} />
           <Route path="/a/15" element={<A15MyTrips />} />
           <Route path="/a/16/:id?" element={<A16MemoryCard />} />
+          <Route path="/a/17" element={<A17Settings />} />
           <Route path="/b/01" element={<B01Alert />} />
           <Route path="/b/02" element={<B02Care />} />
           <Route path="/b/03" element={<B03Guide />} />
