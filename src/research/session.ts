@@ -5,7 +5,7 @@
  */
 
 const PID_KEY = 'pawday:research:pid'
-const APP_DATA_KEY = 'pawday:data:v1'
+const APP_DATA_KEY = 'pawday:data:v2'
 const PID_PATTERN = /^[A-Za-z0-9_-]{1,20}$/
 
 function readPidFromUrl(): string | null {

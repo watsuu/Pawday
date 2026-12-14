@@ -1,46 +1,58 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../components/Layout'
 import { ListItem, Section } from '../components/Display'
+import { Button } from '../components/Buttons'
+import { downloadLocalEvents, localEvents } from '../research/logger'
 
 const FLOWS: { title: string; screens: [string, string, string][] }[] = [
   {
     title: '① 行程規劃',
     screens: [
       ['A01', '主頁總覽', '/'], ['A02', '寵物資料設定', '/a/02'], ['A03', '其他飼主分享的行程', '/a/03'], ['A04', '探索景點選單', '/a/04'],
-      ['A05', '目的地資訊', '/a/05/daan'], ['A06', '預約店家', '/a/06/wangwang'], ['A07', '目的地輸入', '/a/07'], ['A08', '行程規劃', '/a/08'],
-      ['A09', '進階選擇', '/a/09'], ['A10', '分享行程', '/a/10'], ['A11', '行前注意', '/a/11'], ['A12', '開始導航', '/a/12'],
-      ['A13', '出遊回憶紀錄', '/a/13'], ['A14', '預約確認', '/a/14'], ['A15', '我的行程', '/a/15'], ['A16', '回憶紀錄卡片', '/a/16'],
-      ['A05', '目的地資訊・華山草原', '/a/05/huashan'], ['A05', '目的地資訊・古亭河濱', '/a/05/guting'],
-      ['A17', '設定', '/a/17'], ['A18', '替代路線', '/a/18'], ['A19', '照片分享牆', '/a/19'], ['A20', '新增分享', '/a/20'],
-      ['A21', '回憶總覽', '/a/21'], ['A22', '年度外出回顧', '/a/22'], ['A23', '路線人行步道', '/a/23'],
-      ['T01', '新手教學', '/t/1'],
+      ['A05', '目的地資訊・大安森林公園', '/a/05/daan'], ['A05', '目的地資訊・華山草原', '/a/05/huashan'], ['A05', '目的地資訊・古亭河濱', '/a/05/guting'],
+      ['A06', '預約店家', '/a/06/wangwang'], ['A14', '預約確認', '/a/14'], ['A07', '目的地輸入', '/a/07'], ['A08', '行程規劃', '/a/08'],
+      ['A23', '路線人行步道', '/a/23'], ['A11', '準備物品清單', '/a/11'], ['A12', '開始導航', '/a/12'], ['A12-1', '抵達後活動推薦', '/a/12-1'],
+      ['A13', '出遊回憶紀錄', '/a/13'], ['A16', '回憶紀錄卡片', '/a/16'], ['A15', '我的行程', '/a/15'], ['A18', '替代路線', '/a/18'],
     ],
   },
   {
-    title: '② 行程中',
+    title: '② 行程中（協助與緊急）',
     screens: [
-      ['B01', '行程中異常通知', '/b/01'], ['B02', '關心頁面', '/b/02'], ['B03', '問題指引', '/b/03'], ['B04', '寵物狀況回報記錄', '/b/04'],
-      ['B02-1', '寵物健康與意外傷害', '/b/02/1'], ['B02-2', '走失與安全意外', '/b/02/2'], ['B02-3', '交通與行程突發狀況', '/b/02/3'],
-      ['B05', '附近動物醫院', '/b/05'], ['B06', '後續行程選擇', '/b/06'], ['B07', '模擬通話', '/b/07'], ['B08', '醫院資訊', '/b/08'],
-      ['B09', '叫車前往醫院確認', '/b/09/anxin'], ['B10', '前往醫院中', '/b/10/anxin'], ['B11', '就醫紀錄', '/b/11/anxin'],
+      ['B01', '行程異常通知', '/b/01'], ['B02', '協助', '/b/02'],
+      ['B02-1', '寵物健康與意外傷害', '/b/02/1'], ['B02-2', '走失與安全意外', '/b/02/2'], ['B02-3', '交通與行程突發狀況', '/b/02/3'], ['B02-4', '寵物安撫', '/b/02/4'],
+      ['B03', '問題指引', '/b/03'], ['B04', '寵物狀況回報記錄', '/b/04'], ['B05', '緊急求救', '/b/05'], ['B06', '後續行程選擇', '/b/06'],
+      ['B07', '模擬通話', '/b/07'], ['B08', '醫院資訊', '/b/08'],
+      ['B09', '導航前往醫院確認', '/b/09/anxin'], ['B10', '前往醫院中', '/b/10/anxin'], ['B11', '就醫紀錄', '/b/11/anxin'],
     ],
   },
   {
-    title: '③ 友善交通平台叫車',
+    title: '③ 回憶、設定與教學',
     screens: [
-      ['C01', '乘車目的', '/c/01'], ['C02', '開始叫車', '/c/02'], ['C03', '寵物乘車條件', '/c/03'], ['C04', '車種比價與選擇', '/c/04'],
-      ['C05', '預約接送時間', '/c/05'], ['C06', '確認訂單與付款', '/c/06'], ['C07', '等待司機', '/c/07'], ['C08', '上車前檢查', '/c/08'],
-      ['C09', '上車後', '/c/09'], ['C10', '下車', '/c/10'], ['C11', '安撫小卡', '/c/11'], ['C12', '查看訂單', '/c/12'],
-      ['R1', '確認叫車・華山草原', '/c/r1/huashan'], ['R2', '前往目的地中・華山草原', '/c/r2/huashan'],
+      ['A21', '我的出遊回憶總覽', '/a/21'], ['A22', '年度外出回顧', '/a/22'], ['A17', '設定', '/a/17'], ['T01', '新手教學', '/t/1'],
     ],
   },
 ]
 
-/** 原型畫面索引(非 Figma 畫面,方便逐頁檢視) */
+const ROUTE_SWITCH: [string, string][] = [['daan', '大安森林公園（1.4 km）'], ['huashan', '華山草原（3.4 km）'], ['guting', '古亭河濱公園（2.8 km）']]
+
+/** 原型畫面索引(非 Figma 畫面,方便逐頁檢視;含受測路線切換與事件匯出) */
 export default function ScreenIndex() {
   const nav = useNavigate()
+  const [count] = useState(() => localEvents().length)
+  const switchRoute = (id: string) => {
+    const u = new URL(window.location.href)
+    u.searchParams.set('route', id)
+    u.hash = '#/a/08'
+    window.location.href = u.toString()
+  }
   return (
     <Screen title="畫面索引" back={false}>
+      <Section title="受測路線切換（§D）">
+        <div className="stack">
+          {ROUTE_SWITCH.map(([id, name]) => <ListItem key={id} title={`家 → ${name}`} onClick={() => switchRoute(id)} />)}
+        </div>
+      </Section>
       {FLOWS.map((f) => (
         <Section key={f.title} title={f.title}>
           <div className="stack">
@@ -48,6 +60,10 @@ export default function ScreenIndex() {
           </div>
         </Section>
       ))}
+      <Section title="互動事件紀錄">
+        <p className="text-body" style={{ color: 'var(--text-secondary)' }}>本機已記錄 {count} 筆（只在網址帶 ?pid= 時記錄）</p>
+        <Button variant="outline" onClick={() => downloadLocalEvents()}>匯出事件 JSON</Button>
+      </Section>
     </Screen>
   )
 }

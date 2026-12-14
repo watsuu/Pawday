@@ -2,18 +2,20 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import { FILTERS, fullName, HOSPITALS, matchesFilter, NEAREST, type Filter } from './hospitals'
+import { FILTERS, fullName, HOSPITALS, matchesFilter, nearestOf, type Filter } from './hospitals'
 import { log } from '../../research/logger'
 import './b.css'
 
 /**
  * B05 緊急求救 (52:1419) — 醫院清單元件 2004:12495(依寵物篩選)
- * ① 醫院卡 → B08 該醫院 ② 電話 → B07 該醫院 ③ 一鍵叫車前往最近的醫院 → B09 安心;返回 / ✕ → B02
+ * 寵物種類單選(選中填黃)篩選醫院(§B7)
+ * ① 醫院卡 → B08 該醫院 ② 電話 → B07 該醫院 ③ 一鍵導航前往最近的醫院 → 符合篩選中最近那家的 B09;✕ → B02
  */
 export default function B05Emergency() {
   const nav = useNavigate()
   const [filter, setFilter] = useState<Filter>('全部')
   const list = HOSPITALS.filter((h) => matchesFilter(h, filter))
+  const nearest = nearestOf(list)
 
   return (
     <Screen title="緊急求救" tab="help" close="/b/02" backFallback="/b/02">
@@ -46,8 +48,9 @@ export default function B05Emergency() {
           ))}
         </ul>
         <p className="b-note">{list.length} 家・資料與照片僅為示意，就醫前請先電話確認</p>
-        <Button className="b-btn-red b05-ride" onClick={() => { log('ride_to_hospital', { from: 'B05', hospital: NEAREST }); nav(`/b/09/${NEAREST}`) }}>
-          一鍵叫車前往最近的醫院
+        <Button className="b-btn-red b05-nav" disabled={!nearest}
+          onClick={() => { if (!nearest) return; log('nav_to_hospital', { from: 'B05', hospital: nearest.id }); nav(`/b/09/${nearest.id}`) }}>
+          一鍵導航前往最近的醫院
         </Button>
       </div>
     </Screen>

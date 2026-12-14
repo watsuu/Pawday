@@ -85,8 +85,11 @@ export const HOSPITALS: Hospital[] = [
   },
 ]
 
-/** B05「一鍵叫車前往最近的醫院」= 距離最近的安心 */
-export const NEAREST: HospitalId = 'anxin'
+/** 距離(km)數值,用來找最近的醫院 */
+const km = (h: Hospital) => parseFloat(h.distance)
+/** B05「一鍵導航前往最近的醫院」= 符合篩選、距離最近的醫院 */
+export const nearestOf = (list: Hospital[]): Hospital | undefined =>
+  list.reduce<Hospital | undefined>((best, h) => (!best || km(h) < km(best) ? h : best), undefined)
 
 export const hospitalOf = (id: string | undefined): Hospital => HOSPITALS.find((h) => h.id === id) ?? HOSPITALS[0]
 export const fullName = (h: Hospital) => `${h.name}（示意）`

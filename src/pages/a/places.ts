@@ -23,6 +23,10 @@ import tripGuting from '../../assets/a/trip-guting.jpg'
 import memDaan from '../../assets/a/memory-daan.jpg'
 import memHuashan from '../../assets/a/memory-huashan.jpg'
 import memGuting from '../../assets/a/memory-guting.jpg'
+import catHero from '../../assets/a/cat-hero.jpg'
+import cat1 from '../../assets/a/cat-1.jpg'
+import cat2 from '../../assets/a/cat-2.jpg'
+import cat3 from '../../assets/a/cat-3.jpg'
 
 /* ================= 地圖 ================= */
 
@@ -187,6 +191,17 @@ export function pointAlong(route: MapPoint[], t: number): MapPoint {
 /** n 個停靠點沿路線平均分佈 */
 export const stopsAlong = (route: MapPoint[], n: number) => Array.from({ length: n }, (_, i) => pointAlong(route, (i + 1) / (n + 1)))
 
+/** 折線往一側平移 d(地圖座標),A08 步行版的綠色虛線人行步道 */
+export function offsetPolyline(route: MapPoint[], d: number): MapPoint[] {
+  const n = route.length
+  return route.map((p, i) => {
+    const a = route[Math.max(0, i - 1)], b = route[Math.min(n - 1, i + 1)]
+    const dx = b.x - a.x, dy = b.y - a.y
+    const len = Math.hypot(dx, dy) || 1
+    return { x: p.x - (dy / len) * d, y: p.y + (dx / len) * d }
+  })
+}
+
 /* ================= A05 非行程景點(seed 的店家等)================= */
 
 export interface PlaceView {
@@ -212,7 +227,53 @@ export const SHOP_COPY: Record<string, { hours: string; tags: string[] }> = {
   wangwang: { hours: '11:00–20:00（週一公休）', tags: ['大型犬可', '室內可', '免簽繩區', '提供水碗'] },
 }
 
+/** ⑩ A05 依 A04 所選分類(2115:11272;公園綠地 = 大安森林公園) */
+const catPhotos = (a: string, b: string, c: string) => [{ src: cat1, caption: a }, { src: cat2, caption: b }, { src: cat3, caption: c }]
+export const CATEGORY_PLACES: Record<string, PlaceView> = {
+  hospital: {
+    id: 'hospital', name: '汪喵動物醫院', address: '台北市大安區和平東路二段 76 號・1.2 km', facilities: '門診・急診・住院・犬貓分區候診',
+    bookLabel: '預約附近店家', hours: '營業時間：週一至週六 09:00–21:00（急診 24 小時）',
+    parking: '附近路邊停車格，步行約 2 分鐘', bring: '寵物手冊、疫苗紀錄、提籠或牽繩',
+    tags: ['可預約門診', '24 小時急診', '犬貓分區', '請準備提籠'], tagNote: '建議先預約門診；急診請先來電確認收治狀況。',
+    hero: catHero, photos: catPhotos('候診區', '診間', '藥局櫃台'), rating: 4.6,
+    reviews: ['醫生很有耐心，候診區貓狗分開，狗狗比較不緊張。', '晚上也能收急診，先打電話確認很安心。'],
+  },
+  restaurant: {
+    id: 'restaurant', name: '毛孩食光咖啡', address: '台北市大安區忠孝東路四段 216 巷 8 號・0.9 km', facilities: '戶外座位・寵物餐點・提供水碗・可入內用餐',
+    bookLabel: '預約附近店家', hours: '營業時間：週二至週日 10:00–20:00（週一公休）',
+    parking: '無專用車位，附近有收費停車場', bring: '牽繩、坐墊、備用水碗',
+    tags: ['可入內用餐', '戶外座位', '有寵物餐', '需全程牽繩'], tagNote: '假日尖峰建議先訂位；大型犬請先來電確認座位。',
+    hero: catHero, photos: catPhotos('戶外座位', '寵物餐', '店內一角'), rating: 4.4,
+    reviews: ['店員很喜歡狗，會主動送水碗。', '假日一定要先訂位，不然要等很久。'],
+  },
+  shop: {
+    id: 'shop', name: '毛孩小舖', address: '台北市大安區永康街 31 巷 5 號・1.6 km', facilities: '飼料・零食・外出用品・美容洗澡',
+    bookLabel: '預約附近店家', hours: '營業時間：每日 11:00–21:00',
+    parking: '附近公有停車場，步行約 5 分鐘', bring: '寵物手冊、牽繩（可現場試用商品）',
+    tags: ['可帶寵物入內', '試吃試用', '美容服務', '外出用品齊全'], tagNote: '可帶毛孩試穿胸背帶與外出用品；美容請提前預約。',
+    hero: catHero, photos: catPhotos('商品區', '試吃區', '美容區'), rating: 4.3,
+    reviews: ['可以讓狗狗試穿，尺寸挑得很準。', '美容要預約，假日常常滿檔。'],
+  },
+  trail: {
+    id: 'trail', name: '碧湖環湖步道', address: '台北市內湖區成功路五段（碧湖公園周邊）・5.8 km', facilities: '環湖步道・遮蔭路段・涼亭休憩・需全程牽繩',
+    bookLabel: '預約附近店家', hours: '營業時間：全天開放（日落後建議攜帶照明）',
+    parking: '公園周邊路邊停車，假日較難找', bring: '牽繩、飲水瓶、拾便袋、驅蟲用品',
+    tags: ['環湖步道', '需全程牽繩', '有遮蔭', '傍晚較涼'], tagNote: '繞行一圈約 1.5 小時；夏季請避開正午高溫時段。',
+    hero: catHero, photos: catPhotos('湖畔步道', '遮蔭路段', '休息涼亭'), rating: 4.5,
+    reviews: ['傍晚來走最舒服，風景很好。', '路面平坦，小型犬也走得輕鬆。'],
+  },
+  indoor: {
+    id: 'indoor', name: '寵物生活展覽館', address: '台北市南港區經貿二路 1 號・8.4 km', facilities: '室內展區・冷氣空調・推車可入・雨天好去處',
+    bookLabel: '預約附近店家', hours: '營業時間：週二至週日 10:00–18:00',
+    parking: '館內地下停車場，步行約 3 分鐘', bring: '推車或提籠、尿墊、疫苗證明',
+    tags: ['室內冷氣', '需推車或提籠', '需疫苗證明', '雨天可去'], tagNote: '小型犬需使用推車或提籠；入場前請出示疫苗證明。',
+    hero: catHero, photos: catPhotos('展區入口', '休息區', '互動展區'), rating: 4.1,
+    reviews: ['下雨天也能帶狗狗逛，冷氣很舒服。', '入場要看疫苗證明，記得先準備。'],
+  },
+}
+
 export function placeView(id?: string): PlaceView {
+  if (id && CATEGORY_PLACES[id]) return CATEGORY_PLACES[id]
   const tp = tripPlaceById(id)
   if (tp) return { ...tp, tripPlace: tp }
   const p: Place = PLACES.find((x) => x.id === id) ?? PLACES[0]
@@ -226,7 +287,7 @@ export function placeView(id?: string): PlaceView {
   }
 }
 
-/* ================= A03 分享行程卡 ================= */
+/* ================= A03 其他飼主的行程卡 ================= */
 
 export const SHARED_CARDS = [
   { id: 's1', place: 'daan' as TripPlaceId, title: '大安森林公園晨間散步', meta: '1.4 km・約 2 小時', thumb: tripDaan, stops: ['毛孩寵物友善咖啡', '汪汪森林寵物餐廳'] },

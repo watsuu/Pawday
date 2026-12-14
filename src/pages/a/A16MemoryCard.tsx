@@ -1,9 +1,9 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
-import { Button } from '../../components/Buttons'
 import { useApp } from '../../store/AppData'
 import type { Memory } from '../../store/types'
 import { ATag, starText, weekdayOf } from './ui'
+import { log } from '../../research/logger'
 import { MEMORY_COPY, memoryPhotoFor, memoryShortTitle } from './places'
 
 /** Figma 示範的大安回憶(seed 沒有,display-only) */
@@ -14,7 +14,8 @@ const DEMO_DAAN: Memory = {
 
 /** 套用 Figma 文案(只對示範資料;使用者自己存的回憶照原樣顯示) */
 function view(m: Memory) {
-  const c = MEMORY_COPY[m.id]
+  // seed 的 m3(11/29 大安)套用 Figma 520:6780 的大安文案
+  const c = MEMORY_COPY[m.id] ?? (m.id === 'm3' ? MEMORY_COPY['demo-daan'] : undefined)
   return {
     ...m,
     mood: c?.mood ?? m.mood,
@@ -27,7 +28,7 @@ function view(m: Memory) {
   }
 }
 
-/** A16 回憶紀錄卡片 (520:6780;華山 2004:22143、河濱 2004:22182) */
+/** A16 回憶卡完成 (520:6780;華山 2004:22143、河濱 2004:22182) */
 export default function A16MemoryCard() {
   const nav = useNavigate()
   const { id } = useParams()
@@ -39,12 +40,7 @@ export default function A16MemoryCard() {
   const others = all.filter((x) => x.id !== found?.id).slice(0, 2).map(view)
 
   return (
-    <Screen title="回憶紀錄" close="/a/01" footerRow footer={
-      <>
-        <Button variant="outline" icon="share" onClick={() => nav('/a/10')}>分享回憶</Button>
-        <Button icon="photo" onClick={() => nav('/a/13')}>編輯回憶</Button>
-      </>
-    }>
+    <Screen title="回憶卡完成" backFallback="/a/21" close="/a/01">
       {!m ? <p className="text-body text-secondary center">還沒有回憶紀錄</p> : (
         <div className="a-card a-memory">
           <div className="a-memory__photo" role="img" aria-label="回憶照片" style={{ backgroundImage: `url(${m.photo})` }} />
@@ -67,7 +63,7 @@ export default function A16MemoryCard() {
           <h2 className="a-h14">其他回憶</h2>
           <div className="row" style={{ gap: 12 }}>
             {others.map((o) => (
-              <button key={o.id} type="button" className="a-mini" onClick={() => nav(`/a/16/${o.id}`)}>
+              <button key={o.id} type="button" className="a-mini" onClick={() => { log('memory_opened', { from: 'other_memories' }); nav(`/a/16/${o.id}`, { replace: true }) }}>
                 <span className="a-mini__thumb" style={{ backgroundImage: `url(${o.photo})` }} />
                 <span className="stack" style={{ gap: 2, minWidth: 0 }}>
                   <span className="a-mini__date">{Number(o.date.slice(5, 7))}/{Number(o.date.slice(8))}</span>

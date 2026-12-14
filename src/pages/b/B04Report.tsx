@@ -83,14 +83,15 @@ function PhotoSlots({ photos, onChange }: { photos: string[]; onChange: (p: stri
   )
 }
 
-/** B04 寵物狀況回報記錄 (52:1374) — ① 送出記錄 → B06;✕ → A01 */
+/** B04 寵物狀況回報記錄 (52:1374) — ① 送出記錄(深藍大按鈕,按下更深)→ B06;✕ → A01 */
 export default function B04Report() {
   const nav = useNavigate()
   const { data, update, showToast } = useApp()
+  /** 最近 3 趟(行程 + 回憶,依日期新到舊),其餘可自行輸入 */
   const tripOptions = [...new Set([
-    ...data.trips.filter((t) => t.date).map((t) => `${mmdd(t.date)} ${t.title}`),
-    ...data.memories.map((m) => `${mmdd(m.date)} ${m.tripTitle}`),
-  ])]
+    ...data.trips.filter((t) => t.date).map((t) => ({ date: t.date, title: t.title })),
+    ...data.memories.map((m) => ({ date: m.date, title: m.tripTitle })),
+  ].sort((a, b) => b.date.localeCompare(a.date)).map((t) => `${mmdd(t.date)} ${t.title}`))].slice(0, 3)
   const [trip, setTrip] = useState('')
   const [checks, setChecks] = useState(() => Array.from({ length: 4 }, () => ({ label: '', checked: false })))
   const [text, setText] = useState('')
@@ -106,7 +107,7 @@ export default function B04Report() {
   }
 
   return (
-    <Screen title="寵物狀況回報記錄" tab="help" close footer={<Button onClick={save}>送出記錄</Button>}>
+    <Screen title="寵物狀況回報記錄" tab="help" close footer={<Button variant="dark" onClick={save}>送出記錄</Button>}>
       <div className="b-body b04-body">
         <TripPicker value={trip} options={tripOptions} onChange={setTrip} />
 

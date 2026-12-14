@@ -12,6 +12,7 @@ import {
   type SpecialSub, type UiSpecies,
 } from './places'
 import { log } from '../../research/logger'
+import './new.css'
 
 /** A02 寵物資料設定 (205:1963 v3)— 物種決定品種、體型說明與出遊提醒 */
 export default function A02PetProfile() {
@@ -86,9 +87,11 @@ export default function A02PetProfile() {
           ) : (
             <span className="a-note">下方品種、體型與出遊提醒會依物種調整</span>
           )}
-          <ADropdown value={pet.breed} options={info?.breeds ?? []} placeholder="品種（點選選擇）▼"
-            display={(b) => `品種：${b}`} variant="outline" style={{ width: '100%' }}
-            onChange={(breed) => { log('breed_selected', { species: infoKey, index: info?.breeds.indexOf(breed) ?? -1 }); set({ breed }) }} />
+          <div className="n-breed">
+            <ADropdown value={pet.breed} options={info?.breeds ?? []} placeholder="品種（點選選擇）"
+              display={(b) => `品種：${b}`} variant="outline" style={{ width: '100%' }}
+              onChange={(breed) => { log('breed_selected', { species: infoKey, index: info?.breeds.indexOf(breed) ?? -1 }); set({ breed }) }} />
+          </div>
         </section>
 
         <section className="stack" style={{ gap: 8 }}>

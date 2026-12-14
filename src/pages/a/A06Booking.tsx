@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
 import { TODAY } from '../../components/Pickers'
 import { useApp } from '../../store/AppData'
 import { PLACES } from '../../store/seed'
 import { ACalendar, AChip, ATag, ATextArea } from './ui'
-import { BOOKING, SHOP_COPY } from './places'
+import { BOOKING, SHOP_COPY, placeOfTrip } from './places'
 import { log } from '../../research/logger'
 
 export interface BookingDraft { placeId: string; date: string; time: string; people: number; pets: number; note: string }
@@ -20,7 +20,10 @@ export default function A06Booking() {
   const copy = SHOP_COPY[place.id]
   // 預設日期 = 這次行程(或下一個即將出發的行程)的日期
   const tripDate = activeTrip.date || data.trips.find((t) => t.status === 'upcoming')?.date || ''
-  const [draft, setDraft] = useState<BookingDraft>({
+  // A14「返回修改」回到這頁時保留剛才填的內容(存在這筆歷史紀錄的 state)
+  const loc = useLocation()
+  const kept = (loc.state as { draft?: BookingDraft } | null)?.draft
+  const [draft, setDraft] = useState<BookingDraft>(kept ?? {
     placeId: place.id, date: tripDate >= TODAY ? tripDate : TODAY, time: '12:00', people: 2, pets: 1, note: '',
   })
   const set = (patch: Partial<BookingDraft>) => setDraft((d) => ({ ...d, ...patch }))
@@ -35,11 +38,12 @@ export default function A06Booking() {
       return
     }
     log('booking_submitted', { date: draft.date, slot: draft.time, people: draft.people, pets: draft.pets, hasNote: !!draft.note.trim(), noteLength: draft.note.length })
+    nav(loc.pathname, { replace: true, state: { draft } })
     nav('/a/14', { state: draft })
   }
 
   return (
-    <Screen title="預約店家" back close="/a/05/daan">
+    <Screen title="預約店家" back backFallback={`/a/05/${placeOfTrip(activeTrip.end).id}`} close={`/a/05/${placeOfTrip(activeTrip.end).id}`}>
       <div className="stack" style={{ gap: 4 }}>
         <h2 className="a-h18">{place.name}</h2>
         <span className="text-body text-secondary">營業時間 {copy?.hours ?? place.hours}</span>
@@ -47,7 +51,7 @@ export default function A06Booking() {
       </div>
       <section className="stack">
         <h3 className="a-h">選擇日期</h3>
-        <ACalendar value={draft.date} onChange={(date) => set({ date })} />
+        <ACalendar value={draft.date} onChange={(date) => { log('booking_date_selected', { date }); set({ date }) }} />
       </section>
       <section className="stack" style={{ gap: 8 }}>
         <div className="row row--between">
@@ -56,7 +60,7 @@ export default function A06Booking() {
         </div>
         <div className="a-slots">
           {BOOKING.slots.map((s) => (
-            <button key={s} type="button" className="a-slot" aria-pressed={draft.time === s} onClick={() => set({ time: s })}>{s}</button>
+            <button key={s} type="button" className="a-slot" aria-pressed={draft.time === s} onClick={() => { log('booking_slot_selected', { slot: s }); set({ time: s }) }}>{s}</button>
           ))}
         </div>
       </section>

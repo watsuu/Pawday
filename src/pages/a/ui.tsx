@@ -8,8 +8,9 @@ import { Icon, type IconName } from '../../components/Icon'
 import { TODAY, toISO } from '../../components/Pickers'
 import { StreetMap, type StreetMapPin } from '../../components/StreetMap'
 import wideMap from '../../assets/a/map-wide.jpg'
-import { pointAlong, stopsAlong, type TripPlace } from './places'
+import { offsetPolyline, pointAlong, stopsAlong, type TripPlace } from './places'
 import './a.css'
+import './plan.css'
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六']
 /** 「11 月 29 日（日）」(Figma 用全形括號) */
@@ -167,31 +168,46 @@ export function useFilePicker(onFiles: (urls: string[]) => void, multiple = fals
 
 const WIDE_ZOOM = 520 / 850
 
+/** A08 停靠點標記(依路線順序編號;標籤超出地圖右緣時改放左側) */
+export interface StopMark { fraction: number; name: string }
+
 /**
  * 行程地圖:依景點資料畫出真實街道地圖、路線與釘子。
- * destination = A07(★ 目的地 + 我);route = A08/A09/A10/A23(起・停靠點・終);nav = A12(我 + 終)。
+ * destination = A07(★ 目的地 + 我);route = A08/A23(起・停靠點・終);nav = A12(我 + 終)。
  * 華山/古亭用寬範圍圖(800 m),以 StreetMap children 疊在 850 圖層上。
+ * stopMarks:A08 已加入的停靠點(黃底深藍框數字 + 白底黃框標籤);walkway:步行時的綠色虛線人行步道。
  */
-export function TripMap({ place, height, variant, stops = 0, badge, legend = true, startLabel = '家', onClick, className, style }: {
-  place: TripPlace; height: number; variant: 'destination' | 'route' | 'nav'; stops?: number; badge?: ReactNode
-  legend?: boolean; startLabel?: string; onClick?: () => void; className?: string; style?: CSSProperties
+export function TripMap({ place, height, variant, stops = 0, stopMarks, walkway = false, badge, legend = true, startLabel = '家', onClick, className = '', style, width = 358 }: {
+  place: TripPlace; height: number; variant: 'destination' | 'route' | 'nav'; stops?: number; stopMarks?: StopMark[]; walkway?: boolean
+  badge?: ReactNode; legend?: boolean; startLabel?: string; onClick?: () => void; className?: string; style?: CSSProperties; width?: number
 }) {
   const m = place.map
   const me = pointAlong(m.route, 1 - place.nav.remain / place.km)
+  const center = variant === 'nav' && !m.wide ? { x: (me.x + m.end.x) / 2 + 30, y: (me.y + m.end.y) / 2 } : m.center
+  const zoom = m.wide ? WIDE_ZOOM : 1
+  const marks: StreetMapPin[] = [...(stopMarks ?? [])].sort((a, b) => a.fraction - b.fraction).map((s, i) => {
+    const p = pointAlong(m.route, s.fraction)
+    const sx = (p.x - center.x) * zoom + width / 2
+    const labelW = s.name.length * 11 + 24
+    const flip = sx + 12 + 4 + labelW > width - 8
+    return { ...p, text: String(i + 1), label: s.name, tone: flip ? 'dark' as const : 'accent' as const, size: 24 }
+  })
   const pins: StreetMapPin[] =
     variant === 'destination' ? [
       { ...m.start, text: '我', tone: 'white', label: '目前位置' },
       { ...m.end, text: '★', tone: 'primary', label: place.name },
     ] : variant === 'nav' ? [
       { ...me, text: '我', tone: 'primary' },
+      ...marks,
       { ...m.end, text: '終', tone: 'primary', label: place.name },
     ] : [
       { ...m.start, text: '起', tone: 'white', label: startLabel },
-      ...stopsAlong(m.route, stops).map((p, i) => ({ ...p, text: String(i + 1), tone: 'white' as const, size: 22 })),
+      ...stopsAlong(m.route, stopMarks ? 0 : stops).map((p, i) => ({ ...p, text: String(i + 1), tone: 'white' as const, size: 22 })),
+      ...marks,
       { ...m.end, text: '終', tone: 'primary', label: place.name },
     ]
-  const center = variant === 'nav' && !m.wide ? { x: (me.x + m.end.x) / 2 + 30, y: (me.y + m.end.y) / 2 } : m.center
   const showRoute = variant !== 'destination'
+  const walk = walkway && showRoute ? offsetPolyline(m.route, 7 / zoom) : null
   const map = (
     <StreetMap
       key={place.id}
@@ -202,22 +218,23 @@ export function TripMap({ place, height, variant, stops = 0, badge, legend = tru
       legend={legend}
       scale={!m.wide}
       initialCenter={center}
-      initialZoom={m.wide ? WIDE_ZOOM : 1}
-      minZoom={m.wide ? WIDE_ZOOM : 1}
-      maxZoom={m.wide ? WIDE_ZOOM * 2 : 2}
+      initialZoom={zoom}
+      minZoom={zoom}
+      maxZoom={zoom * 2}
       onClick={onClick}
-      className={className}
+      className={`a-stopmap ${className}`}
       style={style}
     >
-      {m.wide && (
-        <>
-          <img src={wideMap} alt="" className="a-wide-map" draggable={false} />
-          {showRoute && (
-            <svg className="street-map__route" viewBox="0 0 850 850" width={850} height={850} aria-hidden>
-              <polyline points={m.route.map((p) => `${p.x},${p.y}`).join(' ')} vectorEffect="non-scaling-stroke" />
-            </svg>
-          )}
-        </>
+      {m.wide && <img src={wideMap} alt="" className="a-wide-map" draggable={false} />}
+      {m.wide && showRoute && (
+        <svg className="street-map__route" viewBox="0 0 850 850" width={850} height={850} aria-hidden>
+          <polyline points={m.route.map((p) => `${p.x},${p.y}`).join(' ')} vectorEffect="non-scaling-stroke" />
+        </svg>
+      )}
+      {walk && (
+        <svg className="street-map__route a-walkpath" viewBox="0 0 850 850" width={850} height={850} aria-hidden>
+          <polyline points={walk.map((p) => `${p.x},${p.y}`).join(' ')} vectorEffect="non-scaling-stroke" />
+        </svg>
       )}
     </StreetMap>
   )

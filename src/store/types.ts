@@ -1,6 +1,6 @@
 export type Species = '狗' | '貓' | '兔' | '其他'
 export type PetSize = '小型' | '中型' | '大型'
-export type Transport = '寵物計程車' | '自行開車' | '大眾運輸' | '步行'
+export type Transport = '自行開車' | '大眾運輸' | '步行'
 export type Payment = '信用卡' | 'LINE Pay' | 'Apple Pay' | '合作叫車 App 第三方金流'
 
 export interface Pet {

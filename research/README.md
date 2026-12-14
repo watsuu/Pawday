@@ -59,6 +59,11 @@
 - **Clarity = 為什麼**:依受測者編號找錄影,看猶豫、來回、怒點擊、死點擊;把關鍵片段存成片段當證據。
 - **對時間**:Sheet 的「客戶端時間」是受測者裝置的本地時間,可和 Clarity 錄影時間軸對照。
 
+## 本機紀錄與受測路線
+
+- 帶 `?pid=` 時,事件除了送到 Sheet,也存一份在瀏覽器;到 `#/screens` 按「匯出事件 JSON」下載(欄位:timestamp、screen、component、action 及完整欄位)。
+- 受測路線:網址加 `?route=daan|huashan|guting`(預設華山草原,超過 2 km 才會出現停靠點建議),例:`https://pawday-brown.vercel.app/?pid=P01&route=huashan`。`#/screens` 也有切換連結。
+
 ## Sheet 欄位
 
 | 欄位 | 說明 |
@@ -101,23 +106,19 @@
 | 1C 預約店家 | A06 / A14 | `booking_submitted` / `booking_blocked`、`booking_confirmed`、`booking_edit` | 預約是否完成、缺哪個欄位 |
 | 1D 規劃路線 | A07 | `destination_set`、`route_plan_started` | |
 | | A08 | `transport_selected`、`trip_start_set`、`trip_end_set`、`trip_saved`、`trip_depart_clicked` | 是否儲存行程 |
-| | A09 | `stop_toggled`、`stops_confirmed` | 是否加入停靠點 |
+| | A08 | `transport_selected`、`stop_added`、`stop_removed`、`trip_saved`、`next_to_prep`、`trip_end_open` | 交通方式、是否加入停靠點(超過 2 km 才有建議) |
 | | A08 → A23 | `walkway_info_opened` | 是否查看人行步道資訊 |
-| 1E 分享與行前 | A10 | `share_channel_selected`、`share_public_toggled`、`trip_shared` | 分享方式、是否公開 |
+| | A03 | `search_submitted`、`search_suggestion_clicked`、`search_no_result_explore` | 是否用搜尋找到目的地 |
+| 2B 尋求協助 | B02-4 | `calm_card_viewed` | 安撫小卡看到第幾張 |
 | | A11 | `checklist_toggled`、`checklist_item_added`、`prep_done` | 勾了幾項 |
 | | A12 | `navigation_started`、`alert_shown`(`trigger`: timer = 開始導航 8 秒後自動 / map_click;`inline`: 在 A12 上彈出)、`alert_dismissed`、`alert_suppressed`(設定關閉通知)、`arrived_clicked`、`nav_help_clicked` | 進入行程中情境 |
-| 2A 異常通知 | B01(A12 上的彈窗) | `shelter_search`、`rest_overlay_opened`、`alert_option`、`alert_closed` | 選了哪個選項 |
+| 2A 異常通知 | B01(A12 上的彈窗,只跳一次) | `alert_shown`、`shelter_input`(只記長度)、`rest_overlay_opened`、`alert_help_clicked`、`alert_alt_route_clicked`、`alert_closed` | 選了哪個選項 |
 | | A18 | `alt_route_selected`(hospital / rain_ride / go_home / keep_route) | 選了哪條替代路線 |
 | 2B 尋求協助 | B02 / B02-1~3 | `problem_category_selected`、`problem_selected`、`sos_clicked` | 是否找到正確問題分類(兩層) |
 | | B03 | `guide_understood`、`guide_to_report`、`guide_still_need_help` | 看完指引的下一步 |
 | | B04 | `report_trip_selected`、`report_check_toggled`、`report_photo_added`、`report_photo_reset`、`report_submitted` | 記錄的填寫量 |
-| 2C 緊急求救 | B05 / B08 / B07 | `hospital_filter`(物種、結果數)、`hospital_selected`、`call_started`、`call_control`、`call_ended`、`ride_to_hospital` | 先打電話或直接叫車 |
-| | B09 / B10 / B11 | `ride_to_hospital_confirmed`、`hospital_arrived`、`medical_record_saved`(只記長度)、`medical_record_to_report` | 是否完成就醫流程 |
+| 2C 緊急求救 | B05 / B08 / B07 | `hospital_filter`(物種、結果數)、`hospital_selected`、`call_started`、`call_control`、`call_ended`、`nav_to_hospital` | 先打電話或直接導航 |
+| | B09 / B10 / B11 | `nav_to_hospital_confirmed`、`hospital_nav_started`、`hospital_arrived`、`medical_record_saved`(只記長度)、`medical_record_to_report` | 是否完成就醫流程 |
 | 2D 後續行程 | B06 | `next_plan_option` | 選擇及原因(搭配訪談) |
-| 2E 叫車設定 | C01–C04 | `ride_purpose`、`ride_locations_set`、`ride_pet_size`、`ride_pet_count`、`ride_option_toggled`、`ride_rule_toggled`、`ride_mode`、`car_selected` | 設定了哪些條件、選哪種車 |
-| 2F 預約與付款 | C05 / C06 / C12 | `reserve_date_set`、`reserve_time_set`、`reserve_return_toggled`、`reserve_confirmed`、`payment_selected`、`ride_confirmed`(`reserve` 區分立即 / 預約)、`reserve_slot_confirmed`、`reserve_slot_needed`、`reservation_cancelled`、`order_home` | 是否完成叫車;確認前停留時間 |
-| 2G 等待與上車 | C07 / C11 / C08 | `waiting_item_opened`、`ride_cancel_opened` / `ride_cancelled`、`driver_arrived_clicked`、`comfort_card_viewed`、`comfort_done`、`boarding_check_toggled`、`boarding_confirmed` / `boarding_blocked` | 安撫小卡看到第幾張;檢查清單勾了幾項 |
-| 2H 乘車與評價 | C09 / C10 | `ride_help`、`ride_arrived`、`rating_set`、`rating_submitted` | 是否找到求助入口、評分 |
-| 2E / 2H(景點叫車) | R1 / R2 | `trip_ride_confirmed`、`trip_ride_arrived` | 華山 / 古亭行程的叫車 |
-| 其他(回憶) | A13 / A16 / A19–A22 | `memory_saved`、`memory_tag_custom_added`、`photo_wall_link_clicked`、`post_created`(只記長度 / 張數)、`post_liked`、`memory_opened`、`year_review_opened` | 回憶與分享功能使用 |
+| 其他(回憶) | A12-1 / A13 / A16 / A21 / A22 | `arrival_viewed`、`activity_record_clicked`、`memory_tag_toggled`、`memory_tag_custom_added`、`memory_rating_set`、`memory_photo_added`、`memory_saved`、`memories_opened`、`memory_opened`、`year_review_opened` | 回憶功能使用 |
 | 其他(設定) | A17 | `settings_toggle` | 是否關閉行程中異常通知 |

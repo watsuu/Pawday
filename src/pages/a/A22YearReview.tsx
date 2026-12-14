@@ -5,7 +5,7 @@ import { Button } from '../../components/Buttons'
 import { StreetMap, type StreetMapPin } from '../../components/StreetMap'
 import { useApp } from '../../store/AppData'
 import { log } from '../../research/logger'
-import { memoryThumb } from './posts'
+import { memoryThumb } from './memories'
 import './new.css'
 
 /** 每月出遊次數(Figma 長條圖 / 每月出遊趨勢 2004:22394,示意資料);最後一個月為深色 */
@@ -42,7 +42,7 @@ export default function A22YearReview() {
   useEffect(() => { log('year_review_opened') }, [])
 
   return (
-    <Screen title="年度外出回顧" tab="home" close>
+    <Screen title="年度外出回顧" tab="settings" backFallback="/a/21" close="/a/21">
       <div className="n-year">
         <h2 className="n-year__title">2026 年和{data.pet.name || '毛孩'}的足跡</h2>
         <p className="n-year__sub">1–11 月・以下為示意資料</p>
@@ -85,7 +85,7 @@ export default function A22YearReview() {
             <h2 className="n-h n-photos-h">照片回憶</h2>
             <div className="n-photos">
               {photos.map((m) => (
-                <button key={m.id} type="button" className="n-photo" onClick={() => { log('memory_opened', { id: m.id }); nav(`/a/16/${m.id}`) }}>
+                <button key={m.id} type="button" className="n-photo" onClick={() => { log('memory_opened', { id: m.id, from: 'year_review' }); nav(`/a/16/${m.id}`) }}>
                   <img src={memoryThumb(m)} alt={m.tripTitle} />
                   <span>{Number(m.date.slice(5, 7))}/{Number(m.date.slice(8))} {m.tripTitle.slice(0, 2)}</span>
                 </button>

@@ -28,7 +28,7 @@
 .b-panel--gap8 { gap: 8px; }
 .b-panel__label { color: var(--text-secondary); }
 
-/* 深紅大按鈕(按鈕 / 情況緊急、找動物醫院、叫車)與深紅框線按鈕(撥打、先打電話確認) */
+/* 深紅大按鈕(按鈕 / 情況緊急、找動物醫院、導航)與深紅框線按鈕(撥打、先打電話確認) */
 .btn.b-btn-red { background: var(--b-red); border-color: var(--b-red); color: var(--white); }
 .btn.b-btn-red:active:not(:disabled) { background: var(--b-red-pressed); border-color: var(--b-red-pressed); }
 .btn.b-btn-red-outline { background: var(--white); border-color: var(--b-red); color: var(--b-red); }
@@ -122,11 +122,25 @@ button.b-tag:active { background: var(--primary-subtle); }
 /* A12 跳出的 B01 視窗:沿用 B01 卡片,外框交給 overlay */
 .a12-alert .b01-sheet { margin: 0; border: 0; border-radius: 0; }
 
-/* ---------- B02 協助(第一層:問題分類 52:1197) ---------- */
+/* ---------- B02 協助(第一層:問題分類 52:1197):分類由輕到重,最下方深紅「緊急就醫」 ---------- */
 .b02-body { padding-top: 1px; }
+.b02-heading { font: 700 16px/23px var(--font-family); }
+.b02-cats { margin: 9px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.b02-cats > li { display: flex; }
+.b02-cat {
+  position: relative; width: 100%; height: 88px; padding: 0; border: 0; border-radius: var(--radius-md);
+  background: var(--b-gray); color: var(--text-primary); text-align: left;
+}
+.b02-cat:active { background: color-mix(in srgb, var(--primary) 60%, var(--b-gray)); }
+.b02-cat > * { position: absolute; }
+.b02-cat__icon { left: 16px; top: 30px; }
+.b02-cat__title { left: 60px; top: 22px; font: 500 16px/normal var(--font-family); }
+.b02-cat__sub { left: 60px; top: 48px; font: 400 13px/normal var(--font-family); color: var(--text-secondary); }
+.b02-cat__chevron { right: 20px; top: 31px; font: 400 22px/normal var(--font-family); color: var(--text-secondary); }
+.b02-hint { margin-top: 14px; text-align: center; font: 400 12px/normal var(--font-family); color: var(--text-secondary); }
 .b02-sos {
-  position: relative; width: 100%; height: 112px; flex-shrink: 0; padding: 0; border: 0; border-radius: var(--radius-md);
-  background: var(--b-red); color: var(--white); text-align: left;
+  position: relative; width: 100%; height: 132px; flex-shrink: 0; margin: auto 0 -13px; padding: 0; border: 0;
+  border-radius: var(--radius-md); background: var(--b-red); color: var(--white); text-align: left;
 }
 .b02-sos:active { background: var(--b-red-pressed); }
 .b02-sos > * { position: absolute; }
@@ -137,19 +151,33 @@ button.b-tag:active { background: var(--primary-subtle); }
   left: 16px; right: 16px; top: 74px; height: 30px; border-radius: 15px; background: var(--white);
   display: flex; align-items: center; justify-content: center; font: 700 14px/normal var(--font-family); color: var(--b-red);
 }
-.b02-heading { margin-top: 20px; font: 700 16px/23px var(--font-family); }
-.b02-cats { margin: 9px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
-.b02-cat {
-  position: relative; width: 100%; height: 80px; padding: 0; border: 0; border-radius: var(--radius-md);
-  background: var(--b-gray); color: var(--text-primary); text-align: left;
+
+/* ---------- B02-4 寵物安撫(4081:13766):安撫小卡可左右滑 + 頁碼點 ---------- */
+.screen-body:has(> .b024-body) { padding-bottom: 0; }
+.b024-body { padding-top: 1px; }
+.b024-lead { font: 400 14px/normal var(--font-family); color: var(--text-secondary); }
+.b024-cards {
+  margin: 14px calc(-1 * var(--spacing-16)) 0; padding: 0 var(--spacing-16);
+  display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
 }
-.b02-cat:active { background: color-mix(in srgb, var(--primary) 60%, var(--b-gray)); }
-.b02-cat > * { position: absolute; }
-.b02-cat__icon { left: 16px; top: 26px; }
-.b02-cat__title { left: 60px; top: 18px; font: 500 16px/normal var(--font-family); }
-.b02-cat__sub { left: 60px; top: 46px; font: 400 13px/normal var(--font-family); color: var(--text-secondary); }
-.b02-cat__chevron { right: 20px; top: 25px; font: 400 22px/normal var(--font-family); color: var(--text-secondary); }
-.b02-hint { margin-top: 20px; text-align: center; font: 400 12px/normal var(--font-family); color: var(--text-secondary); }
+.b024-cards::-webkit-scrollbar { display: none; }
+.b024-card {
+  width: 320px; height: 470px; flex-shrink: 0; scroll-snap-align: start; scroll-margin-left: var(--spacing-16);
+  padding: 20px; border-radius: var(--radius-lg); background: var(--primary-subtle);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
+}
+.b024-card:last-child { margin-right: 16px; }
+.b024-card__art { width: 280px; height: 210px; flex-shrink: 0; border-radius: var(--radius-md); object-fit: cover; }
+.b024-card__step {
+  padding: 3px 10px; border-radius: 10px; background: var(--text-primary); color: var(--primary);
+  font: 500 11px/normal var(--font-family); white-space: nowrap;
+}
+.b024-card__title { font: 700 20px/normal var(--font-family); }
+.b024-card__body { font: 400 14px/normal var(--font-family); }
+.b024-dots { margin-top: 16px; display: flex; gap: 6px; justify-content: center; align-items: center; }
+.b024-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 4px; background: var(--divider); transition: width 0.2s, background 0.2s; }
+.b024-dots button.is-on { width: 18px; background: var(--primary); }
+.b024-hint { margin-top: 12px; text-align: center; font: 400 12px/normal var(--font-family); color: var(--text-secondary); }
 
 /* ---------- B02-1/2/3 第二層問題清單(2003:8173–8175) ---------- */
 .b02n-body { padding-top: 1px; }
@@ -244,7 +272,7 @@ button.b-tag:active { background: var(--primary-subtle); }
 .b05-card__animals { margin-top: 1px; max-width: 150px; font: 400 11px/15px var(--font-family); color: var(--text-secondary); }
 .b05-call { grid-column: 2; grid-row: 4; align-self: end; padding: 5px 12px; white-space: nowrap; }
 .b05-body > .b-note { margin-top: 10px; }
-.b05-ride { margin-top: 16px; }
+.b05-nav { margin-top: 16px; }
 
 /* ---------- B06 後續行程選擇 ---------- */
 .b06-card {
@@ -300,9 +328,9 @@ button.b-tag:active { background: var(--primary-subtle); }
 .b08-h--reviews { margin-top: 16px; }
 .b08-reviews { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .b08-reviews > li { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--b-cream); font: 400 12px/18px var(--font-family); }
-.b08-ride { margin-top: 16px; }
+.b08-nav { margin-top: 16px; }
 
-/* ---------- B09 叫車前往醫院確認 / B10 前往醫院中 ---------- */
+/* ---------- B09 導航前往醫院確認 / B10 前往醫院中 ---------- */
 .b09-body { padding-top: 1px; gap: 16px; }
 
 /* ---------- B11 就醫紀錄 ---------- */

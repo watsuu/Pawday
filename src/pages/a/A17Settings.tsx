@@ -30,6 +30,10 @@ export default function A17Settings() {
   const [tripAlerts, setTripAlerts] = useState(() => loadSettings().tripAlerts)
   const petDesc = [SPECIES_LABEL[pet.species] ?? '', pet.size, pet.traits.join('、')].filter(Boolean).join('・')
 
+  /** ‹ 與 ✕ 都回上一頁(直接開啟時回主頁) */
+  const close = () => ((window.history.state?.idx ?? 0) > 0 ? nav(-1) : nav('/a/01'))
+  const go = (row: string, to: string) => { log('settings_row_clicked', { row }); nav(to) }
+
   const toggle = () => {
     const on = !tripAlerts
     setTripAlerts(on)
@@ -38,11 +42,11 @@ export default function A17Settings() {
   }
 
   return (
-    <Screen title="設定" tab="settings" headerRight={
-      <button className="icon-button" aria-label="關閉" onClick={() => nav(-1)}><Icon name="close" /></button>
+    <Screen title="設定" tab="settings" backFallback="/a/01" headerRight={
+      <button className="icon-button" aria-label="關閉" onClick={close}><Icon name="close" /></button>
     }>
       <div className="n-settings">
-        <button type="button" className="n-pet-card" onClick={() => nav('/a/02')}>
+        <button type="button" className="n-pet-card" onClick={() => go('pet_card', '/a/02')}>
           <Icon name="paw" size={40} />
           <span className="n-pet-card__body">
             <span className="n-pet-card__name">{pet.name || '我的毛孩'}</span>
@@ -53,14 +57,13 @@ export default function A17Settings() {
 
         <h2 className="n-label">寵物與行程</h2>
         <div className="n-rows">
-          <Row icon="paw" title="寵物資料設定" desc="物種、性格、健康注意事項" onClick={() => nav('/a/02')} />
-          <Row icon="calendar" title="我的行程" desc="即將出發與已儲存行程" onClick={() => nav('/a/15')} />
+          <Row icon="paw" title="寵物資料設定" desc="物種、性格、健康注意事項" onClick={() => go('pet', '/a/02')} />
+          <Row icon="calendar" title="我的行程" desc="即將出發與已儲存行程" onClick={() => go('trips', '/a/15')} />
+          <Row icon="photo" title="我的出遊回憶" desc="回憶卡與年度外出回顧" onClick={() => { log('memories_opened', { from: 'settings' }); nav('/a/21') }} />
         </div>
 
         <h2 className="n-label">App 設定</h2>
         <div className="n-rows">
-          <Row icon="help" title="重新觀看新手教學" desc="4 頁・可隨時跳過" onClick={() => nav('/t/1')} />
-          <Row icon="photo" title="毛孩照片分享" desc="看看其他飼主的出遊照片" onClick={() => nav('/a/19')} />
           <div className="n-row">
             <Icon name="bell" />
             <span className="n-row__body">
@@ -69,6 +72,7 @@ export default function A17Settings() {
             </span>
             <button type="button" role="switch" aria-checked={tripAlerts} aria-labelledby="trip-alerts-label" className="n-switch" onClick={toggle} />
           </div>
+          <Row icon="help" title="重新觀看新手教學" desc="4 頁・可隨時跳過" onClick={() => go('tutorial', '/t/1')} />
         </div>
       </div>
     </Screen>

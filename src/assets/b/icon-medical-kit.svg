@@ -1,0 +1,7 @@
+<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon/medical-kit">
+<path id="Vector" d="M6.5 8.5H21.5C23.1569 8.5 24.5 9.84315 24.5 11.5V20.5C24.5 22.1569 23.1569 23.5 21.5 23.5H6.5C4.84315 23.5 3.5 22.1569 3.5 20.5V11.5C3.5 9.84315 4.84315 8.5 6.5 8.5Z" stroke-width="2" stroke="#1F2A37"/>
+<path id="Vector_2" d="M10 8.5V7C10 6.33696 10.2634 5.70107 10.7322 5.23223C11.2011 4.76339 11.837 4.5 12.5 4.5H15.5C16.163 4.5 16.7989 4.76339 17.2678 5.23223C17.7366 5.70107 18 6.33696 18 7V8.5" stroke-width="2" stroke="#1F2A37"/>
+<path id="Vector_3" d="M14 12V20M10 16H18" stroke-width="2.4" stroke-linecap="round" stroke="#1F2A37"/>
+</g>
+</svg>

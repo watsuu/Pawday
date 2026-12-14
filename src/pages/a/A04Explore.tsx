@@ -2,49 +2,39 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
 import { Button } from '../../components/Buttons'
-import { PLACES } from '../../store/seed'
+import { CATEGORY_IDS, PLACE_CATEGORIES, type PlaceCategory } from '../../data/routes'
 import './a.css'
+import './plan.css'
 import { log } from '../../research/logger'
 
-/** Figma 景點分類 495:2602 → seed 景點類別 */
-const CATEGORIES: [string, string | null][] = [
-  ['動物醫院', '動物醫院'],
-  ['公園綠地', '公園綠地'],
-  ['寵物友善餐廳', '寵物餐廳'],
-  ['寵物用品店', '寵物用品'],
-  ['戶外步道', '河濱步道'],
-  ['室內展館', null],
-]
-
-/** A04 探索景點選單 (223:1832) — 分類可多選,確認 → A05 */
+/** A04 探索景點選單 (223:1832)— 分類單選,確認 → 該分類的 A05(公園綠地 = 大安森林公園) */
 export default function A04Explore() {
   const nav = useNavigate()
-  const [sel, setSel] = useState<string[]>([])
-  const toggle = (c: string) => {
-    log('category_selected', { category: c, on: !sel.includes(c) })
-    setSel((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]))
+  const [sel, setSel] = useState<PlaceCategory | null>(null)
+  const pick = (c: PlaceCategory) => {
+    log('category_selected', { category: c, on: sel !== c })
+    setSel(sel === c ? null : c)
   }
 
   const confirm = () => {
-    const cats = CATEGORIES.filter(([c]) => sel.includes(c)).map(([, k]) => k)
-    const place = PLACES.find((p) => cats.includes(p.category)) ?? PLACES[0]
-    log('categories_confirmed', { categories: sel })
-    nav(`/a/05/${place.id}`)
+    if (!sel) { log('categories_confirm_blocked'); return }
+    log('categories_confirmed', { categories: [sel] })
+    nav(`/a/05/${CATEGORY_IDS[sel]}`)
   }
 
   return (
-    <Screen title="探索景點選單" footer={<Button onClick={confirm}>確認</Button>}>
+    <Screen title="探索景點選單" back backFallback="/a/03" close="/a/01" footer={
+      sel ? <Button onClick={confirm}>確認</Button>
+        : <button type="button" className="a-btn-disabled" aria-disabled onClick={confirm}>請先選擇一個分類</button>
+    }>
       <section className="stack" style={{ gap: 25 }}>
         <h2 className="text-title-sm">景點分類</h2>
-        <div className="stack" style={{ gap: 12 }}>
-          {CATEGORIES.map(([c]) => {
-            const on = sel.includes(c)
-            return (
-              <button key={c} type="button" className="a-cat" aria-pressed={on} onClick={() => toggle(c)}>
-                {c}<span className="a-cat__check">{on ? '✓' : ''}</span>
-              </button>
-            )
-          })}
+        <div className="stack" role="radiogroup" aria-label="景點分類" style={{ gap: 12 }}>
+          {PLACE_CATEGORIES.map((c) => (
+            <button key={c} type="button" role="radio" className="a-cat ap-cat" aria-checked={sel === c} aria-pressed={sel === c} onClick={() => pick(c)}>
+              {c}
+            </button>
+          ))}
         </div>
       </section>
     </Screen>
