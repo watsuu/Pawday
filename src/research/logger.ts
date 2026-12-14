@@ -9,6 +9,8 @@ import { stageOf, screenOf } from './stages'
 const ENDPOINT = import.meta.env.VITE_LOG_ENDPOINT as string | undefined
 const TOKEN = (import.meta.env.VITE_LOG_TOKEN as string | undefined) ?? ''
 const QUEUE_KEY = 'pawday:research:queue'
+/** 本機紀錄:送出後也保留,供 /screens 匯出 JSON(§D);上限 5000 筆 */
+const ARCHIVE_KEY = 'pawday:research:archive'
 const FLUSH_MS = 5000
 const MAX_BATCH = 50
 
@@ -60,6 +62,33 @@ export function log(event: string, detail: Record<string, unknown> = {}) {
     detail: JSON.stringify(detail),
   }
   writeQueue([...readQueue(), row])
+  try {
+    const a: LogRow[] = JSON.parse(localStorage.getItem(ARCHIVE_KEY) ?? '[]')
+    localStorage.setItem(ARCHIVE_KEY, JSON.stringify([...a, row].slice(-5000)))
+  } catch { /* ignore */ }
+}
+
+/** 本機事件紀錄(§D 欄位:時間戳、畫面編號、元件、動作,另附完整欄位) */
+export function localEvents() {
+  let rows: LogRow[] = []
+  try { rows = JSON.parse(localStorage.getItem(ARCHIVE_KEY) ?? '[]') } catch { /* ignore */ }
+  return rows.map((r) => {
+    let d: Record<string, unknown> = {}
+    try { d = JSON.parse(r.detail) } catch { /* ignore */ }
+    return { ...r, timestamp: r.clientTime, component: (d.target as string) ?? '', action: r.event }
+  })
+}
+
+/** 下載本機事件 JSON */
+export function downloadLocalEvents() {
+  const rows = localEvents()
+  const blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = `pawday-events-${getSession()?.pid ?? 'local'}-${Date.now()}.json`
+  a.click()
+  URL.revokeObjectURL(a.href)
+  return rows.length
 }
 
 let sending = false

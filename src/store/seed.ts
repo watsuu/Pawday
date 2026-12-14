@@ -31,23 +31,25 @@ export const CAR_TYPES = [
 ]
 
 export const seed = (): AppData => ({
-  pet: { name: '麻糬', species: '狗', breed: '柴犬', size: '中型', traits: ['親人', '怕吵'], health: '對雞肉過敏', photo: undefined },
+  pet: { name: '麻糬', species: '狗', breed: '柴犬', size: '中型', traits: ['親人', '活潑'], health: '對雞肉過敏', photo: undefined },
   trips: [
     {
-      id: 't1', title: '大安森林公園晨間散步', date: '2026-11-29', departTime: '08:30', start: '家', end: '大安森林公園',
-      stops: ['毛孩寵物友善咖啡', '汪汪森林寵物餐廳'], transport: '步行', status: 'upcoming',
-      checklist: ['牽繩與項圈', '飲用水與折疊水碗', '拾便袋', '擦腳毛巾', '訓練零食', '寵物健康手冊'].map((label) => ({ label, done: false })),
+      // §D 受測預設:家 → 華山草原(3.4 km,會出現停靠點建議);可用 ?route=daan|huashan|guting 切換
+      id: 't1', title: '華山草地野餐', date: '2026-11-29', departTime: '08:30', start: '家', end: '華山草原',
+      stops: [], transport: '步行', status: 'upcoming',
+      checklist: ['牽繩與項圈', '飲用水與折疊水碗', '拾便袋', '擦腳毛巾', '訓練零食', '寵物健康手冊'].map((label, i) => ({ label, done: i < 2 })),
     },
     {
-      id: 't2', title: '華山草地野餐(草稿)', date: '', departTime: '', start: '家', end: '華山 1914 草原',
-      stops: [], transport: '', status: 'draft', checklist: [],
+      id: 't2', title: '大安森林公園晨間散步', date: '', departTime: '', start: '家', end: '大安森林公園',
+      stops: [], transport: '步行', status: 'draft', checklist: [],
     },
   ],
   bookings: [],
   rides: [],
   memories: [
-    { id: 'm2', tripTitle: '華山草地野餐', date: '2026-11-22', mood: '放鬆', rating: 4, tags: ['景點友善'], text: '野餐墊鋪在樹蔭下,麻糬睡了一下午。', photos: [], companion: '麻糬', summary: '路程 2.3 km・停留 2 小時' },
-    { id: 'm1', tripTitle: '河濱公園散步', date: '2026-11-15', mood: '開心', rating: 5, tags: ['寵物開心'], text: '傍晚的河堤很涼,看到好多狗狗。', photos: [], companion: '麻糬', summary: '路程 4.0 km・停留 1 小時' },
+    { id: 'm3', tripTitle: '大安森林公園晨間散步', date: '2026-11-29', mood: '開心', rating: 5, tags: ['寵物開心'], text: '早上的草地很涼，麻糬跑了好幾圈。', photos: [], companion: '麻糬', summary: '路程 1.4 km・停留 2 小時' },
+    { id: 'm2', tripTitle: '華山草地野餐', date: '2026-11-22', mood: '放鬆', rating: 4, tags: ['景點友善'], text: '野餐墊鋪在樹蔭下,麻糬睡了一下午。', photos: [], companion: '麻糬', summary: '路程 3.4 km・停留 2 小時' },
+    { id: 'm1', tripTitle: '河濱公園散步', date: '2026-11-15', mood: '開心', rating: 5, tags: ['寵物開心'], text: '傍晚的河堤很涼,看到好多狗狗。', photos: [], companion: '麻糬', summary: '路程 2.8 km・停留 1 小時' },
   ],
   reports: [],
   favorites: [],

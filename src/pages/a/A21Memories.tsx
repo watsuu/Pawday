@@ -4,7 +4,7 @@ import { Button } from '../../components/Buttons'
 import { weekday } from '../../components/Pickers'
 import { useApp } from '../../store/AppData'
 import { log } from '../../research/logger'
-import { memoryDistance, memoryThumb } from './posts'
+import { memoryDistance, memoryThumb } from './memories'
 import './new.css'
 
 /** A21 我的出遊回憶總覽(2003:8180)— 統計為 Figma 示意資料,列表來自 data.memories */

@@ -18,7 +18,7 @@
   --white: #ffffff; /* 白色 */
   --accent-red: #ff383c; /* Accents/Red */
   --dark: #1f2a37; /* 按鈕「實色(藍)」變體實際用 主要文字 色 */
-  --dark-pressed: #374151; /* 按鈕 按下(深藍) */
+  --dark-pressed: #0f1620; /* 按鈕 按下:更深的藍 */
 
   /* ---- 原型外框(非 Figma)---- */
   --canvas: #f1f2f4; /* 電腦版手機外框以外的背景,沿用 動作回饋背景框 */

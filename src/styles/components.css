@@ -59,13 +59,13 @@
 .screen-footer--row { flex-direction: row; }
 .screen-footer--row > * { flex: 1; }
 
-/* tab(72:1262 v3):主頁 / 協助 / 規劃 / 叫車 / 設定;5 格 76 寬自 x=6;選中 76×55 圓角 12 輔助背景色,top 8 */
+/* tab(v3):主頁 / 協助 / 規劃 / 設定;4 格;選中 76×55 圓角 12 輔助背景色,top 8 */
 .tab-bar {
   position: sticky; bottom: 0; z-index: 20;
   height: var(--size-tab);
   background: var(--background);
   border-top: 1px solid var(--divider);
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(4, 1fr);
   padding: 7px 6px var(--size-home-indicator);
 }
 .tab-bar__item {

@@ -5,7 +5,7 @@ import { Button } from '../../components/Buttons'
 import { StreetMap, type StreetMapPin } from '../../components/StreetMap'
 import { useApp } from '../../store/AppData'
 import { log } from '../../research/logger'
-import { memoryThumb } from './posts'
+import { memoryThumb } from './memories'
 import './new.css'
 
 /** 每月出遊次數(Figma 長條圖 / 每月出遊趨勢 2004:22394,示意資料);最後一個月為深色 */
