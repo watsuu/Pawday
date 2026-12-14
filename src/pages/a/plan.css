@@ -1,0 +1,105 @@
+/* ① 行程規劃流程 v4(A03 搜尋建議 / A04 單選 / A08 交通與停靠點 / A11 摘要 / A12-1 抵達)
+ * 數值取自 Figma ⑩⑫⑬⑭⑯⑰ get_design_context;前綴 ap- 避免與 a.css 衝突 */
+
+/* ---------- A03 搜尋建議 ⑬ ---------- */
+.ap-demo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ap-demo__label { font: 400 12px/normal var(--font-family); color: #6b7380; }
+.ap-pill {
+  padding: 6px 14px; border: 0; border-radius: 16px; background: #f2f5f5;
+  font: 400 13px/normal var(--font-family); color: var(--text-primary);
+}
+.ap-pill[aria-pressed="true"] { background: var(--primary); font-weight: 500; }
+.ap-section-title { margin: 0; font: 500 16px/24px var(--font-family); color: var(--text-primary); }
+.ap-sub { margin: 0; font: 400 12px/normal var(--font-family); color: #6b7380; }
+.ap-suggest {
+  width: 100%; min-height: 64px; padding: 10px 40px 10px 14px; position: relative;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  border: 0; border-radius: var(--radius-sm); background: #f2f5f5; text-align: left; color: var(--text-primary);
+}
+.ap-suggest:active { background: var(--feedback-bg); }
+.ap-suggest__label { font: 400 14px/normal var(--font-family); }
+.ap-suggest__label b { font-weight: 700; }
+.ap-suggest__sub { font: 400 12px/normal var(--font-family); color: #6b7380; }
+.ap-suggest__go { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font: 400 20px/1 var(--font-family); color: #6b7380; }
+.ap-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 0; text-align: center; }
+
+/* ---------- A04 單選:黃色實心 ---------- */
+.a-cat.ap-cat[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); font-weight: 500; }
+
+/* ---------- A08 交通方式 ⑫ ---------- */
+.ap-modes { display: flex; gap: 8px; }
+.ap-mode {
+  flex: 1; height: 40px; border: 0; border-radius: 20px; background: #f2f5f5;
+  font: 400 13px/normal var(--font-family); color: var(--text-primary);
+}
+.ap-mode[aria-pressed="true"] { background: var(--primary); font-weight: 500; }
+.ap-end { justify-content: flex-start; }
+.ap-info {
+  min-height: 64px; padding: 12px; border-radius: var(--radius-sm); background: #f2f5f5;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+}
+.ap-info b { font: 500 14px/normal var(--font-family); }
+.ap-info span { font: 400 12px/normal var(--font-family); color: #6b7380; }
+.ap-nostop {
+  min-height: 44px; padding: 12px; border-radius: var(--radius-sm); background: #f2f5f5;
+  display: flex; align-items: center; font: 400 12px/normal var(--font-family); color: var(--text-primary);
+}
+.ap-stop {
+  min-height: 68px; padding: 12px; border-radius: var(--radius-sm); background: #f2f5f5;
+  display: flex; align-items: center; gap: 12px;
+}
+.ap-stop__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ap-stop__name { font: 500 14px/normal var(--font-family); }
+.ap-stop__meta { font: 400 12px/normal var(--font-family); color: #6b7380; }
+.ap-stop__btn {
+  flex-shrink: 0; padding: 6px 14px; border: 0; border-radius: 16px; background: var(--primary);
+  font: 500 13px/normal var(--font-family); color: var(--text-primary); white-space: nowrap;
+}
+.ap-stop__btn[aria-pressed="true"] { background: #ebf0ed; color: #6b7380; }
+
+/* 地圖停靠點標記:黃底、深藍框與數字;標籤白底黃框(accent = 標籤在右,dark = 標籤在左) */
+.a-stopmap .street-map__pin--accent, .a-stopmap .street-map__pin--dark {
+  background: var(--primary); color: var(--text-primary); border: 1.5px solid var(--text-primary); font: 500 12px/1 var(--font-family);
+}
+.a-stopmap .street-map__pin--accent .street-map__label, .a-stopmap .street-map__pin--dark .street-map__label {
+  left: calc(100% + 4px); padding: 4px 9px; border: 1.5px solid var(--primary); background: var(--white);
+  font: 500 11px/normal var(--font-family);
+}
+.a-stopmap .street-map__pin--dark .street-map__label { left: auto; right: calc(100% + 4px); }
+.street-map__route.a-walkpath polyline { stroke: #1e8e5a; stroke-width: 3; stroke-dasharray: 6 5; stroke-linecap: butt; }
+
+/* ---------- A11 行程摘要 ---------- */
+.ap-trip-sum {
+  padding: 12px; border-radius: var(--radius-sm); background: #fdf3cf;
+  display: flex; flex-direction: column; gap: 4px; font: 400 12px/18px var(--font-family);
+}
+.ap-trip-sum b { font: 500 14px/normal var(--font-family); }
+.ap-trip-sum ol { margin: 0; padding-left: 18px; }
+
+/* ---------- A12 下一站 ---------- */
+.ap-nav-stop { font: 400 12px/normal var(--font-family); color: #6b7380; }
+
+/* ---------- A12-1 抵達目的地 ⑭ ---------- */
+.ap-arrive {
+  min-height: 56px; padding: 8px 14px; border-radius: var(--radius-sm); background: #e8f5ed;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+}
+.ap-arrive b { font: 500 16px/24px var(--font-family); }
+.ap-arrive span { font: 400 12px/normal var(--font-family); color: #6b7380; }
+.ap-row {
+  min-height: 60px; padding: 10px 14px; border-radius: var(--radius-sm); background: #f2f5f5;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+}
+.ap-row--event { background: #fae399; }
+.ap-row b { font: 500 14px/normal var(--font-family); }
+.ap-row span { font: 400 12px/normal var(--font-family); color: #6b7380; }
+.ap-row--event span { color: var(--text-primary); }
+
+/* ---------- A05 ⑩ 細節 ---------- */
+.a-place .a-chips .btn--sm.a-chip { padding: 11px 18px; border-radius: 20px; font: 500 13px/normal var(--font-family); }
+.a-place .a-chips .btn--sm.a-chip.btn--outline { border: 1px solid var(--primary); background: var(--white); }
+.a-place .a-feature { padding: 5px 11px; font-weight: 500; }
+.a-place .a-place__note { font-size: 12px; color: #6b7280; }
+.a-place .a-carousel__item figcaption { font-size: 11px; }
+.a-place .a-review-box { font-size: 12px; }
+.a-place .a-info-box b { font-weight: 700; color: var(--text-primary); }

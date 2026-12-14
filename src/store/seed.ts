@@ -23,12 +23,6 @@ export const SHARED_TRIPS = [
   { id: 's3', title: '河濱公園夕陽散步', author: 'Lucky 的家', stops: ['家', '大稻埕碼頭', '大稻埕河濱公園'], duration: '約 2 小時', likes: 74 },
 ]
 
-export const CAR_TYPES = [
-  { id: 'pet-s', name: '寵物友善專車・小型', desc: '適合小型犬貓・可放小型外出籠', eta: '約 3 分鐘', price: 360 },
-  { id: 'pet-m', name: '寵物友善專車・中型', desc: '可放中型外出籠・後座防護墊', eta: '約 5 分鐘', price: 420 },
-  { id: 'pet-l', name: '寵物友善專車・大型', desc: '休旅車・可放大型外出籠', eta: '約 8 分鐘', price: 520 },
-  { id: 'taxi', name: '一般計程車(可載寵物)', desc: '需全程裝籠・依司機意願', eta: '約 4 分鐘', price: 300 },
-]
 
 export const seed = (): AppData => ({
   pet: { name: '麻糬', species: '狗', breed: '柴犬', size: '中型', traits: ['親人', '活潑'], health: '對雞肉過敏', photo: undefined },

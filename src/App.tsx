@@ -11,6 +11,7 @@ import A07Destination from './pages/a/A07Destination'
 import A08TripPlan from './pages/a/A08TripPlan'
 import A11Prep from './pages/a/A11Prep'
 import A12Navigate from './pages/a/A12Navigate'
+import A12_1Arrival from './pages/a/A12_1Arrival'
 import A13Memory from './pages/a/A13Memory'
 import A14BookingConfirm from './pages/a/A14BookingConfirm'
 import A15MyTrips from './pages/a/A15MyTrips'
@@ -61,6 +62,7 @@ export default function App() {
           <Route path="/a/08" element={<A08TripPlan />} />
           <Route path="/a/11" element={<A11Prep />} />
           <Route path="/a/12" element={<A12Navigate />} />
+          <Route path="/a/12-1" element={<A12_1Arrival />} />
           <Route path="/a/13" element={<A13Memory />} />
           <Route path="/a/14" element={<A14BookingConfirm />} />
           <Route path="/a/15" element={<A15MyTrips />} />

@@ -127,19 +127,94 @@ export const SHARED_TRIP_CARDS = [
   { id: 'huashan', title: '華山草地野餐', meta: '3.4 km・約 2 小時', rating: 4.8, saves: 120 },
 ] as const
 
-/** §B1 搜尋建議資料:每個關鍵字 3 筆(景點、行程、相關店家);route 為點擊後的 A08 路線 */
-export const SEARCH_ITEMS: { label: string; kind: '景點' | '行程' | '店家'; route: RouteId }[] = [
-  { label: '大安森林公園', kind: '景點', route: 'daan' },
-  { label: '大安森林公園晨間散步', kind: '行程', route: 'daan' },
-  { label: '大安區汪汪森林寵物餐廳', kind: '店家', route: 'daan' },
-  { label: '華山草原', kind: '景點', route: 'huashan' },
-  { label: '華山 1914 文創園區', kind: '店家', route: 'huashan' },
-  { label: '華山草地野餐', kind: '行程', route: 'huashan' },
-  { label: '古亭河濱公園', kind: '景點', route: 'guting' },
-  { label: '古亭河濱傍晚散步', kind: '行程', route: 'guting' },
-  { label: '古亭站寵物友善咖啡', kind: '店家', route: 'guting' },
+/**
+ * §B1 搜尋建議資料:每個關鍵字 3 筆(景點、行程、相關店家/交通);route 為點擊後的 A08 路線。
+ * 文案依 Figma ⑬ 4007:12325(sub = 第二行說明)。
+ */
+export const SEARCH_ITEMS: { label: string; kind: '景點' | '行程' | '店家' | '交通'; sub: string; route: RouteId }[] = [
+  { label: '大安森林公園', kind: '景點', sub: '景點・距離 1.4 km・大草地與飲水台', route: 'daan' },
+  { label: '大安森林公園晨間散步', kind: '行程', sub: '其他飼主分享的行程・約 2 小時', route: 'daan' },
+  { label: '大安區寵物友善餐廳', kind: '店家', sub: '景點類別・可點入探索', route: 'daan' },
+  { label: '華山草原', kind: '景點', sub: '景點・距離 3.4 km・草地寬廣', route: 'huashan' },
+  { label: '華山 1914 文創園區', kind: '景點', sub: '景點・可帶寵物到戶外區域', route: 'huashan' },
+  { label: '華山草地野餐', kind: '行程', sub: '其他飼主分享的行程・約 3 小時', route: 'huashan' },
+  { label: '古亭河濱公園', kind: '景點', sub: '景點・距離 2.8 km・河濱步道', route: 'guting' },
+  { label: '古亭站周邊', kind: '交通', sub: '交通・捷運站出口與休息區', route: 'guting' },
+  { label: '古亭河濱傍晚散步', kind: '行程', sub: '其他飼主分享的行程・約 1.5 小時', route: 'guting' },
 ]
+/** A03 搜尋示範輸入 chip */
+export const SEARCH_DEMOS = ['華山', '古亭', '大安'] as const
+
+/** 停靠點卡第二行(Figma ⑫:「距起點 1.2 km・…」;接近終點時改「距終點 0.3 km・…」;無公里數時只有說明) */
+export function stopMeta(r: RouteInfo, s: RouteStop): string {
+  if (s.fromStartKm === undefined) return s.desc
+  const toEnd = Math.round((r.distanceKm - s.fromStartKm) * 10) / 10
+  return toEnd <= 0.5 ? `距終點 ${toEnd} km・${s.desc}` : `距起點 ${s.fromStartKm} km・${s.desc}`
+}
+/** 停靠點距起點公里數(無資料時以比例推算) */
+export const stopKm = (r: RouteInfo, s: RouteStop) => s.fromStartKm ?? Math.round(r.distanceKm * s.fraction * 10) / 10
+
+/** A08 資訊卡第一行(Figma ⑫:步行約 20 分鐘・1.4 公里 / 開車約 8 分鐘・1.4 公里 / 捷運＋步行約 25 分鐘) */
+export function modeHeadline(r: RouteInfo, mode: TravelMode): string {
+  const t = r.modes[mode].time
+  if (mode === '步行') return `步行${t}・${r.distanceKm} 公里`
+  if (mode === '自行開車') return `開車${t}・${r.distanceKm} 公里`
+  return t
+}
+/** 交通時間(分鐘),A12 預計抵達用 */
+export const modeMinutes = (r: RouteInfo, mode: TravelMode) => Number(/(\d+)\s*分鐘/.exec(r.modes[mode].time)?.[1] ?? 30)
+export const isTravelMode = (v: unknown): v is TravelMode => TRAVEL_MODES.includes(v as TravelMode)
+
+/**
+ * §B6 A11 提醒/注意事項(資料驅動:依路線 × 交通方式)。
+ * Figma ⑯ 的 6 行為基礎;第 3 行依路線、最後一行依交通方式(開車/大眾運輸有搭乘提醒)。
+ */
+const PREP_PLACE_RULE: Record<RouteId, string> = {
+  daan: '公園內全程牽繩',
+  huashan: '草坪上全程牽繩',
+  guting: '河濱全程牽繩，留意自行車',
+}
+const PREP_MODE_RULES: Record<TravelMode, string[]> = {
+  步行: ['過路口時縮短牽繩，留意車流'],
+  自行開車: ['搭乘交通工具時，請讓毛孩使用提籠或牽繩', '開車時讓毛孩待在後座並固定好提籠'],
+  大眾運輸: ['搭乘交通工具時，請讓毛孩使用提籠或牽繩', '搭乘捷運請使用提籠或推車，避開尖峰時段'],
+}
+export function prepReminders(route: RouteId, mode: TravelMode, petName: string): string[] {
+  return [
+    `出門前先讓${petName}上廁所`,
+    '中午地面溫度高，避開柏油路面',
+    PREP_PLACE_RULE[route],
+    '每 30 分鐘補充一次水分',
+    '留意草叢中的蜱蟲',
+    ...PREP_MODE_RULES[mode],
+  ]
+}
+
+/** A12-1 抵達後活動推薦(Figma ⑭ 4009:12485) */
+export const ARRIVAL_INFO: Record<RouteId, { spots: [string, string][]; events: [string, string][] }> = {
+  daan: {
+    spots: [['大草地', '假日早上 7–9 點飼主最多，適合認識新朋友'], ['飲水台旁廣場', '常有飼主在此休息聊天'], ['樹蔭步道', '適合慢走，大型犬也舒適']],
+    events: [['週末毛孩野餐聚', '每週六 09:00・大草地'], ['新手飼主交流時間', '每月第一個週日・森林公園廣場']],
+  },
+  huashan: {
+    spots: [['草地中央', '視野開闊，常有小型犬玩耍'], ['文創園區戶外座位區', '可帶寵物，適合補給休息'], ['草原旁步道', '人少安靜，適合散步']],
+    events: [['毛孩市集', '每月第二個週六 10:00・草原入口'], ['寵物攝影日', '每月最後一個週日・草地中央']],
+  },
+  guting: {
+    spots: [['河濱步道入口廣場', '傍晚常有飼主聚集'], ['涼亭休息區', '有座椅與樹蔭，夏天較涼'], ['草坡', '視野好，適合拍照']],
+    events: [['傍晚散步團', '每週三 18:00・步道入口'], ['河濱淨灘＋遛狗', '每月第三個週六 08:00・涼亭']],
+  },
+}
 
 /** 景點分類(A04 六選一) */
 export const PLACE_CATEGORIES = ['動物醫院', '公園綠地', '寵物友善餐廳', '寵物用品店', '戶外步道', '室內展館'] as const
 export type PlaceCategory = (typeof PLACE_CATEGORIES)[number]
+/** A04 分類 → A05 路徑 id(公園綠地 = 大安森林公園 A05) */
+export const CATEGORY_IDS: Record<PlaceCategory, string> = {
+  動物醫院: 'hospital', 公園綠地: 'daan', 寵物友善餐廳: 'restaurant', 寵物用品店: 'shop', 戶外步道: 'trail', 室內展館: 'indoor',
+}
+
+/** 行程已加入的停靠點(只取目前路線 × 交通方式有效者,依路線順序) */
+export function tripStops(r: RouteInfo, mode: TravelMode, names: string[]): RouteStop[] {
+  return stopAdvice(r, mode).stops.filter((s) => names.includes(s.name))
+}

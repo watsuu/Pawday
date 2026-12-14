@@ -21,7 +21,7 @@ export default function A07Destination() {
     <Screen title="目的地輸入" close="/a/01" tab="plan" footer={
       <Button variant="outline" icon="route" onClick={() => {
         log('route_plan_started', { destination: sel.name })
-        if (activeTrip.end !== sel.name) updateTrip(activeTrip.id, { end: sel.name })
+        if (activeTrip.end !== sel.name) updateTrip(activeTrip.id, { end: sel.name, stops: [] })
         nav('/a/08')
       }}>立即規劃路線</Button>
     }>
