@@ -30,7 +30,7 @@ import B06NextPlan from './pages/b/B06NextPlan'
 import B07Call from './pages/b/B07Call'
 import B08Hospital from './pages/b/B08Hospital'
 import B02Problems from './pages/b/B02Problems'
-import B09RideConfirm from './pages/b/B09RideConfirm'
+import B09NavConfirm from './pages/b/B09NavConfirm'
 import B10ToHospital from './pages/b/B10ToHospital'
 import B11MedicalRecord from './pages/b/B11MedicalRecord'
 import ScreenIndex from './pages/ScreenIndex'
@@ -80,7 +80,7 @@ export default function App() {
           <Route path="/b/06" element={<B06NextPlan />} />
           <Route path="/b/07/:hospital?" element={<B07Call />} />
           <Route path="/b/08/:hospital?" element={<B08Hospital />} />
-          <Route path="/b/09/:hospital?" element={<B09RideConfirm />} />
+          <Route path="/b/09/:hospital?" element={<B09NavConfirm />} />
           <Route path="/b/10/:hospital?" element={<B10ToHospital />} />
           <Route path="/b/11/:hospital?" element={<B11MedicalRecord />} />
           <Route path="*" element={<A01Home />} />

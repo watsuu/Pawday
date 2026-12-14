@@ -18,8 +18,9 @@ const REST_PINS = [
 ]
 
 /**
- * B01 行程中異常通知內容(192:1303)— 同時用於 /b/01 與 A12 開始導航時跳出的視窗。
- * ① 我需要協助 → B02 ② 查看替代路線 → A18 ③ 知道了，繼續導航 → onContinue ④ ✕ → onClose(預設同 onContinue)
+ * 行程異常通知（只跳出一次）(2038:11822「通知中」;§B5)— 同時用於 /b/01 示範與 A12 導航中跳出的疊層。
+ * 目前狀況(下大雨)+「避雨地點」輸入欄(預設 → 輸入中 → 已填,484:3416;Enter 開「附近休息地點」484:3880)
+ * ① 我需要協助 → B02 ② 查看替代路線 → A18 ③ 知道了，繼續導航 → onContinue ④ 關閉通知 ✕ → onClose(預設同 onContinue)
  */
 export function AlertPanel({ onContinue, onClose }: { onContinue: () => void; onClose?: () => void }) {
   const nav = useNavigate()
@@ -29,7 +30,10 @@ export function AlertPanel({ onContinue, onClose }: { onContinue: () => void; on
   const input = useRef<HTMLInputElement>(null)
 
   const startTyping = () => { setTyping(true); requestAnimationFrame(() => input.current?.focus()) }
-  const submit = () => { log('shelter_search', { length: query.length }); log('rest_overlay_opened'); setTyping(false); input.current?.blur(); setRestOpen(true) }
+  const logged = useRef(-1)
+  /** 只記長度,不記內容;同一長度不重複記 */
+  const logInput = () => { if (query.length && query.length !== logged.current) { logged.current = query.length; log('shelter_input', { length: query.length }) } }
+  const submit = () => { logInput(); log('rest_overlay_opened'); setTyping(false); input.current?.blur(); setRestOpen(true) }
   const state = typing ? 'typing' : query ? 'filled' : 'default'
 
   return (
@@ -57,13 +61,13 @@ export function AlertPanel({ onContinue, onClose }: { onContinue: () => void; on
               aria-label="搜尋附近避雨地點"
               placeholder={typing ? '' : '搜尋附近避雨地點'}
               onFocus={() => setTyping(true)}
-              onBlur={() => setTyping(false)}
+              onBlur={() => { setTyping(false); logInput() }}
               onChange={(e) => setQuery(e.target.value)}
             />
           </form>
-          <Button variant="outline" icon="help" onClick={() => { log('alert_option', { option: '我需要協助' }); nav('/b/02') }}>我需要協助</Button>
-          <Button variant="outline" icon="route" onClick={() => { log('alert_option', { option: '查看替代路線' }); nav('/a/18') }}>查看替代路線</Button>
-          <Button icon="navigation" onClick={() => { log('alert_option', { option: '知道了，繼續導航' }); onContinue() }}>知道了，繼續導航</Button>
+          <Button variant="outline" icon="help" onClick={() => { log('alert_help_clicked'); nav('/b/02') }}>我需要協助</Button>
+          <Button variant="outline" icon="route" onClick={() => { log('alert_alt_route_clicked'); nav('/a/18') }}>查看替代路線</Button>
+          <Button icon="navigation" onClick={() => { log('alert_closed', { via: 'continue' }); onContinue() }}>知道了，繼續導航</Button>
         </div>
       </section>
 

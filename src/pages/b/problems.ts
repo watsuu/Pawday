@@ -1,8 +1,9 @@
 /**
- * B02 協助(第一層:問題分類 52:1197)→ B02-1/2/3 第二層(2003:8173–8175)→ B03 問題指引(52:1240、2004:11075–11083)。
- * 文案取自 Figma v3「⑤ v3 緊急醫療」。
+ * B02 協助(第一層:問題分類 52:1197)→ B02-1/2/3 第二層(2003:8173–8175)→ B03 問題指引(52:1240、2004:11075–11083);
+ * B02-4 寵物安撫(4081:13766)為安撫小卡,沒有具體問題列。文案取自 Figma v3「⑤ v3 緊急醫療」。
  */
 import type { IconName } from '../../components/Icon'
+import medicalKit from '../../assets/b/icon-medical-kit.svg'
 
 export type ProblemId =
   | 'heatstroke' | 'ingestion' | 'injury'
@@ -20,13 +21,20 @@ export interface Problem {
   related: [ProblemId, ProblemId]
 }
 
-export type CategoryId = '1' | '2' | '3'
-export interface Category { id: CategoryId; title: string; sub: string; icon: IconName; problems: ProblemId[] }
+export type CategoryId = '1' | '2' | '3' | '4'
+export interface Category {
+  id: CategoryId; title: string; sub: string
+  /** 專案 Icon,或 Figma 專用圖示(Icon/medical-kit)的檔案 */
+  icon: IconName | { src: string }
+  problems: ProblemId[]
+}
 
+/** B02 顯示順序 = 依嚴重程度由上到下(越往下越嚴重):寵物安撫 → 交通 → 走失 → 健康 */
 export const CATEGORIES: Category[] = [
-  { id: '1', title: '寵物健康與意外傷害', sub: '中暑、誤食、受傷', icon: 'plus', problems: ['heatstroke', 'ingestion', 'injury'] },
-  { id: '2', title: '走失與安全意外', sub: '掙脫、受驚、落水', icon: 'pin', problems: ['lost', 'panic', 'water'] },
+  { id: '4', title: '寵物安撫', sub: '焦慮、緊張、需要安靜', icon: 'heart', problems: [] },
   { id: '3', title: '交通與行程突發狀況', sub: '暈車、天候、狗狗衝突', icon: 'car', problems: ['carsick', 'weather', 'aggression', 'dogfight'] },
+  { id: '2', title: '走失與安全意外', sub: '掙脫、受驚、落水', icon: 'pin', problems: ['lost', 'panic', 'water'] },
+  { id: '1', title: '寵物健康與意外傷害', sub: '中暑、誤食、受傷', icon: { src: medicalKit }, problems: ['heatstroke', 'ingestion', 'injury'] },
 ]
 
 export const PROBLEMS: Record<ProblemId, Problem> = {
@@ -81,7 +89,7 @@ export const PROBLEMS: Record<ProblemId, Problem> = {
   carsick: {
     id: 'carsick', title: '車程中暈車、嘔吐或焦躁', category: '3', related: ['weather', 'aggression'],
     steps: [
-      { title: '步驟 1：請司機找安全處停車', text: '讓車內通風，暫停移動。' },
+      { title: '步驟 1：請駕駛找安全處停車', text: '讓車內通風，暫停移動。' },
       { title: '步驟 2：清理並讓牠休息', text: '保持外出籠穩固，少量給水，暫不餵食。' },
       { title: '步驟 3：持續異常就醫', text: '反覆嘔吐、精神不佳請聯絡動物醫院。' },
     ],
@@ -90,7 +98,7 @@ export const PROBLEMS: Record<ProblemId, Problem> = {
     id: 'weather', title: '暴雨、颱風或高溫', category: '3', related: ['carsick', 'aggression'],
     steps: [
       { title: '步驟 1：就近找室內避雨或遮蔭', text: '參考替代路線中的避雨地點。' },
-      { title: '步驟 2：調整行程', text: '取消戶外活動，改叫寵物友善專車返家。' },
+      { title: '步驟 2：調整行程', text: '取消戶外活動，盡快帶毛孩返家。' },
       { title: '步驟 3：注意體溫', text: '淋濕要擦乾保暖；高溫避免踩踏柏油路面。' },
     ],
   },

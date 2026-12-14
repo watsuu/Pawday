@@ -8,7 +8,7 @@ import './b.css'
 
 /**
  * B08 醫院資訊 (520:6436 安心;變體 2004:12234 森活、2004:12235 晴天) — /b/08/:hospital
- * ① 撥打電話 → B07 ② 叫車前往這家醫院 → B09;返回 / ✕ → B05
+ * 可捲動。① 撥打電話 → B07 ② 地圖可拖曳・縮放 ③ 導航前往這家醫院 → B09;✕ → B05
  */
 export default function B08Hospital() {
   const nav = useNavigate()
@@ -42,8 +42,8 @@ export default function B08Hospital() {
         <ul className="b08-reviews">
           {h.reviews.map((r) => <li key={r}>{r}</li>)}
         </ul>
-        <Button className="b-btn-red b08-ride" onClick={() => { log('ride_to_hospital', { from: 'B08', hospital: h.id }); nav(`/b/09/${h.id}`) }}>
-          叫車前往這家醫院
+        <Button className="b-btn-red b08-nav" onClick={() => { log('nav_to_hospital', { from: 'B08', hospital: h.id }); nav(`/b/09/${h.id}`) }}>
+          導航前往這家醫院
         </Button>
       </div>
     </Screen>
