@@ -34,7 +34,18 @@ export default function A01Home() {
       title="主頁"
       back={false}
       tab="home"
-      footer={<Button icon="plus" onClick={() => nav('/a/03')}>開始安排行程</Button>}
+      footer={
+        // 回憶列與按鈕一起固定在導覽列上方,間隔照 Figma 450:4623(列底 655 → 按鈕頂 685 = 30px)
+        <div className="footer--plain a01-footer">
+          {/* 列 / 我的出遊回憶(4081:13758)→ A21 */}
+          <button type="button" className="n-row n-row--home" onClick={() => { log('memories_opened', { from: 'home' }); nav('/a/21') }}>
+            <Icon name="photo" />
+            <span className="n-row__body"><span className="n-row__title">我的出遊回憶</span></span>
+            <span className="n-row__chev" aria-hidden>›</span>
+          </button>
+          <Button icon="plus" onClick={() => nav('/a/03')}>開始安排行程</Button>
+        </div>
+      }
     >
       <section className="stack">
         <h2 className="a-h">最近大家都去哪裡</h2>
@@ -73,12 +84,6 @@ export default function A01Home() {
         </div>
       </section>
 
-      {/* 列 / 我的出遊回憶(4081:13758)→ A21 */}
-      <button type="button" className="n-row n-row--home" onClick={() => { log('memories_opened', { from: 'home' }); nav('/a/21') }}>
-        <Icon name="photo" />
-        <span className="n-row__body"><span className="n-row__title">我的出遊回憶</span></span>
-        <span className="n-row__chev" aria-hidden>›</span>
-      </button>
     </Screen>
     </>
   )

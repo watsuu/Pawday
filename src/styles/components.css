@@ -53,9 +53,11 @@
 .screen-footer {
   position: sticky; bottom: var(--footer-offset, 0px); z-index: 15;
   padding: var(--spacing-15) var(--spacing-16);
-  background: linear-gradient(to top, var(--background) 80%, transparent);
+  /* 實色背景:捲動內容不會透到底部按鈕 */
+  background: var(--background); border-top: 1px solid var(--divider);
   display: flex; flex-direction: column; gap: var(--spacing-12);
 }
+.screen-footer:has(> .footer--plain) { border-top: 0; }
 .screen-footer--row { flex-direction: row; }
 .screen-footer--row > * { flex: 1; }
 

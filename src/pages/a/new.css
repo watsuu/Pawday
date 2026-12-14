@@ -171,3 +171,6 @@
 /* ================= A02 品種下拉(484:2968):右側 ▼ ================= */
 .n-breed .a-dd__control::after { content: "▼"; flex-shrink: 0; font-size: 12px; color: var(--text-secondary); }
 .n-breed .a-dd__control[aria-expanded="true"]::after { content: "▲"; }
+
+/* A01:回憶列 + 開始安排行程 一起放在底部,間隔 30(Figma 450:4623) */
+.a01-footer { display: flex; flex-direction: column; gap: 30px; }
