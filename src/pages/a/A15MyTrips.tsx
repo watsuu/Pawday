@@ -5,19 +5,40 @@ import { useApp } from '../../store/AppData'
 import { PLACES } from '../../store/seed'
 import type { Trip } from '../../store/types'
 import { ATag, weekdayOf } from './ui'
+import { placeOfTrip } from './places'
+import { log } from '../../research/logger'
+import './new.css'
 
 const mmdd = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`
 
-/** A15 我的行程(新增)(484:3570) */
+/** 行程卡標題:即將出發依目的地(① 大安 484:3570 / ⑥ 華山 2004:16769、古亭 2004:17124) */
+const upcomingTitle = (t: Trip) => `${placeOfTrip(t.end).name}晨間散步`
+
+/** 「08:30 出發・2 個停靠點・約 3 小時」/「08:30 出發・直達・約 2 小時」 */
+function tripMeta(t: Trip) {
+  const hours = 2 + Math.ceil(t.stops.length / 2)
+  return [t.departTime && `${t.departTime} 出發`, t.stops.length ? `${t.stops.length} 個停靠點` : '直達', `約 ${hours} 小時`].filter(Boolean).join('・')
+}
+
+/** 規格 §B4:已加入的停靠點顯示在行程卡上 */
+function Stops({ t }: { t: Trip }) {
+  if (!t.stops.length) return null
+  return <span className="a-trip-card__stops">停靠：{t.stops.map((s, i) => `${i + 1}. ${s}`).join('　')}</span>
+}
+
+/** A15 我的行程(484:3570) */
 export default function A15MyTrips() {
   const nav = useNavigate()
   const { data, update } = useApp()
   const upcoming = data.trips.filter((t) => t.status === 'upcoming')
   const drafts = data.trips.filter((t) => t.status === 'draft')
-  const rides = data.rides.filter((r) => r.status === 'scheduled')
   const bookings = data.bookings.filter((b) => b.status === 'confirmed')
 
-  const open = (t: Trip) => { update((d) => ({ ...d, activeTripId: t.id })); nav('/a/08') }
+  const open = (t: Trip, kind: 'upcoming' | 'draft') => {
+    log('trip_card_opened', { kind, stops: t.stops.length })
+    update((d) => ({ ...d, activeTripId: t.id }))
+    nav('/a/08')
+  }
 
   return (
     <Screen title="我的行程" back backFallback="/a/01" close="/a/01" footer={<Button variant="outline" onClick={() => nav('/a/01')}>回到主頁</Button>}>
@@ -26,34 +47,28 @@ export default function A15MyTrips() {
         <h2 className="a-h" style={{ fontWeight: 700 }}>即將出發</h2>
         {upcoming.length === 0 && <p className="text-body text-secondary">目前沒有安排出發時間的行程</p>}
         {upcoming.map((t) => {
-          const tb = bookings.filter((b) => b.date === t.date)
-          const tr = rides.filter((r) => r.scheduledAt?.startsWith(t.date))
+          const tb = bookings.filter((b) => !t.date || b.date === t.date)
           return (
-            <div key={t.id} role="button" tabIndex={0} className="a-trip-card a-trip-card--upcoming" onClick={() => open(t)}
-              onKeyDown={(e) => { if (e.key === 'Enter') open(t) }}>
-              <span className="a-trip-card__title">{mmdd(t.date)}（{weekdayOf(t.date)}）{t.title}</span>
-              <span className="a-trip-card__meta">{t.departTime} 出發・{t.stops.length} 個停靠點・約 {t.stops.length + 1} 小時</span>
-              {(tb.length > 0 || tr.length > 0) && (
-                <div className="a-tags" style={{ marginTop: 6 }}>
+            <button key={t.id} type="button" className="a-trip-card a-trip-card--upcoming" onClick={() => open(t, 'upcoming')}>
+              <span className="a-trip-card__title">{t.date ? `${mmdd(t.date)}（${weekdayOf(t.date)}）` : ''}{upcomingTitle(t)}</span>
+              <span className="a-trip-card__meta">{tripMeta(t)}</span>
+              <Stops t={t} />
+              {tb.length > 0 && (
+                <span className="a-tags" style={{ marginTop: 4 }}>
                   {tb.map((b) => <ATag key={b.id}>✓ {PLACES.find((p) => p.id === b.placeId)?.name} 已預約</ATag>)}
-                  {tr.map((r) => (
-                    <span key={r.id} role="link" tabIndex={0} onClick={(e) => { e.stopPropagation(); nav(`/c/12/${r.id}`) }}
-                      onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); nav(`/c/12/${r.id}`) } }}>
-                      <ATag accent>✓ 預約叫車 {r.scheduledAt?.slice(11)}</ATag>
-                    </span>
-                  ))}
-                </div>
+                </span>
               )}
-            </div>
+            </button>
           )
         })}
       </section>
       <section className="stack">
         <h2 className="a-h" style={{ fontWeight: 700 }}>已儲存的行程</h2>
         {drafts.map((t) => (
-          <button key={t.id} type="button" className="a-trip-card a-trip-card--draft" onClick={() => open(t)}>
-            <span className="a-trip-card__title">{t.title.replace('(草稿)', '（草稿）')}</span>
+          <button key={t.id} type="button" className="a-trip-card a-trip-card--draft" onClick={() => open(t, 'draft')}>
+            <span className="a-trip-card__title">{t.title.replace('(草稿)', '').replace('（草稿）', '')}（草稿）</span>
             <span className="a-trip-card__meta">尚未安排出發時間</span>
+            <Stops t={t} />
           </button>
         ))}
         {drafts.length === 0 && <p className="text-body text-secondary">沒有草稿</p>}

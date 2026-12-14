@@ -5,10 +5,10 @@ import { Icon, type IconName } from '../../components/Icon'
 import { log } from '../../research/logger'
 import './new.css'
 
-/** 依 Figma prototype(A18 2003:8176)的連結:醫院 → B05(52:1419)、專車 → C02(52:1582)、返程 → A08(223:1940)、維持 → A12(2003:8742) */
+/** 規格 §A:醫院 → B05、避雨 → A04(找室內友善景點)、返程 → A08;維持原路線 → 回上一頁 */
 const OPTIONS: { key: string; icon: IconName; title: string; desc: string; to: string; danger?: boolean }[] = [
-  { key: 'hospital', icon: 'hospital', title: '寵物不舒服：去動物醫院', desc: '查看附近醫院、可看診物種，一鍵叫車', to: '/b/05', danger: true },
-  { key: 'rain_ride', icon: 'car', title: '下大雨：改搭寵物友善專車', desc: '不用走路，從目前位置叫車', to: '/c/02' },
+  { key: 'hospital', icon: 'hospital', title: '寵物不舒服：去動物醫院', desc: '查看附近醫院、可看診物種，一鍵導航', to: '/b/05', danger: true },
+  { key: 'rain_shelter', icon: 'car', title: '下大雨：先找地方避雨', desc: '查看附近的室內寵物友善景點', to: '/a/04' },
   { key: 'go_home', icon: 'home', title: '想早點回家：規劃返程', desc: '回到行程規劃選擇返程路線', to: '/a/08' },
 ]
 
@@ -16,17 +16,22 @@ const OPTIONS: { key: string; icon: IconName; title: string; desc: string; to: s
 export default function A18AltRoute() {
   const nav = useNavigate()
   const pick = (option: string, to: string) => { log('alt_route_selected', { option }); nav(to) }
+  const keep = () => {
+    log('alt_route_selected', { option: 'keep_route' })
+    if ((window.history.state?.idx ?? 0) > 0) nav(-1)
+    else nav('/a/12')
+  }
 
   return (
-    <Screen title="替代路線" close="/a/12" footer={
-      <Button variant="outline" onClick={() => pick('keep_route', '/a/12')}>維持原路線，繼續導航</Button>
+    <Screen title="替代路線" backFallback="/a/12" close="/a/12" footer={
+      <Button variant="outline" onClick={keep}>維持原路線，繼續導航</Button>
     }>
       <div>
         <section className="n-howto">
           <h2>怎麼用？</h2>
           <ol>
             <li>1. 看下面三個選項，依目前狀況挑一個</li>
-            <li>2. 點選後會直接帶你到對應的叫車或醫院清單</li>
+            <li>2. 點選後會直接帶你到對應的景點或醫院清單</li>
             <li>3. 不想改路線，按「維持原路線」</li>
           </ol>
         </section>

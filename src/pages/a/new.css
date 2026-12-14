@@ -1,12 +1,10 @@
-/* v3 new screens: tutorial, settings, alt routes, memories/community */
+/* v3 new screens: tutorial, settings, alt routes, memories */
 /* 數值取自 Figma get_design_context(④ 2003:8166、⑤ A18 2003:8176、⑧ 2003:8177) */
 
 :root {
   --n-cream: #fdf3cf;        /* 教學外圈、寵物資料卡、統計卡底色 */
   --n-danger-bg: #fdecec;    /* A18 緊急列底色 */
   --n-danger-text: #9b1c1c;  /* A18 緊急列文字 / icon */
-  --n-success-bg: #e6f4ec;   /* A19 已發布提示 */
-  --n-success-text: #1e8e5a;
 }
 
 /* ================= T01–T04 新手教學 ================= */
@@ -34,10 +32,10 @@
 }
 .t-tabs {
   align-self: stretch; margin: 24px 16px 0; height: 48px; padding: 5px;
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
   border: 1px solid var(--divider); border-radius: 8px; background: var(--white);
 }
-.t-tabs span { display: flex; align-items: center; justify-content: center; border-radius: 10px; font: 400 12px/1 var(--font-family); }
+.t-tabs span { width: 60px; justify-self: center; display: flex; align-items: center; justify-content: center; border-radius: 10px; font: 400 12px/1 var(--font-family); }
 .t-tabs span.is-on { background: var(--primary-subtle); font-weight: 700; }
 .t-dots { display: flex; gap: 8px; margin-top: 34px; }
 .t-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--divider); }
@@ -86,70 +84,9 @@
 .n-howto ol { margin: 9px 0 0; padding: 0; list-style: none; font: 400 13px/22px var(--font-family); color: var(--text-secondary); }
 .n-howto + .n-rows { margin-top: 18px; }
 
-/* ================= A19 毛孩照片分享 / A20 新增 ================= */
-.n-feed { display: flex; flex-direction: column; gap: 12px; }
-.n-feed__intro { margin-bottom: -2px; }
-.n-feed .btn--lg.n-btn-48, .n-btn-48 { height: 48px; }
+/* 共用按鈕高度(A21 / A22) */
+.n-btn-48 { height: 48px; }
 .n-btn-52 { height: 52px; }
-.n-feed__cta { margin-bottom: 4px; }
-
-.n-post { border: 1px solid var(--divider); border-radius: 12px; overflow: hidden; background: var(--background); }
-.n-post__photo { display: block; width: 100%; height: 230px; object-fit: cover; }
-.n-post__body { padding: 9px 11px 12px; min-height: 99px; }
-.n-post__title { font: 700 14px/17px var(--font-family); }
-.n-post__meta { margin-top: 5px; font: 400 12px/14px var(--font-family); color: var(--text-secondary); }
-.n-post__row { margin-top: 8px; display: flex; align-items: flex-start; gap: 8px; justify-content: space-between; }
-.n-post__text { margin-top: 2px; max-width: 240px; font: 400 13px/18px var(--font-family); overflow-wrap: anywhere; }
-
-/* 按讚(2004:22703):92×34、圓角 17;未讚 #f3f4f6 / 已讚 #fbe39a */
-.n-like {
-  flex-shrink: 0; width: 92px; height: 34px; border: 0; border-radius: 17px; background: var(--feedback-bg);
-  display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; font: 500 13px/16px var(--font-family); color: var(--text-primary);
-}
-.n-like[aria-pressed="true"] { background: var(--primary-subtle); }
-
-.n-published {
-  height: 40px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px;
-  background: var(--n-success-bg); color: var(--n-success-text); font: 500 13px/16px var(--font-family);
-}
-.n-mine { display: flex; flex-direction: column; margin-bottom: 2px; }
-.n-mine__photo { display: block; width: 100%; height: 220px; object-fit: cover; border-radius: 12px; }
-.n-mine .n-like { align-self: flex-end; margin-top: 4px; }
-
-/* 分享照片內容(2004:23226) */
-.n-share { display: flex; flex-direction: column; }
-.n-share__preview { display: block; width: 100%; height: 220px; object-fit: cover; border-radius: 12px; background: var(--feedback-bg); }
-.n-share__title { margin-top: 10px; font: 700 14px/17px var(--font-family); }
-.n-share__text { margin-top: 7px; font: 400 13px/16px var(--font-family); overflow-wrap: anywhere; }
-.n-share__text.is-empty { color: var(--text-secondary); }
-.n-share__h { margin-top: 18px; font: 700 14px/17px var(--font-family); }
-.n-share__photos { margin-top: 7px; display: flex; gap: 10px; }
-.n-share__opt {
-  position: relative; width: 90px; height: 90px; flex-shrink: 0; padding: 0; border: 0; border-radius: 10px;
-  overflow: hidden; background: var(--feedback-bg);
-}
-.n-share__opt img { width: 100%; height: 100%; object-fit: cover; }
-.n-share__opt[aria-checked="true"]::after { content: ""; position: absolute; inset: 0; border: 4px solid var(--primary); border-radius: 10px; }
-.n-share__check { position: absolute; z-index: 1; left: 62px; top: 6px; width: 22px; height: 22px; }
-.n-share__check img { width: 22px; height: 22px; }
-.n-share__check b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 12px/1 var(--font-family); }
-.n-share__upload {
-  width: 58px; height: 90px; flex-shrink: 0; border: 1.5px dashed var(--divider); border-radius: 10px; background: var(--white);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  font: 500 11px/14px var(--font-family); color: var(--text-secondary);
-}
-.n-share__places { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 8px; }
-.n-chip {
-  padding: 8px 12px; border-radius: 20px; border: 1px solid var(--primary); background: var(--white);
-  font: 500 12px/15px var(--font-family); color: var(--text-primary);
-}
-.n-chip[aria-checked="true"] { background: var(--primary); }
-.n-share__input {
-  margin-top: 7px; width: 100%; height: 64px; resize: none; padding: 10px 11px; border-radius: 8px;
-  border: 1px solid var(--divider); background: var(--background); font: 400 13px/18px var(--font-family);
-}
-.n-share__input:focus, .n-share__input.is-filled { outline: none; border-color: var(--primary); }
-.n-share__input::placeholder { color: var(--text-secondary); }
 .n-footnote { font: 400 11px/13px var(--font-family); color: var(--text-secondary); text-align: center; }
 
 /* ================= A21 我的出遊回憶總覽 ================= */
@@ -210,3 +147,27 @@
 .n-photo img { width: 100%; aspect-ratio: 1; border-radius: 12px; object-fit: cover; background: var(--feedback-bg); }
 .n-photo span { font: 400 12px/14px var(--font-family); }
 .n-year > .btn { margin-top: 22px; }
+
+/* ================= A01 主頁:我的出遊回憶列(4081:13758,358×64、#f3f4f6、14px Medium) ================= */
+.n-row--home { flex-shrink: 0; }
+.n-row--home .n-row__title { font: 500 14px/normal var(--font-family); }
+.n-row--home .n-row__chev { padding-right: 7px; }
+.n-row:active { background: var(--divider); }
+.n-row--danger:active { background: #f9d6d6; } /* 緊急列按下(比 --n-danger-bg 深一階) */
+
+/* ================= A15 行程卡:已加入的停靠點(規格 §B4,Figma 未畫) ================= */
+.a-trip-card__stops { margin-top: 2px; font: 500 12px/18px var(--font-family); color: var(--text-primary); white-space: normal; }
+.a-trip-card:active { filter: brightness(0.97); }
+
+/* ================= T03 緊急配色(2003:8169:#fdecec 圈、#9b1c1c 標題) ================= */
+.t-title--danger { color: var(--n-danger-text); }
+
+/* ================= A14 摘要改時段 ================= */
+.a-link-sm { border: 0; background: none; padding: 0; font: 500 13px/normal var(--font-family); color: var(--text-primary); text-decoration: underline; flex-shrink: 0; }
+.a-slots--compact { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.a-slots--compact .a-slot { width: auto; }
+.n-memories .n-btn-52 + .n-h { margin-top: 40px; }
+
+/* ================= A02 品種下拉(484:2968):右側 ▼ ================= */
+.n-breed .a-dd__control::after { content: "▼"; flex-shrink: 0; font-size: 12px; color: var(--text-secondary); }
+.n-breed .a-dd__control[aria-expanded="true"]::after { content: "▲"; }
