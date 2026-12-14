@@ -1,6 +1,6 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="23" height="23" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Icon/settings">
-<path id="Vector" d="M15 12C15 13.6569 13.6569 15 12 15C10.3431 15 9 13.6569 9 12C9 10.3431 10.3431 9 12 9C13.6569 9 15 10.3431 15 12Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
-<path id="Vector_2" d="M12 2V5M12 19V22M2 12H5M19 12H22M4.9 4.9L7 7M17 17L19.1 19.1M4.9 19.1L7 17M17 7L19.1 4.9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path id="Vector" d="M9.87083 2.39583H13.1292L13.7042 4.98333L15.3333 5.65417L17.6333 4.3125L19.9333 6.6125L18.4 8.9125L19.0708 10.5417L21.6583 11.0208V12.9375L19.0708 13.4167L18.4 15.0458L19.9333 17.3458L17.6333 19.6458L15.3333 18.2083L13.7042 18.8792L13.1292 21.5625H9.87083L9.29583 18.8792L7.66667 18.2083L5.36667 19.6458L3.06667 17.3458L4.6 15.0458L3.92917 13.4167L1.34167 12.9375V11.0208L3.92917 10.5417L4.6 8.9125L3.06667 6.6125L5.36667 4.3125L7.66667 5.65417L9.29583 4.98333L9.87083 2.39583Z" stroke-width="1.8" stroke-linejoin="round" stroke="currentColor"/>
+<path id="Vector_2" d="M14.5667 11.9792C14.5667 13.6728 13.1937 15.0458 11.5 15.0458C9.80633 15.0458 8.43333 13.6728 8.43333 11.9792C8.43333 10.2855 9.80633 8.9125 11.5 8.9125C13.1937 8.9125 14.5667 10.2855 14.5667 11.9792Z" stroke-width="1.8" stroke="currentColor"/>
 </g>
 </svg>

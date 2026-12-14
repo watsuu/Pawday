@@ -40,11 +40,11 @@ export function PageHeader({ title, back = true, onBack, backFallback, right, cl
 export type TabKey = 'home' | 'help' | 'plan' | 'settings' | 'none'
 
 /** 順序與連結照 Figma v3 tab 元件:主頁 → A01、協助 → B02、規劃 → A07、設定 → A17 */
-const TABS: { key: TabKey; label: string; to: string; icon: IconName }[] = [
+const TABS: { key: TabKey; label: string; to: string; icon: IconName; size?: number }[] = [
   { key: 'home', label: '主頁', to: '/', icon: 'home' },
   { key: 'help', label: '協助', to: '/b/02', icon: 'help' },
   { key: 'plan', label: '規劃', to: '/a/07', icon: 'map' },
-  { key: 'settings', label: '設定', to: '/a/17', icon: 'settings' },
+  { key: 'settings', label: '設定', to: '/a/17', icon: 'settings', size: 23 }, // Figma Icon/settings 23×23
 ]
 
 /** tab (390×88):主頁 / 協助 / 規劃 / 設定 */
@@ -53,7 +53,7 @@ export function TabBar({ active }: { active: TabKey }) {
     <nav className="tab-bar" aria-label="主要導覽">
       {TABS.map((t) => (
         <NavLink key={t.key} to={t.to} end className={`tab-bar__item text-tab ${active === t.key ? 'tab-bar__item--active' : ''}`}>
-          <Icon name={t.icon} />
+          <Icon name={t.icon} size={t.size} />
           {t.label}
         </NavLink>
       ))}
