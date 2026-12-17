@@ -120,5 +120,5 @@
 | 2C 緊急求救 | B05 / B08 / B07 | `hospital_filter`(物種、結果數)、`hospital_selected`、`call_started`、`call_control`、`call_ended`、`nav_to_hospital` | 先打電話或直接導航 |
 | | B09 / B10 / B11 | `nav_to_hospital_confirmed`、`hospital_nav_started`、`hospital_arrived`、`medical_record_saved`(只記長度)、`medical_record_to_report` | 是否完成就醫流程 |
 | 2D 後續行程 | B06 | `next_plan_option` | 選擇及原因(搭配訪談) |
-| 其他(回憶) | A12-1 / A13 / A16 / A21 / A22 | `arrival_viewed`、`activity_record_clicked`、`memory_tag_toggled`、`memory_tag_custom_added`、`memory_rating_set`、`memory_photo_added`、`memory_saved`、`memories_opened`、`memory_opened`、`year_review_opened` | 回憶功能使用 |
+| 其他(回憶) | A12-1 / A13 / A16 / A21 / A22 | `arrival_viewed`、`activity_record_clicked`、`memory_tag_toggled`、`memory_tag_custom_added`、`memory_rating_set`、`memory_photo_added`、`memory_saved`、`memories_opened`、`memory_opened`、`memory_shared`、`memory_share_other_clicked`、`year_review_opened` | 回憶功能使用 |
 | 其他(設定) | A17 | `settings_toggle` | 是否關閉行程中異常通知 |

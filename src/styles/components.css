@@ -59,7 +59,7 @@
 }
 .screen-footer:has(> .footer--plain) { border-top: 0; }
 .screen-footer--row { flex-direction: row; }
-.screen-footer--row > * { flex: 1; }
+.screen-footer--row > * { flex: 1 1 0; min-width: 0; }
 
 /* tab(v3):主頁 / 協助 / 規劃 / 設定;4 格;選中 76×55 圓角 12 輔助背景色,top 8 */
 .tab-bar {
