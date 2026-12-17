@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Screen } from '../../components/Layout'
+import { Button } from '../../components/Buttons'
 import { useApp } from '../../store/AppData'
 import type { Memory } from '../../store/types'
 import { ATag, starText, weekdayOf } from './ui'
@@ -28,7 +30,7 @@ function view(m: Memory) {
   }
 }
 
-/** A16 回憶卡完成 (520:6780;華山 2004:22143、河濱 2004:22182) */
+/** A16 回憶卡 (520:6780;華山 2004:22143、河濱 2004:22182) */
 export default function A16MemoryCard() {
   const nav = useNavigate()
   const { id } = useParams()
@@ -38,9 +40,22 @@ export default function A16MemoryCard() {
   const found = all.find((x) => x.id === id) ?? all[0]
   const m = found ? view(found) : null
   const others = all.filter((x) => x.id !== found?.id).slice(0, 2).map(view)
+  // 以回憶 id 記錄:切換到其他回憶或重新進頁時自動回到未分享
+  const [sharedId, setSharedId] = useState<string | null>(null)
+  const shared = !!found && sharedId === found.id
+  const sharePawday = () => {
+    if (!found || shared) return
+    setSharedId(found.id)
+    log('memory_shared', { target: 'pawday' })
+  }
 
   return (
-    <Screen title="回憶卡完成" backFallback="/a/21" close="/a/01">
+    <Screen title="回憶卡" backFallback="/a/21" close="/a/01" footerRow footer={m ? (
+      <>
+        <Button icon="paw" aria-pressed={shared} onClick={sharePawday}>{shared ? '已分享' : '在PAWDAY上分享'}</Button>
+        <Button variant="outline" icon="share" onClick={() => log('memory_share_other_clicked')}>分享到......</Button>
+      </>
+    ) : undefined}>
       {!m ? <p className="text-body text-secondary center">還沒有回憶紀錄</p> : (
         <div className="a-card a-memory">
           <div className="a-memory__photo" role="img" aria-label="回憶照片" style={{ backgroundImage: `url(${m.photo})` }} />
