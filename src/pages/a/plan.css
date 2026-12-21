@@ -103,3 +103,51 @@
 .a-place .a-carousel__item figcaption { font-size: 11px; }
 .a-place .a-review-box { font-size: 12px; }
 .a-place .a-info-box b { font-weight: 700; color: var(--text-primary); }
+
+/* ---------- A04 探索景點 v4 (223:1832) ---------- */
+.ap-search {
+  display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px;
+  border: 1px solid var(--divider); border-radius: var(--radius-sm); background: var(--white); color: #6b7280;
+}
+.ap-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 14px/normal var(--font-family); color: var(--text-primary); }
+.ap-search:focus-within { border-color: var(--primary); }
+.ap-spot {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 84px; padding: 10px 12px; text-align: left;
+  border: 1px solid var(--divider); border-radius: 12px; background: var(--white); color: var(--text-primary);
+}
+.ap-spot:active { background: var(--feedback-bg); }
+.ap-spot__thumb { width: 64px; height: 64px; flex-shrink: 0; border-radius: var(--radius-sm); background: var(--divider) center / cover no-repeat; }
+.ap-spot__body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.ap-spot__name { font: 700 14px/normal var(--font-family); }
+.ap-spot__addr { font: 400 12px/normal var(--font-family); color: #6b7280; }
+.ap-spot__cat { padding: 1px 8px; border-radius: 20px; background: #fdf3cf; font: 500 11px/normal var(--font-family); }
+.ap-spot__km { flex-shrink: 0; align-self: flex-start; padding-top: 2px; font: 400 12px/normal var(--font-family); color: #6b7280; }
+
+/* ---------- A08 起訖點 / 示意地圖 / 底部按鈕 (v4 4161:13044) ---------- */
+.ap-od {
+  display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 12px;
+  border-radius: var(--radius-sm); background: #f3f4f6;
+}
+.ap-od__text { font: 500 14px/normal var(--font-family); white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.ap-od__edit { border: 0; background: none; padding: 8px 0 8px 12px; font: 400 12px/normal var(--font-family); color: #6b7280; }
+.ap-od__edit:active { color: var(--text-primary); }
+.ap-foot { display: flex; gap: 12px; width: 100%; }
+.ap-foot.stack { flex-direction: column; }
+.ap-foot--row > :first-child { flex: 0 0 124px; padding: 0; }
+.ap-foot--row > :last-child { flex: 1; }
+.ap-schematic {
+  position: relative; height: 237px; border-radius: 12px; overflow: hidden; background-color: #e9eef3;
+  background-image: linear-gradient(#dbe3ea 1px, transparent 1px), linear-gradient(90deg, #dbe3ea 1px, transparent 1px);
+  background-size: 40px 40px; background-position: -1px -1px;
+}
+.ap-schematic svg { position: absolute; left: 70px; top: 62px; overflow: visible; }
+.ap-schematic__pin {
+  position: absolute; width: 26px; height: 26px; border-radius: 13px; border: 1.5px solid var(--text-primary); background: var(--white);
+  display: grid; place-items: center; font: 700 13px/1 var(--font-family);
+}
+.ap-schematic__pin--end { background: var(--primary); }
+.ap-schematic__chip {
+  position: absolute; padding: 5px 10px; border-radius: 14px; background: var(--white); white-space: nowrap;
+  font: 700 12px/normal var(--font-family); color: var(--text-primary);
+}
+.ap-schematic__chip--note { font: 400 11px/normal var(--font-family); color: #6b7280; right: 8px; bottom: 8px; }

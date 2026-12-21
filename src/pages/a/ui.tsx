@@ -182,6 +182,11 @@ export function TripMap({ place, height, variant, stops = 0, stopMarks, walkway 
   badge?: ReactNode; legend?: boolean; startLabel?: string; onClick?: () => void; className?: string; style?: CSSProperties; width?: number
 }) {
   const m = place.map
+  if (!m) {
+    return <SchematicMap height={height} endLabel={place.name} badge={badge}
+      startLabel={variant === 'destination' ? '目前位置' : startLabel}
+      me={variant === 'nav' ? 1 - place.nav.remain / place.km : undefined} />
+  }
   const me = pointAlong(m.route, 1 - place.nav.remain / place.km)
   const center = variant === 'nav' && !m.wide ? { x: (me.x + m.end.x) / 2 + 30, y: (me.y + m.end.y) / 2 } : m.center
   const zoom = m.wide ? WIDE_ZOOM : 1
@@ -243,6 +248,39 @@ export function TripMap({ place, height, variant, stops = 0, stopMarks, walkway 
     <div className="a-map-wrap">
       {map}
       <span className="street-map__scale a-wide-scale" aria-hidden><i /><b>800 m</b></span>
+    </div>
+  )
+}
+
+/**
+ * 示意地圖(Figma ⑫ v4 4161:13120「地圖區(路線示意)」):灰色格線 + 起訖直線 + 起/終標記。
+ * 榕錦/好事貓/麗明尚未串接地圖,A07/A08/A12 共用。me = 導航中「我」的位置(0–1)。
+ */
+const SCHEMATIC_ROUTE = [[70, 190], [150, 150], [215, 105], [285, 62]]
+export function SchematicMap({ startLabel = '家', endLabel, badge, me, height = 237 }: {
+  startLabel?: string; endLabel: string; badge?: ReactNode; me?: number; height?: number
+}) {
+  const scaleY = height / 237
+  const pts = SCHEMATIC_ROUTE.map(([x, y]) => [x, y * scaleY])
+  const at = (t: number) => {
+    const seg = Math.min(2, Math.floor(t * 3)), k = t * 3 - seg
+    const [a, b] = [pts[seg], pts[seg + 1]]
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
+  }
+  const pin = (x: number, y: number) => ({ left: x - 13, top: y - 13 })
+  const mePt = me !== undefined ? at(me) : null
+  return (
+    <div className="ap-schematic" style={{ height }} role="img" aria-label={`路線示意：${startLabel}到${endLabel}`}>
+      <svg width={358} height={height} style={{ left: 0, top: 0 }} aria-hidden>
+        <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="var(--primary)" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      {badge && <span className="ap-schematic__chip" style={{ left: 8, top: 8 }}>{badge}</span>}
+      <span className="ap-schematic__pin" style={pin(pts[0][0], pts[0][1])}>起</span>
+      <span className="ap-schematic__chip" style={{ left: 88, top: pts[0][1] - 12 }}>{startLabel}</span>
+      <span className="ap-schematic__pin ap-schematic__pin--end" style={pin(pts[3][0], pts[3][1])}>終</span>
+      <span className="ap-schematic__chip" style={{ right: 92, top: pts[3][1] - 12 }}>{endLabel}</span>
+      {mePt && <span className="ap-schematic__pin ap-schematic__pin--end" style={pin(mePt[0], mePt[1])}>我</span>}
+      <span className="ap-schematic__chip ap-schematic__chip--note">路線為示意，地圖尚未串接</span>
     </div>
   )
 }

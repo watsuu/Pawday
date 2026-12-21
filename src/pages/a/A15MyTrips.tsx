@@ -6,16 +6,25 @@ import { PLACES } from '../../store/seed'
 import type { Trip } from '../../store/types'
 import { ATag, weekdayOf } from './ui'
 import { placeOfTrip } from './places'
+import { isTravelMode, routeByName } from '../../data/routes'
 import { log } from '../../research/logger'
 import './new.css'
 
 const mmdd = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`
 
 /** 行程卡標題:即將出發依目的地(① 大安 484:3570 / ⑥ 華山 2004:16769、古亭 2004:17124) */
-const upcomingTitle = (t: Trip) => `${placeOfTrip(t.end).name}晨間散步`
+/** v4 新目的地(4162:13179 榕錦等):「前往榕錦時光園區」 */
+const upcomingTitle = (t: Trip) => (routeByName(t.end)?.schematic ? `前往${placeOfTrip(t.end).name}` : `${placeOfTrip(t.end).name}晨間散步`)
 
-/** 「08:30 出發・2 個停靠點・約 3 小時」/「08:30 出發・直達・約 2 小時」 */
+/** 「08:30 出發・2 個停靠點・約 3 小時」/「08:30 出發・直達・約 2 小時」;新目的地:「08:30 出發・步行約 40 分鐘」 */
 function tripMeta(t: Trip) {
+  const r = routeByName(t.end)
+  if (r?.schematic) {
+    const mode = isTravelMode(t.transport) ? t.transport : '步行'
+    const time = r.modes[mode].time
+    const how = mode === '步行' ? `步行${time}` : mode === '自行開車' ? `開車${time}` : time
+    return [t.departTime && `${t.departTime} 出發`, how].filter(Boolean).join('・')
+  }
   const hours = 2 + Math.ceil(t.stops.length / 2)
   return [t.departTime && `${t.departTime} 出發`, t.stops.length ? `${t.stops.length} 個停靠點` : '直達', `約 ${hours} 小時`].filter(Boolean).join('・')
 }

@@ -28,8 +28,8 @@ export const seed = (): AppData => ({
   pet: { name: '麻糬', species: '狗', breed: '柴犬', size: '中型', traits: ['親人', '活潑'], health: '對雞肉過敏', photo: undefined },
   trips: [
     {
-      // §D 受測預設:家 → 華山草原(3.4 km,會出現停靠點建議);可用 ?route=daan|huashan|guting 切換
-      id: 't1', title: '華山草地野餐', date: '2026-11-29', departTime: '08:30', start: '家', end: '華山草原',
+      // §D 受測預設:家 → 華山1914(3.4 km,會出現停靠點建議);可用 ?route=daan|huashan|guting 切換
+      id: 't1', title: '華山草地野餐', date: '2026-11-29', departTime: '08:30', start: '家', end: '華山1914',
       stops: [], transport: '步行', status: 'upcoming',
       checklist: ['牽繩與項圈', '飲用水與折疊水碗', '拾便袋', '擦腳毛巾', '訓練零食', '寵物健康手冊'].map((label, i) => ({ label, done: i < 2 })),
     },

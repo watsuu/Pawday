@@ -173,4 +173,23 @@
 .n-breed .a-dd__control[aria-expanded="true"]::after { content: "▲"; }
 
 /* A01:回憶列 + 開始安排行程 一起放在底部,間隔 30(Figma 450:4623) */
-.a01-footer { display: flex; flex-direction: column; gap: 30px; }
+
+
+/* ---------- A01 今天推薦去哪裡 (v4 450:4623) ---------- */
+.a01-date { margin: 0; padding: 7px 12px; border-radius: var(--radius-sm); background: #f3f4f6; font: 500 12px/normal var(--font-family); color: var(--text-primary); }
+.a01-pick {
+  display: flex; flex-direction: column; width: 100%; padding: 0; text-align: left; overflow: hidden;
+  border: 1px solid var(--divider); border-radius: 12px; background: var(--white); color: var(--text-primary);
+}
+.a01-pick:active { background: var(--feedback-bg); }
+.a01-pick__photo { position: relative; display: block; height: 96px; background: var(--divider) center / cover no-repeat; }
+.a01-pick__badge {
+  position: absolute; left: 10px; top: 10px; padding: 3px 10px; border-radius: 20px;
+  background: var(--primary); font: 500 11px/normal var(--font-family);
+}
+.a01-pick__body { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 12px; }
+.a01-pick__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.a01-pick__name { font: 700 16px/normal var(--font-family); }
+.a01-pick__km, .a01-pick__desc { font: 400 12px/normal var(--font-family); color: #6b7280; }
+.a01-pick__km { flex-shrink: 0; }
+.a01-pick__event { padding: 6px 10px; border-radius: var(--radius-sm); background: #fdf3cf; font: 500 12px/normal var(--font-family); }

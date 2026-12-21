@@ -30,7 +30,7 @@ export default function A13Memory() {
     setTags((s) => (on ? [...s, t] : s.filter((x) => x !== t)))
   }
   const place = placeOfTrip(trip.end)
-  // ⑥:標題依目的地(大安森林公園 / 華山草原 / 古亭河濱公園)+「晨間散步」
+  // ⑥:標題依目的地(大安森林公園 / 華山1914 / 古亭河濱公園)+「晨間散步」
   const title = `${place.name}晨間散步`
   const date = trip.date || TODAY
 
