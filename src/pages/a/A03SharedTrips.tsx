@@ -10,7 +10,7 @@ import { ROUTES, SEARCH_DEMOS, SEARCH_ITEMS } from '../../data/routes'
 import { log } from '../../research/logger'
 
 /** 常去地點 → 該景點的 A05(Figma「小按鈕」互動 → A05 大安/華山/古亭) */
-const FREQUENT: [string, TripPlaceId][] = [['大安森林公園', 'daan'], ['華山草原', 'huashan'], ['河濱公園', 'guting']]
+const FREQUENT: [string, TripPlaceId][] = [['大安森林公園', 'daan'], ['華山1914', 'huashan'], ['河濱公園', 'guting']]
 
 /** 不分大小寫找出第一個符合處,符合的字加粗 */
 function Highlight({ text, q }: { text: string; q: string }) {

@@ -3,8 +3,8 @@ import { seed } from './seed'
 import type { AppData, Ride, Trip } from './types'
 import { routeById } from '../data/routes'
 
-/** v2:wireframe v3 新版(預設行程改為華山草原、移除叫車) */
-export const APP_DATA_KEY = 'pawday:data:v2'
+/** v3:wireframe v4(華山草原改名華山1914、新增榕錦/好事貓/麗明) */
+export const APP_DATA_KEY = 'pawday:data:v3'
 const KEY = APP_DATA_KEY
 
 /** §D 受測切換:網址 ?route=daan|huashan|guting(也接受 #/…?route=)→ 目前行程的終點 */

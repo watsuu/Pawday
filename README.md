@@ -28,7 +28,7 @@ npm run build
 
 ## Figma 對應狀態
 
-目前依 Figma 檔 wireframe v3(`7NSK2T2Vn38MQ2C5DCBXVb`)與團隊互動規格更新:底部 4 分頁(主頁/協助/規劃/設定);已移除叫車、分享行程、照片牆、進階選擇;A08 依交通方式與 2 km 規則建議停靠點並可加入地圖(資料在 `src/data/routes.ts`);A08 → A11 準備物品清單 → A12 導航(8 秒後跳一次行程異常通知)→ A12-1 抵達後活動 → A13 → A16;B02 依嚴重程度排序、B02-4 寵物安撫、B05 依寵物篩選 → B09–B11 導航就醫。受測預設路線為家 → 華山草原,可用 `?route=` 切換。
+目前依 Figma 檔 wireframe v4(`EiD8L7we8bc8ZJXMHkKgOl`)與團隊互動規格更新:A01 今天推薦去哪裡(3 張推薦卡)、A04 搜尋＋六個景點、⑱ 六個景點專屬頁(資料在 `src/pages/a/spots.ts`)、A08 起訖點列＋「修改」、A23 Iris／Chris 角色切換;底部 4 分頁(主頁/協助/規劃/設定);已移除叫車、分享行程、照片牆、進階選擇;A08 依交通方式與 2 km 規則建議停靠點並可加入地圖(資料在 `src/data/routes.ts`);A08 → A11 準備物品清單 → A12 導航(8 秒後跳一次行程異常通知)→ A12-1 抵達後活動 → A13 → A16;B02 依嚴重程度排序、B02-4 寵物安撫、B05 依寵物篩選 → B09–B11 導航就醫。受測預設路線為家 → 華山1914,可用 `?route=`(daan、huashan、guting、rongjin、haoshimao、liming)切換。
 
 已依 Figma 檔 wireframe (Copy) (Copy)(`UKGHRQ4zr6oRA0W6RpeyjF`,Wireframe v3)更新:新手教學 T01–T04、設定 A17、替代路線 A18、照片分享與回憶 A19–A22、人行步道 A23、B02 兩層分類、B09–B11 就醫、C06 立即叫車 / 確認預約時段、景點叫車 R1/R2;地圖改用可拖曳縮放的 `src/components/StreetMap.tsx`;華山草原 / 古亭河濱的各頁版本由 `src/pages/a/places.ts` 資料產生。A12 開始導航 8 秒後在原頁彈出 B01 異常通知(可在 A17 關閉)。
 

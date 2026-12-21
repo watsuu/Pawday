@@ -62,7 +62,7 @@
 ## 本機紀錄與受測路線
 
 - 帶 `?pid=` 時,事件除了送到 Sheet,也存一份在瀏覽器;到 `#/screens` 按「匯出事件 JSON」下載(欄位:timestamp、screen、component、action 及完整欄位)。
-- 受測路線:網址加 `?route=daan|huashan|guting`(預設華山草原,超過 2 km 才會出現停靠點建議),例:`https://pawday-brown.vercel.app/?pid=P01&route=huashan`。`#/screens` 也有切換連結。
+- 受測路線:網址加 `?route=daan|huashan|guting|rongjin|haoshimao|liming`(預設華山1914;後三者為直線距離示意路線;超過 2 km 才會出現停靠點建議),例:`https://pawday-brown.vercel.app/?pid=P01&route=huashan`。`#/screens` 也有切換連結。
 
 ## Sheet 欄位
 
@@ -100,14 +100,15 @@
 | --- | --- | --- | --- |
 | 0B 開場 | T01–T04 | `tutorial_step`(上一步 / 下一步 / 跳過 / 開始使用) | 是否看完新手教學、在哪一頁跳過 |
 | 1A 建立寵物資料 | A02 | `pet_saved`、`pet_save_blocked`、`species_selected`、`breed_selected`、`trait_custom_added` | 填了哪些欄位;被擋住代表必填不清楚 |
-| 1B 尋找靈感 | A03 | `shared_trip_filter`、`shared_trip_selected`、`shared_trip_favorited`、`trip_applied` / `trip_apply_blocked` | 是否找到並套用行程 |
-| | A04 | `category_selected`、`categories_confirmed` | 選了哪些分類 |
-| | A05 | `place_book_clicked`、`place_added_to_trip`、`place_ride_clicked` | 「預約店家」「加入行程」入口是否被發現 |
+| 1B 尋找靈感 | A01 | `place_opened`(from: home)、`memories_opened` | 點了哪張推薦卡 |
+| | A03 | `shared_trip_filter`、`shared_trip_selected`、`shared_trip_favorited`、`trip_applied` / `trip_apply_blocked` | 是否找到並套用行程 |
+| | A04 | `place_search`(只記字數 length 與結果數 results)、`place_opened`(from: explore) | 是否用搜尋、點了哪個景點 |
+| | A05 | `place_viewed`、`place_primary_clicked`(action: book / map / call)、`place_added_to_trip` | 「預約／查看地圖／撥打急診」「加入行程」入口是否被發現 |
 | 1C 預約店家 | A06 / A14 | `booking_submitted` / `booking_blocked`、`booking_confirmed`、`booking_edit` | 預約是否完成、缺哪個欄位 |
 | 1D 規劃路線 | A07 | `destination_set`、`route_plan_started` | |
 | | A08 | `transport_selected`、`trip_start_set`、`trip_end_set`、`trip_saved`、`trip_depart_clicked` | 是否儲存行程 |
-| | A08 | `transport_selected`、`stop_added`、`stop_removed`、`trip_saved`、`next_to_prep`、`trip_end_open` | 交通方式、是否加入停靠點(超過 2 km 才有建議) |
-| | A08 → A23 | `walkway_info_opened` | 是否查看人行步道資訊 |
+| | A08 | `transport_selected`、`stop_added`、`stop_removed`、`trip_saved`、`next_to_prep`、`od_edit_opened`、`trip_start_set`、`trip_end_set` | 交通方式、是否加入停靠點(超過 2 km 才有建議)、是否用「修改」換起訖點 |
+| | A08 → A23 | `walkway_info_opened`、`a23_role_switched`(role: iris / chris) | 是否查看人行步道資訊、是否切換角色 |
 | | A03 | `search_submitted`、`search_suggestion_clicked`、`search_no_result_explore` | 是否用搜尋找到目的地 |
 | 2B 尋求協助 | B02-4 | `calm_card_viewed` | 安撫小卡看到第幾張 |
 | | A11 | `checklist_toggled`、`checklist_item_added`、`prep_done` | 勾了幾項 |

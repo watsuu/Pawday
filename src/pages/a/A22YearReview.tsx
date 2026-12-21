@@ -16,7 +16,7 @@ const BAR_UNIT = 22 // 1 次 = 22px
 const FREQUENT = [
   { name: '大安森林公園', count: 9 },
   { name: '古亭河濱公園', count: 6 },
-  { name: '華山草原', count: 4 },
+  { name: '華山1914', count: 4 },
   { name: '其他 6 個景點', count: 5 },
 ]
 const FREQ_MAX = 9
@@ -29,7 +29,7 @@ const FREQ_MAX = 9
 const MAP_ZOOM = 520 / 850
 const PINS: StreetMapPin[] = [
   { x: 408.5, y: 484.75, text: '9', tone: 'primary', size: 30, label: '大安森林公園' },
-  { x: 330, y: 264, text: '4', tone: 'primary', label: '華山草原' },
+  { x: 330, y: 264, text: '4', tone: 'primary', label: '華山1914' },
   { x: 255, y: 651, text: '6', tone: 'primary', label: '古亭河濱' },
 ]
 

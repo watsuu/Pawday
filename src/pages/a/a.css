@@ -401,3 +401,36 @@
 .a-memory__date { font: 400 12px/normal var(--font-family); color: #6b7280; }
 .a-mini__date { font: 400 11px/normal var(--font-family); color: #6b7280; }
 .a-mini__title { font: 500 13px/normal var(--font-family); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- A05 ⑱ 景點專屬頁 (v4 4129:12788) ---------- */
+.a-spot__photo { height: 130px; }
+.a-spot__hours { min-height: 52px; padding: 10px 12px; }
+.a-spot__hours svg { flex-shrink: 0; }
+.a-spot__info {
+  background: #f3f4f6; border-radius: var(--radius-sm); padding: 12px; display: flex; flex-direction: column; gap: 7px;
+  font: 400 12px/normal var(--font-family); color: var(--text-primary);
+}
+.a-spot__info > div { display: flex; }
+.a-spot__info b { font-weight: 700; width: 56px; flex-shrink: 0; }
+.a-spot__activity {
+  margin: 0; padding: 11px 12px; border-radius: var(--radius-sm); background: #fdf3cf;
+  font: 500 12px/normal var(--font-family); color: var(--text-primary);
+}
+.a-spot__qrow { display: flex; align-items: flex-start; gap: 0; }
+.a-spot__qrow > b { width: 48px; flex-shrink: 0; padding-top: 6px; font: 700 12px/normal var(--font-family); }
+.a-spot__qrow .a-tags { gap: 8px 12px; }
+.a-spot__tag { padding: 5px 11px; font-weight: 500; }
+
+/* ---------- A23 角色切換與機會點圖層 (v4 4131:13078) ---------- */
+.a23-roles { display: flex; gap: 4px; padding: 2px; border-radius: 17px; background: #f3f4f6; }
+.a23-roles button {
+  flex: 1; height: 30px; border: 0; border-radius: 15px; background: transparent;
+  font: 500 13px/normal var(--font-family); color: #6b7280;
+}
+.a23-roles button[aria-selected="true"] { background: var(--primary); font-weight: 700; color: var(--text-primary); }
+.a23-layers { display: flex; flex-wrap: wrap; gap: 8px; }
+.a23-layer {
+  padding: 6px 12px; border-radius: 14px; border: 1px solid var(--divider); background: var(--white);
+  font: 400 12px/normal var(--font-family); color: #6b7280;
+}
+.a23-layer.is-on { background: var(--primary); border-color: var(--primary); font-weight: 700; color: var(--text-primary); }
